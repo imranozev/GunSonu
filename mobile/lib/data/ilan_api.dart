@@ -14,6 +14,20 @@ class ApiHatasi implements Exception {
   String toString() => mesaj;
 }
 
+/// Sunucunun hata gövdesinden ({message} veya kural motorunun {hatalar}) okunur mesaj çıkarır.
+ApiHatasi yanittanHata(http.Response yanit) {
+  try {
+    final govde = jsonDecode(utf8.decode(yanit.bodyBytes));
+    if (govde is Map) {
+      final hatalar = govde['hatalar'];
+      if (hatalar is List && hatalar.isNotEmpty) return ApiHatasi(hatalar.join('\n'));
+      final mesaj = govde['message'];
+      if (mesaj is String) return ApiHatasi(mesaj);
+    }
+  } catch (_) {}
+  return ApiHatasi('Sunucu hatası (${yanit.statusCode})');
+}
+
 class IlanApi {
   final http.Client _istemci;
   final String _tabanUrl;
@@ -36,9 +50,7 @@ class IlanApi {
     } catch (_) {
       throw const ApiHatasi('Sunucuya ulaşılamadı');
     }
-    if (yanit.statusCode != 200) {
-      throw ApiHatasi('Sunucu hatası (${yanit.statusCode})');
-    }
+    if (yanit.statusCode != 200) throw yanittanHata(yanit);
 
     final liste = jsonDecode(utf8.decode(yanit.bodyBytes)) as List;
     return liste.map((e) => Ilan.fromJson(e as Map<String, dynamic>)).toList();

@@ -1,29 +1,46 @@
 import 'package:flutter/material.dart';
 
 import '../../core/tema.dart';
+import '../../data/ilan_api.dart';
+import '../../data/rezervasyon_api.dart';
 import '../../models/ilan.dart';
+import '../rezervasyon/qr_ekrani.dart';
 
 class IlanDetayEkrani extends StatefulWidget {
   final Ilan ilan;
+  final RezervasyonApi? api;
 
-  const IlanDetayEkrani({super.key, required this.ilan});
+  const IlanDetayEkrani({super.key, required this.ilan, this.api});
 
   @override
   State<IlanDetayEkrani> createState() => _IlanDetayEkraniState();
 }
 
 class _IlanDetayEkraniState extends State<IlanDetayEkrani> {
+  late final RezervasyonApi _api = widget.api ?? RezervasyonApi();
   int _adet = 1;
+  bool _gonderiliyor = false;
 
   int get _ustSinir => widget.ilan.kisiBasiLimit < widget.ilan.kalanAdet
       ? widget.ilan.kisiBasiLimit
       : widget.ilan.kalanAdet;
 
-  void _ayirt() {
-    // TODO: POST /api/rezervasyonlar { ilan_id, adet } → QR ekranına geç
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$_adet adet ayırtıldı (örnek). 60 dk içinde teslim alın.')),
-    );
+  Future<void> _ayirt() async {
+    setState(() => _gonderiliyor = true);
+    try {
+      final rezervasyon = await _api.olustur(widget.ilan, _adet);
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => QrEkrani(rezervasyon: rezervasyon)),
+      );
+    } on ApiHatasi catch (hata) {
+      if (!mounted) return;
+      // Sunucunun cevabı: ör. "Ürün tükendi", "Günlük rezervasyon limiti (2) doldu"
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(hata.mesaj)));
+    } finally {
+      if (mounted) setState(() => _gonderiliyor = false);
+    }
   }
 
   @override
@@ -89,7 +106,7 @@ class _IlanDetayEkraniState extends State<IlanDetayEkrani> {
                 ),
                 const SizedBox(height: 16),
                 FilledButton(
-                  onPressed: ilan.kalanAdet > 0 ? _ayirt : null,
+                  onPressed: ilan.kalanAdet > 0 && !_gonderiliyor ? _ayirt : null,
                   child: const Text('Ayırt (60 dk)',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 ),
