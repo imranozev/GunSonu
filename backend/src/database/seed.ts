@@ -10,6 +10,7 @@ import {
 import { Kullanici } from '../modules/kullanici/kullanici.entity';
 import { Isletme } from '../modules/isletme/isletme.entity';
 import { Ilan } from '../modules/ilan/ilan.entity';
+import { istanbulTarihi } from '../common/zaman';
 
 // Geliştirme verisi: Bağcılar civarı 3 işletme + filtre testleri için uzak/süresi
 // geçmiş/stoksuz ilanlar + yarış testi için 10 onaylı alıcı.
@@ -68,7 +69,7 @@ async function seed() {
 
   const simdi = Date.now();
   const saatSonra = (s: number) => new Date(simdi + s * 3_600_000);
-  const bugun = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, yerel saat
+  const bugun = istanbulTarihi();
   const ilan = (
     isletme: Isletme,
     urun_adi: string,

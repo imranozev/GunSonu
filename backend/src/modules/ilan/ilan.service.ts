@@ -12,6 +12,7 @@ import { Ilan } from './ilan.entity';
 import { REZERVASYON_KURALLARI } from '../rezervasyon/rezervasyon.kurallari';
 import { ilanKurallariniDenetle } from './ilan.kurallari';
 import { YakinIlan } from './yakin-ilan';
+import { SQL_BUGUN } from '../../common/zaman';
 
 const YAKIN_ILAN_LIMITI = 50;
 
@@ -43,7 +44,7 @@ const YAKIN_ILANLAR_SQL = `
     AND ST_DWithin(s.konum, ben.nokta, $3)
     AND i.kalan_adet > 0
     AND i.teslim_bitis > now() + make_interval(mins => $5)
-    AND i.son_tuketim_tarihi >= CURRENT_DATE
+    AND i.son_tuketim_tarihi >= ${SQL_BUGUN}
   ORDER BY mesafe
   LIMIT $4
 `;

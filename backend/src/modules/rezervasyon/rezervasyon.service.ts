@@ -24,6 +24,7 @@ import {
   REZERVASYON_KURALLARI as KURAL,
   rezervasyonAnahtari,
 } from './rezervasyon.kurallari';
+import { istanbulTarihi, SQL_BUGUN, SQL_GUN_BASI } from '../../common/zaman';
 
 // KRİTİK 1: Yarış durumunu engelleyen atomik stok düşürme.
 // Kontrol (kalan_adet >= adet) ve düşürme TEK sorguda yapılır. İki istek aynı
@@ -40,7 +41,7 @@ const STOK_DUSUR_SQL = `
     AND  s.id = i.isletme_id
     AND  s.onayli_mi
     AND  i.kalan_adet >= $1
-    AND  i.son_tuketim_tarihi >= CURRENT_DATE
+    AND  i.son_tuketim_tarihi >= ${SQL_BUGUN}
     AND  i.teslim_bitis > now() + make_interval(mins => $3)
   RETURNING i.kalan_adet
 `;
@@ -265,7 +266,7 @@ export class RezervasyonService {
     if (!ilan.isletme.onayli_mi) {
       throw new ConflictException('Bu ilan yayında değil');
     }
-    if (ilan.son_tuketim_tarihi < new Date().toLocaleDateString('en-CA')) {
+    if (ilan.son_tuketim_tarihi < istanbulTarihi()) {
       throw new ConflictException('Ürünün son tüketim tarihi geçmiş');
     }
     const kalanMs = ilan.teslim_bitis.getTime() - Date.now();
@@ -298,7 +299,7 @@ export class RezervasyonService {
   ) {
     const [{ bugun, bu_ilan }] = await m.query(
       `SELECT
-         count(*) FILTER (WHERE olusma_zamani >= date_trunc('day', now())
+         count(*) FILTER (WHERE olusma_zamani >= ${SQL_GUN_BASI}
                             AND durum IN ('bekliyor', 'teslim'))::int AS bugun,
          count(*) FILTER (WHERE ilan_id = $2)::int AS bu_ilan
        FROM rezervasyon WHERE kullanici_id = $1`,
