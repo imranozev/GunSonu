@@ -16,6 +16,10 @@ const baglantiAyarlari = (config: ConfigService) => ({
   port: Number(config.get('REDIS_PORT', 6379)),
 });
 
+// Dinleyici olmadan ioredis her bağlantı hatasını "Unhandled error event" diye basar.
+// Kullanıcıya dönük uyarıyı RezervasyonSuresiService bir kez yazar.
+const sessiz = (r: Redis) => r.on('error', () => undefined);
+
 @Global()
 @Module({
   providers: [
@@ -25,14 +29,14 @@ const baglantiAyarlari = (config: ConfigService) => ({
       // Redis kapalıyken komutlar kuyrukta beklemesin, hemen hata versin:
       // rezervasyon isteği gecikmez, süre takibini yedek tarama üstlenir.
       useFactory: (config: ConfigService) =>
-        new Redis({ ...baglantiAyarlari(config), enableOfflineQueue: false }),
+        sessiz(new Redis({ ...baglantiAyarlari(config), enableOfflineQueue: false })),
     },
     {
       provide: REDIS_ABONE,
       inject: [ConfigService],
       // Abonelik Redis gelene kadar bekler; yeniden bağlanınca otomatik yenilenir.
       useFactory: (config: ConfigService) =>
-        new Redis({ ...baglantiAyarlari(config), maxRetriesPerRequest: null }),
+        sessiz(new Redis({ ...baglantiAyarlari(config), maxRetriesPerRequest: null })),
     },
   ],
   exports: [REDIS, REDIS_ABONE],

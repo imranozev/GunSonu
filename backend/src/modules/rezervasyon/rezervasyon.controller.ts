@@ -10,7 +10,9 @@ import {
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
+import { KullaniciRol } from '../../common/enums';
 import { KullaniciId } from '../../common/kullanici-id.decorator';
+import { Roller } from '../../common/yetki';
 import { RezervasyonService } from './rezervasyon.service';
 
 @Controller('rezervasyonlar')
@@ -19,12 +21,14 @@ export class RezervasyonController {
 
   // GET /api/rezervasyonlar/benim
   @Get('benim')
+  @Roller(KullaniciRol.ALICI)
   benimkiler(@KullaniciId() kullaniciId: string) {
     return this.rezervasyonService.benimkiler(kullaniciId);
   }
 
   // POST /api/rezervasyonlar { "ilan_id": "...", "adet": 2 }
   @Post()
+  @Roller(KullaniciRol.ALICI)
   async olustur(
     @KullaniciId() kullaniciId: string,
     @Body('ilan_id', ParseUUIDPipe) ilanId: string,
@@ -43,6 +47,7 @@ export class RezervasyonController {
 
   // DELETE /api/rezervasyonlar/:id  (kullanıcı vazgeçti)
   @Delete(':id')
+  @Roller(KullaniciRol.ALICI)
   @HttpCode(204)
   iptal(
     @KullaniciId() kullaniciId: string,
@@ -53,6 +58,7 @@ export class RezervasyonController {
 
   // POST /api/rezervasyonlar/teslim { "qr_kodu": "..." }  (işletme okutur)
   @Post('teslim')
+  @Roller(KullaniciRol.ISLETME)
   @HttpCode(200)
   teslim(
     @KullaniciId() isletmeSahibiId: string,

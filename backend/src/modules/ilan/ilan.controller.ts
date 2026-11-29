@@ -9,7 +9,9 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { KullaniciRol } from '../../common/enums';
 import { KullaniciId } from '../../common/kullanici-id.decorator';
+import { HerkeseAcik, Roller } from '../../common/yetki';
 import { IlanService } from './ilan.service';
 import { YakinIlan } from './yakin-ilan';
 
@@ -22,6 +24,7 @@ export class IlanController {
 
   // GET /api/ilanlar/yakin?enlem=41.039&boylam=28.856&yaricap=3000
   @Get('yakin')
+  @HerkeseAcik()
   yakindakiler(
     @Query('enlem', ParseFloatPipe) enlem: number,
     @Query('boylam', ParseFloatPipe) boylam: number,
@@ -40,6 +43,7 @@ export class IlanController {
 
   // POST /api/ilanlar  (işletme; kural motorundan geçerse yayınlanır)
   @Post()
+  @Roller(KullaniciRol.ISLETME)
   async olustur(
     @KullaniciId() kullaniciId: string,
     @Body() govde: Record<string, unknown>,
