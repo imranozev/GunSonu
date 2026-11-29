@@ -1,0 +1,938 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/auth/sms": {
+      "post": {
+        "operationId": "AuthController_kodGonder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KodGonderIstegi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Kod gönderildi"
+          },
+          "400": {
+            "description": "Geçersiz numara",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Çok sık istek",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Telefona 6 haneli giriş kodu gönderir (60 sn'de bir, saatte 5)",
+        "tags": [
+          "Kimlik doğrulama"
+        ]
+      }
+    },
+    "/api/auth/sms/dogrula": {
+      "post": {
+        "operationId": "AuthController_dogrula",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KodDogrulaIstegi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GirisYaniti"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Kod hatalı ya da süresi dolmuş",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "5 hatalı deneme",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Kodu doğrular; hesap yoksa alıcı hesabı açar ve token döner",
+        "tags": [
+          "Kimlik doğrulama"
+        ]
+      }
+    },
+    "/api/kullanicilar/ben": {
+      "get": {
+        "operationId": "KullaniciController_ben",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KullaniciYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Giriş yapan kullanıcı",
+        "tags": [
+          "Kullanıcı"
+        ]
+      }
+    },
+    "/api/ilanlar/yakin": {
+      "get": {
+        "description": "Yalnızca onaylı işletmelerin, stoğu olan, son tüketim tarihi geçmemiş ve teslimine en az 15 dk kalan ilanları; mesafeye göre sıralı, en fazla 50.",
+        "operationId": "IlanController_yakindakiler",
+        "parameters": [
+          {
+            "name": "enlem",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": 41.039,
+              "type": "number"
+            }
+          },
+          {
+            "name": "boylam",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": 28.8567,
+              "type": "number"
+            }
+          },
+          {
+            "name": "yaricap",
+            "required": false,
+            "in": "query",
+            "description": "Metre, 100–10000",
+            "schema": {
+              "example": 3000,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/YakinIlanYaniti"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Konuma yakın ilanlar (giriş gerekmez)",
+        "tags": [
+          "İlanlar"
+        ]
+      }
+    },
+    "/api/ilanlar": {
+      "post": {
+        "operationId": "IlanController_olustur",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IlanOlusturIstegi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IlanYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Kurallara uymuyor; `hatalar` listesi döner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "İşletme değil ya da onaylı işletmesi yok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İşletme gün sonu ilanı verir (kural motorundan geçerse yayınlanır)",
+        "tags": [
+          "İlanlar"
+        ]
+      }
+    },
+    "/api/rezervasyonlar/benim": {
+      "get": {
+        "operationId": "RezervasyonController_benimkiler",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RezervasyonOzeti"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Alıcının son 20 rezervasyonu",
+        "tags": [
+          "Rezervasyonlar"
+        ]
+      }
+    },
+    "/api/rezervasyonlar": {
+      "post": {
+        "description": "Kurallar: onaylı alıcı, askıda değil, günde en fazla 2, aynı ilana bir kez, kişi başı limit.",
+        "operationId": "RezervasyonController_olustur",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RezervasyonOlusturIstegi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RezervasyonYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onaysız/askıda hesap ya da günlük limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tükendi, yayında değil, teslime <15 dk ya da tekrar başvuru",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ürün ayırtır (stok atomik düşer, 60 dk içinde teslim alınmalı)",
+        "tags": [
+          "Rezervasyonlar"
+        ]
+      }
+    },
+    "/api/rezervasyonlar/{id}": {
+      "delete": {
+        "operationId": "RezervasyonController_iptal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rezervasyonu iptal eder; stok iade edilir, ihlal sayılmaz",
+        "tags": [
+          "Rezervasyonlar"
+        ]
+      }
+    },
+    "/api/rezervasyonlar/teslim": {
+      "post": {
+        "operationId": "RezervasyonController_teslim",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeslimIstegi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeslimYaniti"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Geçersiz, kullanılmış ya da süresi dolmuş kod",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İşletme QR kodu okutarak teslimi kaydeder (alıcı adı dönmez)",
+        "tags": [
+          "Rezervasyonlar"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "GünSonu API",
+    "description": "Gün sonu ürünlerini ihtiyaç sahiplerine ulaştıran platformun sunucu API'si.\n\nGiriş: `POST /api/auth/sms` → SMS kodu → `POST /api/auth/sms/dogrula` → token. Korunan isteklerde `Authorization: Bearer <token>`. Hatalarda gövde `{ message }`. Tüm zamanlar UTC (ISO 8601), tarihler İstanbul'a göre `YYYY-AA-GG`.",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "KodGonderIstegi": {
+        "type": "object",
+        "properties": {
+          "telefon": {
+            "type": "string",
+            "example": "0532 123 45 67",
+            "description": "Türkiye cep numarası; +90, 90, 0 önekli ya da öneksiz yazılabilir"
+          }
+        },
+        "required": [
+          "telefon"
+        ]
+      },
+      "HataYaniti": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "example": "Kod 6 haneli olmalı"
+          },
+          "error": {
+            "type": "string",
+            "example": "Bad Request"
+          },
+          "hatalar": {
+            "description": "Yalnızca kural motoru: ihlal edilen kuralların listesi",
+            "example": [
+              "Tarihi geçmiş ürün eklenemez"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "statusCode",
+          "message"
+        ]
+      },
+      "KodDogrulaIstegi": {
+        "type": "object",
+        "properties": {
+          "telefon": {
+            "type": "string",
+            "example": "0532 123 45 67",
+            "description": "Türkiye cep numarası; +90, 90, 0 önekli ya da öneksiz yazılabilir"
+          },
+          "kod": {
+            "type": "string",
+            "example": "123456",
+            "description": "SMS ile gelen 6 haneli kod"
+          }
+        },
+        "required": [
+          "telefon",
+          "kod"
+        ]
+      },
+      "KullaniciYaniti": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ad_soyad": {
+            "type": "string",
+            "example": "Ayşe Yılmaz",
+            "description": "İlk girişte boş"
+          },
+          "telefon": {
+            "type": "string",
+            "example": "+905321234567"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "alici",
+              "isletme",
+              "yonetici"
+            ],
+            "example": "alici"
+          },
+          "dogrulama_durumu": {
+            "type": "string",
+            "enum": [
+              "beklemede",
+              "onayli",
+              "reddedildi"
+            ],
+            "description": "Kurum onayı; \"onayli\" olmadan rezervasyon yapılamaz"
+          },
+          "ihlal_sayisi": {
+            "type": "number",
+            "example": 0,
+            "description": "Gelinmeyen rezervasyon sayısı (3 → 7 gün askı)"
+          },
+          "askiya_alinma_bitis": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "ad_soyad",
+          "telefon",
+          "rol",
+          "dogrulama_durumu",
+          "ihlal_sayisi",
+          "askiya_alinma_bitis"
+        ]
+      },
+      "GirisYaniti": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "JWT; sonraki isteklerde Authorization: Bearer <token>"
+          },
+          "kullanici": {
+            "$ref": "#/components/schemas/KullaniciYaniti"
+          }
+        },
+        "required": [
+          "token",
+          "kullanici"
+        ]
+      },
+      "GeoJsonNokta": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "Point"
+          },
+          "coordinates": {
+            "example": [
+              28.859,
+              41.0412
+            ],
+            "description": "[boylam, enlem]",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ]
+      },
+      "YakinIlanYaniti": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "urun_adi": {
+            "type": "string",
+            "example": "Günlük Ekmek"
+          },
+          "kategori": {
+            "type": "string",
+            "enum": [
+              "unlu_mamul",
+              "kuru_pasta",
+              "paketli",
+              "meyve_sebze",
+              "sut_urunu"
+            ]
+          },
+          "kalan_adet": {
+            "type": "number",
+            "example": 12
+          },
+          "kisi_basi_limit": {
+            "type": "number",
+            "example": 3
+          },
+          "son_tuketim_tarihi": {
+            "type": "string",
+            "example": "2026-11-29",
+            "format": "date"
+          },
+          "teslim_baslangic": {
+            "format": "date-time",
+            "type": "string",
+            "description": "UTC; mobilde yerel saate çevrilir"
+          },
+          "teslim_bitis": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "isletme_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isletme_adi": {
+            "type": "string",
+            "example": "Yener Fırını"
+          },
+          "adres": {
+            "type": "string",
+            "example": "Bağcılar"
+          },
+          "konum": {
+            "$ref": "#/components/schemas/GeoJsonNokta"
+          },
+          "mesafe": {
+            "type": "number",
+            "example": 312,
+            "description": "Kullanıcıya uzaklık (metre)"
+          }
+        },
+        "required": [
+          "id",
+          "urun_adi",
+          "kategori",
+          "kalan_adet",
+          "kisi_basi_limit",
+          "son_tuketim_tarihi",
+          "teslim_baslangic",
+          "teslim_bitis",
+          "isletme_id",
+          "isletme_adi",
+          "adres",
+          "konum",
+          "mesafe"
+        ]
+      },
+      "IlanOlusturIstegi": {
+        "type": "object",
+        "properties": {
+          "urun_adi": {
+            "type": "string",
+            "example": "Günlük ekmek"
+          },
+          "kategori": {
+            "type": "string",
+            "enum": [
+              "unlu_mamul",
+              "kuru_pasta",
+              "paketli",
+              "meyve_sebze",
+              "sut_urunu"
+            ]
+          },
+          "toplam_adet": {
+            "type": "number",
+            "example": 12,
+            "minimum": 1,
+            "maximum": 500
+          },
+          "kisi_basi_limit": {
+            "type": "number",
+            "example": 3,
+            "minimum": 1
+          },
+          "son_tuketim_tarihi": {
+            "type": "string",
+            "example": "2026-11-29",
+            "format": "date",
+            "description": "İstanbul tarihi. Geçmiş olamaz; paketli: bugün/yarın, süt ürünü: bugün"
+          },
+          "teslim_baslangic": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "teslim_bitis": {
+            "type": "string",
+            "format": "date-time",
+            "description": "En az 15 dk, en fazla 12 saat sonra (süt ürünü 2 saat); son tüketim gününü aşamaz"
+          },
+          "uygunluk_beyani": {
+            "type": "boolean",
+            "example": true,
+            "description": "\"Ürün tüketime uygundur\" beyanı; true olmalı"
+          }
+        },
+        "required": [
+          "urun_adi",
+          "kategori",
+          "toplam_adet",
+          "kisi_basi_limit",
+          "son_tuketim_tarihi",
+          "teslim_baslangic",
+          "teslim_bitis",
+          "uygunluk_beyani"
+        ]
+      },
+      "IlanYaniti": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "urun_adi": {
+            "type": "string"
+          },
+          "kategori": {
+            "type": "string",
+            "enum": [
+              "unlu_mamul",
+              "kuru_pasta",
+              "paketli",
+              "meyve_sebze",
+              "sut_urunu"
+            ]
+          },
+          "toplam_adet": {
+            "type": "number"
+          },
+          "kalan_adet": {
+            "type": "number"
+          },
+          "son_tuketim_tarihi": {
+            "type": "string",
+            "format": "date"
+          },
+          "teslim_baslangic": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "teslim_bitis": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "urun_adi",
+          "kategori",
+          "toplam_adet",
+          "kalan_adet",
+          "son_tuketim_tarihi",
+          "teslim_baslangic",
+          "teslim_bitis"
+        ]
+      },
+      "RezervasyonOzeti": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "adet": {
+            "type": "number"
+          },
+          "qr_kodu": {
+            "type": "string"
+          },
+          "durum": {
+            "type": "string",
+            "enum": [
+              "bekliyor",
+              "teslim",
+              "iptal",
+              "suresi_doldu"
+            ]
+          },
+          "son_gecerlilik": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "urun_adi": {
+            "type": "string",
+            "example": "Günlük Ekmek"
+          },
+          "isletme_adi": {
+            "type": "string",
+            "example": "Yener Fırını"
+          },
+          "adres": {
+            "type": "string",
+            "example": "Bağcılar"
+          }
+        },
+        "required": [
+          "id",
+          "adet",
+          "qr_kodu",
+          "durum",
+          "son_gecerlilik",
+          "urun_adi",
+          "isletme_adi",
+          "adres"
+        ]
+      },
+      "RezervasyonOlusturIstegi": {
+        "type": "object",
+        "properties": {
+          "ilan_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "adet": {
+            "type": "number",
+            "example": 2,
+            "minimum": 1,
+            "description": "İlanın kişi başı limitini aşamaz"
+          }
+        },
+        "required": [
+          "ilan_id",
+          "adet"
+        ]
+      },
+      "RezervasyonYaniti": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ilan_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "adet": {
+            "type": "number",
+            "example": 2
+          },
+          "qr_kodu": {
+            "type": "string",
+            "example": "Ex1f_q1_Clo7zfk1unC9hQ",
+            "description": "QR koda dönüştürülecek değer"
+          },
+          "durum": {
+            "type": "string",
+            "enum": [
+              "bekliyor",
+              "teslim",
+              "iptal",
+              "suresi_doldu"
+            ]
+          },
+          "son_gecerlilik": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Bu saate kadar teslim alınmalı (en fazla 60 dk)"
+          }
+        },
+        "required": [
+          "id",
+          "ilan_id",
+          "adet",
+          "qr_kodu",
+          "durum",
+          "son_gecerlilik"
+        ]
+      },
+      "TeslimIstegi": {
+        "type": "object",
+        "properties": {
+          "qr_kodu": {
+            "type": "string",
+            "description": "Alıcının gösterdiği QR koddaki değer"
+          }
+        },
+        "required": [
+          "qr_kodu"
+        ]
+      },
+      "TeslimYaniti": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "adet": {
+            "type": "number"
+          },
+          "urun_adi": {
+            "type": "string",
+            "example": "Günlük Ekmek"
+          }
+        },
+        "required": [
+          "id",
+          "adet",
+          "urun_adi"
+        ]
+      }
+    }
+  }
+}
