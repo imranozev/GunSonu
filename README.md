@@ -64,6 +64,8 @@ GET /api/ilanlar/yakin?enlem=41.0390&boylam=28.8567&yaricap=3000
 ```
 `yaricap` metre cinsinden (100–10000, varsayılan 3000). Yalnızca onaylı işletmelerin, stoğu olan, teslim süresi ve son tüketim tarihi geçmemiş ilanları mesafeye göre sıralı döner (en fazla 50). Sorgu `ST_DWithin` ile `isletme.konum` GiST indeksini kullanır.
 
+**API sözleşmesi:** sunucu çalışırken http://localhost:3000/api/docs (Swagger arayüzü, "Authorize" ile token girilip denenebilir). Sunucusuz: [docs/api/openapi.json](docs/api/openapi.json), `npm run openapi` ile güncellenir.
+
 **Kimlik doğrulama** (telefon + SMS kodu → JWT). Giriş gerektiren her istekte `Authorization: Bearer <token>` gönderilir.
 ```
 POST /api/auth/sms           { "telefon": "0532 123 45 67" }        → 204

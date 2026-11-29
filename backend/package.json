@@ -12,7 +12,8 @@
     "migration:run": "nest build && typeorm -d dist/database/data-source.js migration:run",
     "migration:revert": "nest build && typeorm -d dist/database/data-source.js migration:revert",
     "migration:show": "nest build && typeorm -d dist/database/data-source.js migration:show",
-    "test": "jest --runInBand"
+    "test": "jest --runInBand",
+    "openapi": "nest build && node dist/openapi"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
@@ -20,6 +21,7 @@
     "@nestjs/core": "^11.0.0",
     "@nestjs/jwt": "^11.0.2",
     "@nestjs/platform-express": "^11.0.0",
+    "@nestjs/swagger": "^11.4.8",
     "@nestjs/typeorm": "^11.0.0",
     "dotenv": "^16.6.1",
     "ioredis": "^5.11.1",

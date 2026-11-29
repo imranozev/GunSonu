@@ -9,7 +9,10 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { KullaniciRol } from '../../common/enums';
+import { HataYaniti } from '../../common/hata.dto';
+import { IlanOlusturIstegi, IlanYaniti, YakinIlanYaniti } from './ilan.dto';
 import { KullaniciId } from '../../common/kullanici-id.decorator';
 import { HerkeseAcik, Roller } from '../../common/yetki';
 import { IlanService } from './ilan.service';
@@ -18,6 +21,7 @@ import { YakinIlan } from './yakin-ilan';
 const EN_KUCUK_YARICAP = 100;
 const EN_BUYUK_YARICAP = 10_000;
 
+@ApiTags('İlanlar')
 @Controller('ilanlar')
 export class IlanController {
   constructor(private readonly ilanService: IlanService) {}
@@ -25,6 +29,16 @@ export class IlanController {
   // GET /api/ilanlar/yakin?enlem=41.039&boylam=28.856&yaricap=3000
   @Get('yakin')
   @HerkeseAcik()
+  @ApiOperation({
+    summary: 'Konuma yakın ilanlar (giriş gerekmez)',
+    description:
+      'Yalnızca onaylı işletmelerin, stoğu olan, son tüketim tarihi geçmemiş ve teslimine en az 15 dk kalan ilanları; mesafeye göre sıralı, en fazla 50.',
+  })
+  @ApiQuery({ name: 'enlem', example: 41.039 })
+  @ApiQuery({ name: 'boylam', example: 28.8567 })
+  @ApiQuery({ name: 'yaricap', required: false, example: 3000, description: 'Metre, 100–10000' })
+  @ApiOkResponse({ type: [YakinIlanYaniti] })
+  @ApiResponse({ status: 400, type: HataYaniti })
   yakindakiler(
     @Query('enlem', ParseFloatPipe) enlem: number,
     @Query('boylam', ParseFloatPipe) boylam: number,
@@ -44,6 +58,12 @@ export class IlanController {
   // POST /api/ilanlar  (işletme; kural motorundan geçerse yayınlanır)
   @Post()
   @Roller(KullaniciRol.ISLETME)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'İşletme gün sonu ilanı verir (kural motorundan geçerse yayınlanır)' })
+  @ApiBody({ type: IlanOlusturIstegi })
+  @ApiCreatedResponse({ type: IlanYaniti })
+  @ApiResponse({ status: 400, type: HataYaniti, description: 'Kurallara uymuyor; `hatalar` listesi döner' })
+  @ApiResponse({ status: 403, type: HataYaniti, description: 'İşletme değil ya da onaylı işletmesi yok' })
   async olustur(
     @KullaniciId() kullaniciId: string,
     @Body() govde: Record<string, unknown>,
