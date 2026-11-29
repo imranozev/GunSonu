@@ -123,6 +123,120 @@
         "tags": [
           "Kullanıcı"
         ]
+      },
+      "patch": {
+        "operationId": "KullaniciController_guncelle",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KullaniciGuncelleIstegi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KullaniciYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Profil güncelleme (yalnızca ad soyad; telefon değiştirilemez)",
+        "tags": [
+          "Kullanıcı"
+        ]
+      }
+    },
+    "/api/kullanicilar/ben/rezervasyonlar": {
+      "get": {
+        "operationId": "KullaniciController_rezervasyonlar",
+        "parameters": [
+          {
+            "name": "durum",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "bekliyor",
+                "teslim",
+                "iptal",
+                "suresi_doldu"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "adet",
+            "required": false,
+            "in": "query",
+            "description": "1–50",
+            "schema": {
+              "example": 20
+            }
+          },
+          {
+            "name": "sayfa",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RezervasyonGecmisiYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Geçmiş rezervasyonlar (yeniden eskiye, sayfalı)",
+        "tags": [
+          "Kullanıcı"
+        ]
       }
     },
     "/api/ilanlar/yakin": {
@@ -571,6 +685,113 @@
         "required": [
           "token",
           "kullanici"
+        ]
+      },
+      "KullaniciGuncelleIstegi": {
+        "type": "object",
+        "properties": {
+          "ad_soyad": {
+            "type": "string",
+            "example": "Ayşe Yılmaz",
+            "description": "2–120 karakter, yalnızca harf"
+          }
+        },
+        "required": [
+          "ad_soyad"
+        ]
+      },
+      "RezervasyonGecmisKaydi": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "adet": {
+            "type": "number",
+            "example": 2
+          },
+          "durum": {
+            "type": "string",
+            "enum": [
+              "bekliyor",
+              "teslim",
+              "iptal",
+              "suresi_doldu"
+            ]
+          },
+          "olusma_zamani": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "son_gecerlilik": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "teslim_zamani": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "qr_kodu": {
+            "type": "string",
+            "nullable": true,
+            "description": "Yalnızca bekleyen rezervasyonda dolu"
+          },
+          "urun_adi": {
+            "type": "string",
+            "example": "Günlük Ekmek"
+          },
+          "isletme_adi": {
+            "type": "string",
+            "example": "Yener Fırını"
+          },
+          "adres": {
+            "type": "string",
+            "example": "Bağcılar"
+          }
+        },
+        "required": [
+          "id",
+          "adet",
+          "durum",
+          "olusma_zamani",
+          "son_gecerlilik",
+          "teslim_zamani",
+          "qr_kodu",
+          "urun_adi",
+          "isletme_adi",
+          "adres"
+        ]
+      },
+      "RezervasyonGecmisiYaniti": {
+        "type": "object",
+        "properties": {
+          "toplam": {
+            "type": "number",
+            "example": 7,
+            "description": "Filtreye uyan toplam kayıt"
+          },
+          "sayfa": {
+            "type": "number",
+            "example": 1
+          },
+          "adet": {
+            "type": "number",
+            "example": 20
+          },
+          "kayitlar": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RezervasyonGecmisKaydi"
+            }
+          }
+        },
+        "required": [
+          "toplam",
+          "sayfa",
+          "adet",
+          "kayitlar"
         ]
       },
       "GeoJsonNokta": {
