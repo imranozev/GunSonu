@@ -239,6 +239,94 @@
         ]
       }
     },
+    "/api/isletmeler": {
+      "post": {
+        "description": "Onaylanana kadar ilan verilemez. Aynı anda yalnızca bir bekleyen başvuru olabilir.",
+        "operationId": "IsletmeController_basvur",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IsletmeBasvuruIstegi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IsletmeYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Bekleyen başvuru zaten var",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İşletme başvurusu (giriş yapmış herkes)",
+        "tags": [
+          "İşletme"
+        ]
+      }
+    },
+    "/api/isletmeler/benim": {
+      "get": {
+        "operationId": "IsletmeController_benim",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IsletmeYaniti"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Kullanıcının işletmeleri ve başvuru durumları",
+        "tags": [
+          "İşletme"
+        ]
+      }
+    },
     "/api/ilanlar/yakin": {
       "get": {
         "description": "Yalnızca onaylı işletmelerin, stoğu olan, son tüketim tarihi geçmemiş ve teslimine en az 15 dk kalan ilanları; mesafeye göre sıralı, en fazla 50.",
@@ -534,6 +622,381 @@
           "Rezervasyonlar"
         ]
       }
+    },
+    "/api/yonetim/ozet": {
+      "get": {
+        "operationId": "YonetimController_ozet",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YonetimOzeti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yönetici değil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Panel özeti: bekleyen onaylar ve sayılar",
+        "tags": [
+          "Yönetim (yalnızca yönetici)"
+        ]
+      }
+    },
+    "/api/yonetim/kullanicilar": {
+      "get": {
+        "operationId": "YonetimController_kullanicilar",
+        "parameters": [
+          {
+            "name": "adet",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "sayfa",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "ara",
+            "required": false,
+            "in": "query",
+            "description": "Ad soyad ya da telefon",
+            "schema": {}
+          },
+          {
+            "name": "rol",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "alici",
+                "isletme",
+                "yonetici"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "dogrulama",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "beklemede",
+                "onayli",
+                "reddedildi"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "403": {
+            "description": "Yönetici değil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Kullanıcı listesi → { toplam, sayfa, adet, kayitlar }",
+        "tags": [
+          "Yönetim (yalnızca yönetici)"
+        ]
+      }
+    },
+    "/api/yonetim/kullanicilar/{id}": {
+      "patch": {
+        "operationId": "YonetimController_kullaniciGuncelle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KullaniciYonetimIstegi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KullaniciYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yönetici değil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Kurum onayı, askıya alma/kaldırma, rol",
+        "tags": [
+          "Yönetim (yalnızca yönetici)"
+        ]
+      }
+    },
+    "/api/yonetim/isletmeler": {
+      "get": {
+        "operationId": "YonetimController_isletmeler",
+        "parameters": [
+          {
+            "name": "adet",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "sayfa",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "onayli",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "403": {
+            "description": "Yönetici değil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İşletmeler (önce onay bekleyenler) → { toplam, sayfa, adet, kayitlar }",
+        "tags": [
+          "Yönetim (yalnızca yönetici)"
+        ]
+      }
+    },
+    "/api/yonetim/isletmeler/{id}": {
+      "patch": {
+        "operationId": "YonetimController_isletmeOnayla",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IsletmeOnayIstegi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "403": {
+            "description": "Yönetici değil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İşletme onayı (onaylanınca sahibi işletme rolüne geçer)",
+        "tags": [
+          "Yönetim (yalnızca yönetici)"
+        ]
+      }
+    },
+    "/api/yonetim/ilanlar": {
+      "get": {
+        "operationId": "YonetimController_ilanlar",
+        "parameters": [
+          {
+            "name": "adet",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "sayfa",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "durum",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "aktif",
+                "kaldirilan",
+                "tumu"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "403": {
+            "description": "Yönetici değil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İlanlar → { toplam, sayfa, adet, kayitlar }",
+        "tags": [
+          "Yönetim (yalnızca yönetici)"
+        ]
+      }
+    },
+    "/api/yonetim/ilanlar/{id}/kaldir": {
+      "post": {
+        "operationId": "YonetimController_ilanKaldir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IlanKaldirmaYaniti"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Yönetici değil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İlanı yayından kaldırır; bekleyen rezervasyonlar ihlalsiz iptal edilir",
+        "tags": [
+          "Yönetim (yalnızca yönetici)"
+        ]
+      }
     }
   },
   "info": {
@@ -792,6 +1255,105 @@
           "sayfa",
           "adet",
           "kayitlar"
+        ]
+      },
+      "IsletmeBasvuruIstegi": {
+        "type": "object",
+        "properties": {
+          "ad": {
+            "type": "string",
+            "example": "Yener Fırını"
+          },
+          "tur": {
+            "type": "string",
+            "enum": [
+              "firin",
+              "market",
+              "pastane",
+              "manav"
+            ]
+          },
+          "adres": {
+            "type": "string",
+            "example": "Bağcılar, 1004. Sokak No: 3"
+          },
+          "enlem": {
+            "type": "number",
+            "example": 41.0412,
+            "description": "Türkiye sınırları içinde"
+          },
+          "boylam": {
+            "type": "number",
+            "example": 28.859
+          },
+          "kapanis_saati": {
+            "type": "string",
+            "example": "21:00",
+            "description": "SS:DD"
+          }
+        },
+        "required": [
+          "ad",
+          "tur",
+          "adres",
+          "enlem",
+          "boylam",
+          "kapanis_saati"
+        ]
+      },
+      "IsletmeYaniti": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ad": {
+            "type": "string"
+          },
+          "tur": {
+            "type": "string",
+            "enum": [
+              "firin",
+              "market",
+              "pastane",
+              "manav"
+            ]
+          },
+          "adres": {
+            "type": "string"
+          },
+          "enlem": {
+            "type": "number",
+            "example": 41.0412
+          },
+          "boylam": {
+            "type": "number",
+            "example": 28.859
+          },
+          "kapanis_saati": {
+            "type": "string",
+            "example": "21:00:00"
+          },
+          "onayli_mi": {
+            "type": "boolean",
+            "description": "Yönetici onaylayınca true; onaylanınca sahibinin rolü \"isletme\" olur"
+          },
+          "olusturulma_zamani": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ad",
+          "tur",
+          "adres",
+          "enlem",
+          "boylam",
+          "kapanis_saati",
+          "onayli_mi",
+          "olusturulma_zamani"
         ]
       },
       "GeoJsonNokta": {
@@ -1152,6 +1714,96 @@
           "id",
           "adet",
           "urun_adi"
+        ]
+      },
+      "YonetimOzeti": {
+        "type": "object",
+        "properties": {
+          "bekleyen_kullanici": {
+            "type": "number",
+            "description": "Kurum onayı bekleyen alıcı"
+          },
+          "bekleyen_isletme": {
+            "type": "number",
+            "description": "Onay bekleyen işletme başvurusu"
+          },
+          "aktif_ilan": {
+            "type": "number",
+            "description": "Yayında: kaldırılmamış, teslim süresi bitmemiş (stoğu biten dahil)"
+          },
+          "bugunku_rezervasyon": {
+            "type": "number",
+            "description": "İstanbul saatine göre bugün"
+          },
+          "kurtarilan_urun": {
+            "type": "number",
+            "description": "Teslim edilen toplam ürün adedi"
+          }
+        },
+        "required": [
+          "bekleyen_kullanici",
+          "bekleyen_isletme",
+          "aktif_ilan",
+          "bugunku_rezervasyon",
+          "kurtarilan_urun"
+        ]
+      },
+      "KullaniciYonetimIstegi": {
+        "type": "object",
+        "properties": {
+          "dogrulama_durumu": {
+            "type": "string",
+            "enum": [
+              "beklemede",
+              "onayli",
+              "reddedildi"
+            ],
+            "description": "Kurum onayı"
+          },
+          "askiya_alinma_bitis": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Askı bitişi (gelecekte); null askıyı kaldırır ve ihlal sayacını sıfırlar"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "alici",
+              "isletme",
+              "yonetici"
+            ],
+            "description": "Yönetici kendi rolünü değiştiremez"
+          }
+        }
+      },
+      "IsletmeOnayIstegi": {
+        "type": "object",
+        "properties": {
+          "onayli_mi": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "onayli_mi"
+        ]
+      },
+      "IlanKaldirmaYaniti": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "iptal_edilen_rezervasyon": {
+            "type": "number",
+            "description": "İhlal yazılmadan iptal edilen bekleyen rezervasyonlar"
+          }
+        },
+        "required": [
+          "id",
+          "iptal_edilen_rezervasyon"
         ]
       }
     }

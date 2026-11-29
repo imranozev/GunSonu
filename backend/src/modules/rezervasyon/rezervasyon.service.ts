@@ -41,6 +41,7 @@ const STOK_DUSUR_SQL = `
     AND  s.id = i.isletme_id
     AND  s.onayli_mi
     AND  i.kalan_adet >= $1
+    AND  i.kaldirilma_zamani IS NULL
     AND  i.son_tuketim_tarihi >= ${SQL_BUGUN}
     AND  i.teslim_bitis > now() + make_interval(mins => $3)
   RETURNING i.kalan_adet
@@ -263,7 +264,7 @@ export class RezervasyonService {
 
   // Kullanıcıya nedeni söylemek için önden kontrol; asıl güvence STOK_DUSUR_SQL'de.
   private ilanAyirtilabilirMi(ilan: Ilan) {
-    if (!ilan.isletme.onayli_mi) {
+    if (!ilan.isletme.onayli_mi || ilan.kaldirilma_zamani) {
       throw new ConflictException('Bu ilan yayında değil');
     }
     if (ilan.son_tuketim_tarihi < istanbulTarihi()) {

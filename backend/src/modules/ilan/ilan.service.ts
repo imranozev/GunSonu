@@ -43,6 +43,7 @@ const YAKIN_ILANLAR_SQL = `
   WHERE s.onayli_mi
     AND ST_DWithin(s.konum, ben.nokta, $3)
     AND i.kalan_adet > 0
+    AND i.kaldirilma_zamani IS NULL
     AND i.teslim_bitis > now() + make_interval(mins => $5)
     AND i.son_tuketim_tarihi >= ${SQL_BUGUN}
   ORDER BY mesafe

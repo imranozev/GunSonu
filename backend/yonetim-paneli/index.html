@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GünSonu Yönetim</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="ust">
+    <div class="marka">Gün<span>Sonu</span> <small>Yönetim</small></div>
+    <div id="oturum" hidden><span id="oturum-telefon"></span> <button id="cikis" class="ikincil">Çıkış</button></div>
+  </header>
+
+  <main>
+    <section id="giris" class="kart dar" hidden>
+      <h1>Yönetici girişi</h1>
+      <form id="telefon-formu">
+        <label>Telefon <input id="telefon" inputmode="tel" placeholder="0555 000 00 99" required></label>
+        <button>Kod gönder</button>
+      </form>
+      <form id="kod-formu" hidden>
+        <label>SMS kodu <input id="kod" inputmode="numeric" maxlength="6" placeholder="123456" required></label>
+        <button>Giriş yap</button>
+        <button type="button" id="numara-degistir" class="ikincil">Numarayı değiştir</button>
+      </form>
+    </section>
+
+    <section id="panel" hidden>
+      <div id="ozet" class="ozet"></div>
+      <nav class="sekmeler">
+        <button data-sekme="bekleyenler" class="secili">Onay bekleyenler</button>
+        <button data-sekme="kullanicilar">Kullanıcılar</button>
+        <button data-sekme="isletmeler">İşletmeler</button>
+        <button data-sekme="ilanlar">İlanlar</button>
+      </nav>
+      <div id="icerik"></div>
+    </section>
+  </main>
+
+  <div id="bildirim" class="bildirim" hidden></div>
+  <script src="panel.js"></script>
+</body>
+</html>

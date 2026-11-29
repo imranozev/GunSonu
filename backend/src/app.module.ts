@@ -8,6 +8,7 @@ import { RezervasyonModule } from './modules/rezervasyon/rezervasyon.module';
 import { DegerlendirmeModule } from './modules/degerlendirme/degerlendirme.module';
 import { RedisModule } from './redis/redis.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { YonetimModule } from './modules/yonetim/yonetim.module';
 import { veritabaniAyarlari } from './database/veritabani-ayarlari';
 
 @Module({
@@ -24,6 +25,7 @@ import { veritabaniAyarlari } from './database/veritabani-ayarlari';
     IlanModule,
     RezervasyonModule,
     DegerlendirmeModule,
+    YonetimModule,
   ],
 })
 export class AppModule {}
