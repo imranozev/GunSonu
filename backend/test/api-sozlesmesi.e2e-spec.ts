@@ -20,12 +20,21 @@ describe('API sözleşmesi (OpenAPI)', () => {
       '/api/auth/sms/dogrula',
       '/api/ilanlar',
       '/api/ilanlar/yakin',
+      '/api/isletmeler',
+      '/api/isletmeler/benim',
       '/api/kullanicilar/ben',
       '/api/kullanicilar/ben/rezervasyonlar',
       '/api/rezervasyonlar',
       '/api/rezervasyonlar/benim',
       '/api/rezervasyonlar/teslim',
       '/api/rezervasyonlar/{id}',
+      '/api/yonetim/ilanlar',
+      '/api/yonetim/ilanlar/{id}/kaldir',
+      '/api/yonetim/isletmeler',
+      '/api/yonetim/isletmeler/{id}',
+      '/api/yonetim/kullanicilar',
+      '/api/yonetim/kullanicilar/{id}',
+      '/api/yonetim/ozet',
     ]);
     const giris = body.paths['/api/auth/sms/dogrula'].post;
     expect(giris.responses['200'].content['application/json'].schema.$ref).toBe(

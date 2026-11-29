@@ -13,7 +13,8 @@
     "migration:revert": "nest build && typeorm -d dist/database/data-source.js migration:revert",
     "migration:show": "nest build && typeorm -d dist/database/data-source.js migration:show",
     "test": "jest --runInBand",
-    "openapi": "nest build && node dist/openapi"
+    "openapi": "nest build && node dist/openapi",
+    "yonetici-yap": "nest build && node dist/database/yonetici-yap"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",

@@ -4,8 +4,7 @@ import { Repository } from 'typeorm';
 import { RezervasyonDurumu } from '../../common/enums';
 import { Kullanici } from './kullanici.entity';
 import { kullaniciGorunumu } from './kullanici-gorunumu';
-
-const EN_FAZLA_SAYFA_BOYUTU = 50;
+import { sayfalama } from '../../common/sayfalama';
 
 const GECMIS_SQL = `
   SELECT r.id, r.adet, r.durum, r.olusma_zamani, r.son_gecerlilik, r.teslim_zamani,
@@ -51,12 +50,7 @@ export class KullaniciService {
   }
 
   async rezervasyonGecmisi(id: string, sorgu: { sayfa?: string; adet?: string; durum?: string }) {
-    const sayfa = Number(sorgu.sayfa ?? 1);
-    const adet = Number(sorgu.adet ?? 20);
-    if (!Number.isInteger(sayfa) || sayfa < 1) throw new BadRequestException('sayfa 1 veya büyük olmalı');
-    if (!Number.isInteger(adet) || adet < 1 || adet > EN_FAZLA_SAYFA_BOYUTU) {
-      throw new BadRequestException(`adet 1-${EN_FAZLA_SAYFA_BOYUTU} arasında olmalı`);
-    }
+    const { sayfa, adet, atla } = sayfalama(sorgu);
     const durum = sorgu.durum ?? null;
     if (durum !== null && !Object.values(RezervasyonDurumu).includes(durum as RezervasyonDurumu)) {
       throw new BadRequestException(
@@ -65,7 +59,7 @@ export class KullaniciService {
     }
 
     const [{ toplam }] = await this.kullanicilar.query(GECMIS_SAYI_SQL, [id, durum]);
-    const kayitlar = await this.kullanicilar.query(GECMIS_SQL, [id, durum, adet, (sayfa - 1) * adet]);
+    const kayitlar = await this.kullanicilar.query(GECMIS_SQL, [id, durum, adet, atla]);
     return { toplam, sayfa, adet, kayitlar };
   }
 }

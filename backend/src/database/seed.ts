@@ -53,6 +53,13 @@ async function seed() {
     })),
   );
 
+  await kullaniciRepo.save({
+    ad_soyad: 'Kurum Görevlisi',
+    telefon: '+905550000099',
+    rol: KullaniciRol.YONETICI,
+    dogrulama_durumu: DogrulamaDurumu.ONAYLI,
+  });
+
   const nokta = (enlem: number, boylam: number) => ({
     type: 'Point' as const,
     coordinates: [boylam, enlem],
@@ -107,6 +114,7 @@ async function seed() {
   console.log('Seed tamamlandı: 5 işletme, 9 ilan, 10 alıcı');
   console.log(`İşletme sahibi: ${SAHIP_ID}`);
   console.log(`Alıcılar:       ${aliciId(1)} … ${aliciId(10)}`);
+  console.log('Yönetici:       0555 000 00 99 (panel: /yonetim)');
   await app.close();
 }
 

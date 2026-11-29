@@ -76,9 +76,20 @@ GET  /api/kullanicilar/ben/rezervasyonlar?sayfa=1&adet=20&durum=     → { topla
 ```
 - Roller: `alici` (ihtiyaç sahibi), `isletme`, `yonetici`. İlk girişte `alici` hesabı açılır, kurum onaylayana kadar (`dogrulama_durumu: beklemede`) rezervasyon yapamaz.
 - SMS sağlayıcısı şimdilik sahte: kod sunucu günlüğüne yazılır; `.env`'de `SMS_SAHTE_KOD=123456` ile sabitlenir. Üretimde (`NODE_ENV=production`) sahte sağlayıcı açılmaz.
-- Seed hesapları: işletme sahibi `0555 000 00 00`, onaylı alıcılar `0555 000 00 01`–`0555 000 00 10`.
+- Seed hesapları: işletme sahibi `0555 000 00 00`, onaylı alıcılar `0555 000 00 01`–`0555 000 00 10`, yönetici `0555 000 00 99`.
 - Geçiş dönemi: `GELISTIRME_KIMLIK_BASLIGI=true` iken `x-kullanici-id` başlığı da kabul edilir (üretimde her zaman kapalı).
 - Testler: `createdb gunsonu_test && npm test` (birim + uçtan uca, ayrı veritabanında).
+
+**İşletme başvurusu** (giriş yapmış herkes; yönetici onaylayınca sahibi `isletme` rolüne geçer)
+```
+POST /api/isletmeler         { ad, tur, adres, enlem, boylam, kapanis_saati }  → isletme (onayli_mi: false)
+GET  /api/isletmeler/benim                                                      → [isletme]
+```
+
+**Yönetim paneli:** http://localhost:3000/yonetim (yalnızca `yonetici`). Kurum onayı, askıya alma, işletme onayı, ilan kaldırma. API: `/api/yonetim/*` (Swagger'da).
+```bash
+npm run yonetici-yap -- 0555 000 00 99   # ilk yöneticiyi ata (seed'de bu numara zaten yönetici)
+```
 
 **Rezervasyon** (`alici` rolü; teslim `isletme` rolü)
 ```

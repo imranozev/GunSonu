@@ -61,6 +61,10 @@ export class Ilan {
   @Column({ type: 'text', nullable: true })
   foto_url: string | null;
 
+  // Yönetici yayından kaldırdıysa dolu; kaldırılan ilan haritada görünmez, ayırtılamaz
+  @Column({ type: 'timestamptz', nullable: true })
+  kaldirilma_zamani: Date | null;
+
   // İşletmenin "ürün tüketime uygundur" beyanı
   @Column({ default: false })
   uygunluk_beyani: boolean;

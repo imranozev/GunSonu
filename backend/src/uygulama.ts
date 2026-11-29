@@ -1,5 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
+import { static as statikDosyalar } from 'express';
+import { join } from 'path';
 
 /** main.ts, e2e testleri ve openapi.json üretimi aynı ayarlarla çalışsın diye ortak yapılandırma. */
 export function uygulamayiYapilandir(app: INestApplication) {
@@ -10,6 +12,8 @@ export function uygulamayiYapilandir(app: INestApplication) {
   SwaggerModule.setup('api/docs', app, openApiBelgesi(app), {
     customSiteTitle: 'GünSonu API',
   });
+  // Yönetim paneli (derleme gerektirmeyen statik sayfa); API'yi aynı adresten çağırır
+  app.use('/yonetim', statikDosyalar(join(__dirname, '..', 'yonetim-paneli')));
   return app;
 }
 
