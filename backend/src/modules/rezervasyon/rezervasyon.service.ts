@@ -30,13 +30,19 @@ import {
 // satıra gelirse PostgreSQL satır kilidiyle sıraya sokar; ikinci istek kilidi
 // aldığında WHERE koşulunu güncel değerle yeniden değerlendirir. Stok yetmiyorsa
 // 0 satır güncellenir, stok asla eksiye düşmez.
+// Aynı sorguda gıda güvenliği koşulları da var: yalnızca onaylı işletmenin,
+// son tüketim tarihi geçmemiş ve teslimine en az $3 dakika kalan ilanı.
 const STOK_DUSUR_SQL = `
-  UPDATE ilan
-  SET    kalan_adet = kalan_adet - $1
-  WHERE  id = $2
-    AND  kalan_adet >= $1
-    AND  now() < teslim_bitis
-  RETURNING kalan_adet
+  UPDATE ilan i
+  SET    kalan_adet = i.kalan_adet - $1
+  FROM   isletme s
+  WHERE  i.id = $2
+    AND  s.id = i.isletme_id
+    AND  s.onayli_mi
+    AND  i.kalan_adet >= $1
+    AND  i.son_tuketim_tarihi >= CURRENT_DATE
+    AND  i.teslim_bitis > now() + make_interval(mins => $3)
+  RETURNING i.kalan_adet
 `;
 
 const STOK_IADE_SQL = `
@@ -128,8 +134,12 @@ export class RezervasyonService {
       this.rezervasyonYapabilirMi(kullanici);
       await this.kullaniciLimitleriniKontrolEt(m, kullaniciId, ilanId);
 
-      const ilan = await m.findOne(Ilan, { where: { id: ilanId } });
+      const ilan = await m.findOne(Ilan, {
+        where: { id: ilanId },
+        relations: { isletme: true },
+      });
       if (!ilan) throw new NotFoundException('İlan bulunamadı');
+      this.ilanAyirtilabilirMi(ilan);
       if (adet > ilan.kisi_basi_limit) {
         throw new BadRequestException(
           `Bu ilandan kişi başı en fazla ${ilan.kisi_basi_limit} adet alınabilir`,
@@ -139,6 +149,7 @@ export class RezervasyonService {
       const [guncellenen] = (await m.query(STOK_DUSUR_SQL, [
         adet,
         ilanId,
+        KURAL.enAzTeslimSuresiDk,
       ])) as GuncellemeSonucu<{ kalan_adet: number }>;
       if (guncellenen.length === 0) {
         throw new ConflictException('Ürün tükendi veya teslim süresi doldu');
@@ -246,6 +257,22 @@ export class RezervasyonService {
     } catch (hata) {
       // Anahtar kalırsa süresi dolunca olay gelir; kayıt kapalı olduğu için etkisiz.
       this.logger.warn(`Redis sayacı silinemedi (${rezervasyonId}): ${hata}`);
+    }
+  }
+
+  // Kullanıcıya nedeni söylemek için önden kontrol; asıl güvence STOK_DUSUR_SQL'de.
+  private ilanAyirtilabilirMi(ilan: Ilan) {
+    if (!ilan.isletme.onayli_mi) {
+      throw new ConflictException('Bu ilan yayında değil');
+    }
+    if (ilan.son_tuketim_tarihi < new Date().toLocaleDateString('en-CA')) {
+      throw new ConflictException('Ürünün son tüketim tarihi geçmiş');
+    }
+    const kalanMs = ilan.teslim_bitis.getTime() - Date.now();
+    if (kalanMs < KURAL.enAzTeslimSuresiDk * 60_000) {
+      throw new ConflictException(
+        `Teslimin bitmesine ${KURAL.enAzTeslimSuresiDk} dakikadan az kaldı, ayırtılamaz`,
+      );
     }
   }
 

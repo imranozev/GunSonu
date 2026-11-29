@@ -9,12 +9,14 @@ import { KullaniciRol } from '../../common/enums';
 import { Isletme } from '../isletme/isletme.entity';
 import { Kullanici } from '../kullanici/kullanici.entity';
 import { Ilan } from './ilan.entity';
+import { REZERVASYON_KURALLARI } from '../rezervasyon/rezervasyon.kurallari';
 import { ilanKurallariniDenetle } from './ilan.kurallari';
 import { YakinIlan } from './yakin-ilan';
 
 const YAKIN_ILAN_LIMITI = 50;
 
-// $1 boylam, $2 enlem (ST_MakePoint sırası: x=boylam, y=enlem), $3 yarıçap (m), $4 limit.
+// $1 boylam, $2 enlem (ST_MakePoint sırası: x=boylam, y=enlem), $3 yarıçap (m), $4 limit,
+// $5 en az teslim süresi (dk): ayırtılamayacak ilanlar haritada gösterilmez.
 // ST_DWithin geography üzerinde isletme.konum GiST indeksini kullanır.
 const YAKIN_ILANLAR_SQL = `
   WITH ben AS (
@@ -40,7 +42,7 @@ const YAKIN_ILANLAR_SQL = `
   WHERE s.onayli_mi
     AND ST_DWithin(s.konum, ben.nokta, $3)
     AND i.kalan_adet > 0
-    AND now() < i.teslim_bitis
+    AND i.teslim_bitis > now() + make_interval(mins => $5)
     AND i.son_tuketim_tarihi >= CURRENT_DATE
   ORDER BY mesafe
   LIMIT $4
@@ -62,6 +64,7 @@ export class IlanService {
       enlem,
       yaricapMetre,
       YAKIN_ILAN_LIMITI,
+      REZERVASYON_KURALLARI.enAzTeslimSuresiDk,
     ]);
   }
 

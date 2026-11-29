@@ -3,6 +3,9 @@ export const REZERVASYON_KURALLARI = {
   gunlukLimit: 2,
   ihlalAskiEsigi: 3, // gelinmeyen rezervasyon sayısı
   askiSuresiGun: 7,
+  // Teslimin bitmesine bundan az kaldıysa ayırtılamaz: kişi yetişemez ve
+  // haksız yere "gelmedi" ihlali alır. İlan da en az bu kadar açık kalmalı.
+  enAzTeslimSuresiDk: 15,
   taramaAraligiMs: 60_000,
 };
 

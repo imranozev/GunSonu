@@ -1,4 +1,5 @@
 import { IlanKategori } from '../../common/enums';
+import { REZERVASYON_KURALLARI } from '../rezervasyon/rezervasyon.kurallari';
 
 // Kural motoru: işletmenin yeni ilanı yayınlanmadan önce gıda güvenliği
 // kurallarına göre denetlenir (bkz. sunum, Gıda Güvenliği). Saf fonksiyon;
@@ -55,7 +56,9 @@ export function ilanKurallariniDenetle(
   const bugun = yerelTarih(simdi);
   const yarin = yerelTarih(new Date(simdi.getTime() + 24 * SAAT_MS));
   const sonTarih = String(govde.son_tuketim_tarihi ?? '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(sonTarih) || Number.isNaN(Date.parse(sonTarih))) {
+  const sonTarihGecerli =
+    /^\d{4}-\d{2}-\d{2}$/.test(sonTarih) && !Number.isNaN(Date.parse(sonTarih));
+  if (!sonTarihGecerli) {
     hatalar.push('Son tüketim tarihi zorunlu (YYYY-AA-GG)');
   } else if (sonTarih < bugun) {
     hatalar.push('Tarihi geçmiş ürün eklenemez');
@@ -71,7 +74,14 @@ export function ilanKurallariniDenetle(
     hatalar.push('Teslim aralığı zorunlu');
   } else {
     if (baslangic >= bitis) hatalar.push('Teslim başlangıcı bitişten önce olmalı');
-    if (bitis <= simdi) hatalar.push('Teslim bitişi gelecekte olmalı');
+    const enAzDk = REZERVASYON_KURALLARI.enAzTeslimSuresiDk;
+    if (bitis.getTime() - simdi.getTime() < enAzDk * 60_000) {
+      hatalar.push(`Teslim bitişine en az ${enAzDk} dakika olmalı`);
+    }
+    // Ürün, son tüketim günü bittikten sonra teslim edilemez
+    if (sonTarihGecerli && yerelTarih(bitis) > sonTarih) {
+      hatalar.push('Teslim saati son tüketim tarihinden sonraya uzanamaz');
+    }
     const kalanSaat = (bitis.getTime() - simdi.getTime()) / SAAT_MS;
     if (kalanSaat > TESLIM_PENCERESI_SAAT) {
       hatalar.push(`Teslim en geç ${TESLIM_PENCERESI_SAAT} saat içinde bitmeli`);
