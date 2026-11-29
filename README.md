@@ -71,6 +71,8 @@ GET /api/ilanlar/yakin?enlem=41.0390&boylam=28.8567&yaricap=3000
 POST /api/auth/sms           { "telefon": "0532 123 45 67" }        → 204
 POST /api/auth/sms/dogrula   { "telefon": "...", "kod": "123456" }   → { token, kullanici }
 GET  /api/kullanicilar/ben                                          → kullanici
+PATCH /api/kullanicilar/ben  { "ad_soyad": "Ayşe Yılmaz" }          → kullanici (telefon/rol değiştirilemez)
+GET  /api/kullanicilar/ben/rezervasyonlar?sayfa=1&adet=20&durum=     → { toplam, sayfa, adet, kayitlar }
 ```
 - Roller: `alici` (ihtiyaç sahibi), `isletme`, `yonetici`. İlk girişte `alici` hesabı açılır, kurum onaylayana kadar (`dogrulama_durumu: beklemede`) rezervasyon yapamaz.
 - SMS sağlayıcısı şimdilik sahte: kod sunucu günlüğüne yazılır; `.env`'de `SMS_SAHTE_KOD=123456` ile sabitlenir. Üretimde (`NODE_ENV=production`) sahte sağlayıcı açılmaz.

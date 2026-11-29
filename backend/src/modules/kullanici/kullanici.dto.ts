@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { DogrulamaDurumu, KullaniciRol } from '../../common/enums';
+import { DogrulamaDurumu, KullaniciRol, RezervasyonDurumu } from '../../common/enums';
 
 export class KullaniciYaniti {
   @ApiProperty({ format: 'uuid' }) id: string;
@@ -15,4 +15,30 @@ export class KullaniciYaniti {
   ihlal_sayisi: number;
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   askiya_alinma_bitis: Date | null;
+}
+
+export class KullaniciGuncelleIstegi {
+  @ApiProperty({ example: 'Ayşe Yılmaz', description: '2–120 karakter, yalnızca harf' })
+  ad_soyad: string;
+}
+
+export class RezervasyonGecmisKaydi {
+  @ApiProperty({ format: 'uuid' }) id: string;
+  @ApiProperty({ example: 2 }) adet: number;
+  @ApiProperty({ enum: RezervasyonDurumu }) durum: RezervasyonDurumu;
+  @ApiProperty({ format: 'date-time' }) olusma_zamani: Date;
+  @ApiProperty({ format: 'date-time' }) son_gecerlilik: Date;
+  @ApiProperty({ type: String, format: 'date-time', nullable: true }) teslim_zamani: Date | null;
+  @ApiProperty({ type: String, nullable: true, description: 'Yalnızca bekleyen rezervasyonda dolu' })
+  qr_kodu: string | null;
+  @ApiProperty({ example: 'Günlük Ekmek' }) urun_adi: string;
+  @ApiProperty({ example: 'Yener Fırını' }) isletme_adi: string;
+  @ApiProperty({ example: 'Bağcılar' }) adres: string;
+}
+
+export class RezervasyonGecmisiYaniti {
+  @ApiProperty({ example: 7, description: 'Filtreye uyan toplam kayıt' }) toplam: number;
+  @ApiProperty({ example: 1 }) sayfa: number;
+  @ApiProperty({ example: 20 }) adet: number;
+  @ApiProperty({ type: [RezervasyonGecmisKaydi] }) kayitlar: RezervasyonGecmisKaydi[];
 }

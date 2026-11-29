@@ -3,7 +3,9 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
-import { DogrulamaDurumu, KullaniciRol } from '../src/common/enums';
+import { DogrulamaDurumu, IsletmeTuru, KullaniciRol } from '../src/common/enums';
+import { istanbulTarihi } from '../src/common/zaman';
+import { Isletme } from '../src/modules/isletme/isletme.entity';
 import { SahteSmsSaglayici, SmsSaglayici } from '../src/modules/auth/sms-saglayici';
 import { Kullanici } from '../src/modules/kullanici/kullanici.entity';
 import { uygulamayiYapilandir } from '../src/uygulama';
@@ -55,4 +57,38 @@ export async function rolleGirisYap(
     .update(oturum.kullanici.id, { rol, dogrulama_durumu: dogrulama });
   // KimlikGuard rolü her istekte veritabanından okur; mevcut token yeterli
   return oturum;
+}
+
+/** Onaylı işletmesi olan bir işletme hesabı açar ve API üzerinden ilan verir. */
+export async function isletmeVeIlanlar(app: INestApplication, ilanSayisi = 1) {
+  const isletme = await rolleGirisYap(app, KullaniciRol.ISLETME);
+  await app.get(DataSource).getRepository(Isletme).save({
+    sahip_id: isletme.kullanici.id,
+    ad: 'Test Fırını',
+    tur: IsletmeTuru.FIRIN,
+    konum: { type: 'Point', coordinates: [28.859, 41.0412] },
+    adres: 'Bağcılar',
+    kapanis_saati: '21:00',
+    onayli_mi: true,
+  });
+  const simdi = Date.now();
+  const ilanlar: { id: string; urun_adi: string }[] = [];
+  for (let i = 1; i <= ilanSayisi; i++) {
+    const { body } = await request(app.getHttpServer())
+      .post('/api/ilanlar')
+      .set('Authorization', `Bearer ${isletme.token}`)
+      .send({
+        urun_adi: `Ekmek ${i}`,
+        kategori: 'unlu_mamul',
+        toplam_adet: 5,
+        kisi_basi_limit: 2,
+        son_tuketim_tarihi: istanbulTarihi(),
+        teslim_baslangic: new Date(simdi).toISOString(),
+        teslim_bitis: new Date(simdi + 60 * 60_000).toISOString(),
+        uygunluk_beyani: true,
+      })
+      .expect(201);
+    ilanlar.push(body);
+  }
+  return { isletme, ilanlar };
 }
