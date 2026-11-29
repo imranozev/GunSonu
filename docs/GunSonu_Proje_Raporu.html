@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GünSonu Proje Raporu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yesil: #1E5C45; --yesil-2: #2E7D5B; --yesil-acik: #DCEBDF;
+    --turuncu: #D9822B; --turuncu-koyu: #A85F14; --turuncu-acik: #FBE6D0;
+    --krem: #FAF6EF; --cizgi: #E7E0D2; --metin: #1F2A24; --soluk: #5F6B64;
+    --gri-acik: #ECEDEA; --kod-bg: #1F2A24;
+  }
+  @page { size: A4; margin: 16mm 16mm 18mm 16mm;
+    @bottom-left { content: "GünSonu · Proje Sunum Raporu"; font: 500 8pt Inter, sans-serif; color: #5F6B64; }
+    @bottom-right { content: counter(page); font: 600 8pt Inter, sans-serif; color: #5F6B64; }
+  }
+  @page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: #fff; color: var(--metin); font: 400 10.2pt/1.55 Inter, -apple-system, "Segoe UI", sans-serif; }
+  .sayfa { max-width: 178mm; margin: 0 auto; }
+  @media screen { body { background: #EDEAE3; } .sayfa { background: #fff; padding: 16mm; margin: 24px auto; } .kapak { margin: 24px auto 0; max-width: 210mm; } }
+  @media print { .sayfa { max-width: none; margin: 0; } }
+
+  h2, h3, h4 { color: var(--yesil); margin: 0; letter-spacing: -0.015em; }
+  h2 { font-size: 19pt; font-weight: 800; line-height: 1.15; margin: 0 0 3mm; }
+  h3 { font-size: 12.5pt; font-weight: 700; margin: 4mm 0 2mm; }
+  h4 { font-size: 10.5pt; font-weight: 700; color: var(--metin); margin: 0 0 1.2mm; }
+  h2, h3, h4 { break-after: avoid; }
+  p { margin: 0 0 2.2mm; }
+  strong { font-weight: 600; }
+  code { font: 500 8.8pt "IBM Plex Mono", Menlo, monospace; background: var(--gri-acik); padding: .2mm 1.1mm; border-radius: 1mm; }
+  .ust { display: flex; align-items: center; gap: 3mm; margin-bottom: 1.2mm; }
+  .ust-etiket { font-size: 8pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--turuncu); }
+  .bolum { break-before: page; }
+  .giris { color: var(--soluk); margin-bottom: 4mm; }
+  .not { font-size: 8.4pt; color: var(--soluk); }
+  .kutu, .kod, .konusma, .soru, tr, .anlatan-kart, .benzetme { break-inside: avoid; }
+
+  .anlatan { display: inline-flex; align-items: center; gap: 1.5mm; font-size: 7.6pt; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: .8mm 2.6mm; border-radius: 10mm; white-space: nowrap; }
+  .anlatan::before { content: ""; width: 2mm; height: 2mm; border-radius: 50%; background: currentColor; }
+  .anlatan.elif { background: var(--turuncu-acik); color: var(--turuncu-koyu); }
+  .anlatan.imran { background: var(--yesil-acik); color: var(--yesil); }
+
+  .kapak { height: 297mm; background: var(--yesil); color: #fff; padding: 26mm 22mm 22mm; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  .kapak .ust-etiket { color: #F2B26A; font-size: 9pt; }
+  .kapak h1 { color: #fff; font-size: 54pt; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin: 6mm 0 4mm; }
+  .kapak h1 span { color: #F2B26A; }
+  .kapak .alt-baslik { font-size: 19pt; font-weight: 700; margin-bottom: 5mm; }
+  .kapak .aciklama { font-size: 12pt; color: #D5E6DC; max-width: 135mm; }
+  .kapak .harita { position: absolute; right: -18mm; top: 120mm; width: 150mm; }
+  .kapak .alt { margin-top: auto; position: relative; z-index: 1; }
+  .kapak .isimler { font-size: 13pt; font-weight: 700; }
+  .kapak .meta { font-size: 9.5pt; color: #C2D8CB; margin-top: 2mm; line-height: 1.6; }
+
+  .kutu { border: 1px solid var(--cizgi); border-radius: 3mm; padding: 3.5mm 4.5mm; margin: 0 0 3.5mm; background: #fff; }
+  .kutu.krem { background: var(--krem); }
+  .kutu.yesil { background: var(--yesil-acik); border-color: #C3DCC9; }
+  .kutu > :last-child { margin-bottom: 0; }
+  .izgara { display: grid; gap: 3mm; margin-bottom: 3.5mm; }
+  .izgara > * { min-width: 0; }
+  .izgara.iki { grid-template-columns: 1fr 1fr; }
+  .izgara.uc { grid-template-columns: 1fr 1fr 1fr; }
+  .izgara > .kutu { margin: 0; }
+  .sayi { font-size: 20pt; font-weight: 800; color: var(--yesil); letter-spacing: -0.03em; line-height: 1.05; }
+  .sayi small { font-size: 9pt; font-weight: 700; }
+
+  table { width: 100%; border-collapse: collapse; margin: 0 0 3.5mm; font-size: 9.2pt; }
+  th { text-align: left; font-size: 7.3pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--soluk); padding: 1.6mm 2.2mm; border-bottom: 1.5px solid var(--cizgi); }
+  td { padding: 1.5mm 2.2mm; border-bottom: 1px solid var(--cizgi); vertical-align: top; }
+  td:first-child { font-weight: 600; }
+
+  .kod { background: var(--kod-bg); color: #E8EDE9; border-radius: 3mm; padding: 3mm 4mm; margin: 0 0 2mm; font: 400 8.8pt/1.6 "IBM Plex Mono", Menlo, monospace; white-space: pre; }
+  .kod .k { color: #F0B464; } .kod .c { color: #8FA89A; }
+
+  .akis { display: flex; gap: 2mm; margin-bottom: 3.5mm; }
+  .akis > div { flex: 1; min-width: 0; border: 1px solid var(--cizgi); border-radius: 2.5mm; padding: 2mm 2.6mm; font-size: 8.6pt; }
+  .akis b { display: block; color: var(--yesil); font-size: 9.2pt; }
+
+  .zaman-cubugu { display: flex; height: 10mm; border-radius: 2.5mm; overflow: hidden; margin: 2mm 0 5mm; font-size: 7.8pt; font-weight: 700; }
+  .zaman-cubugu div { display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; }
+  .zc-e { background: var(--turuncu); } .zc-i { background: var(--yesil-2); }
+  .anlatan-kart { border-radius: 3mm; padding: 4mm 4.5mm; border: 1px solid var(--cizgi); border-top: 5px solid; }
+  .anlatan-kart.elif { border-top-color: var(--turuncu); background: #FFFBF6; }
+  .anlatan-kart.imran { border-top-color: var(--yesil-2); background: #F7FBF8; }
+  .anlatan-kart h3 { margin: 0 0 .5mm; font-size: 14pt; }
+  .anlatan-kart.elif h3 { color: var(--turuncu-koyu); }
+  .anlatan-kart .toplam { font-size: 8.6pt; color: var(--soluk); margin-bottom: 2mm; }
+  .anlatan-kart ul { margin: 0; padding-left: 4.5mm; font-size: 9.4pt; }
+  .anlatan-kart li { margin-bottom: 1mm; }
+
+  .benzetme { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--cizgi); border-radius: 3mm; overflow: hidden; margin-bottom: 3.5mm; }
+  .benzetme > div { padding: 3mm 4mm; }
+  .benzetme .gunluk { background: var(--krem); border-right: 1px solid var(--cizgi); }
+  .benzetme .etk { font-size: 7.4pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--soluk); margin-bottom: 1mm; }
+  .benzetme p { margin: 0; font-size: 9.4pt; }
+
+  .konusma { border: 1px solid var(--cizgi); border-left: 5px solid; border-radius: 2.5mm; padding: 3mm 4mm; margin: 0 0 2.6mm; }
+  .konusma.elif { border-left-color: var(--turuncu); background: #FFFBF6; }
+  .konusma.imran { border-left-color: var(--yesil-2); background: #F7FBF8; }
+  .konusma .bas { display: flex; align-items: center; gap: 2.5mm; margin-bottom: 1.2mm; }
+  .konusma .bas b { flex: 1; font-size: 9.8pt; }
+  .konusma .sure { font-size: 8pt; color: var(--soluk); }
+  .konusma p { font-style: italic; font-size: 9.6pt; margin: 0; }
+  .konusma .gecis { font-style: normal; font-size: 8.3pt; color: var(--soluk); margin-top: 1.2mm; }
+
+  .soru { margin-bottom: 2.4mm; padding-left: 3mm; border-left: 3px solid; }
+  .soru.elif { border-left-color: var(--turuncu); }
+  .soru.imran { border-left-color: var(--yesil-2); }
+  .soru b { display: block; margin-bottom: .3mm; }
+  .soru p { font-size: 9.3pt; margin: 0; }
+</style>
+</head>
+<body>
+
+<section class="kapak">
+  <div class="ust-etiket">Bilgisayar Mühendisliği · 4. Sınıf · Proje 2</div>
+  <h1>Gün<span>Sonu</span></h1>
+  <div class="alt-baslik">Proje Sunum Raporu</div>
+  <p class="aciklama">Fırın ve marketlerde akşam kalan, yenebilir durumdaki ürünleri yakındaki ihtiyaç sahibine ücretsiz ulaştıran mobil uygulama.</p>
+  <svg class="harita" viewBox="0 0 400 400" aria-hidden="true">
+    <defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#2B6B52" stroke-width="1"/></pattern></defs>
+    <rect width="400" height="400" fill="#184F3B"/><rect width="400" height="400" fill="url(#g)"/>
+    <path d="M60 0 C 40 120, 80 200, 150 260 S 230 360, 240 400" stroke="#2C6E53" stroke-width="16" fill="none"/>
+    <path d="M0 330 C 120 300, 220 360, 400 290" stroke="#2C6E53" stroke-width="14" fill="none"/>
+    <circle cx="170" cy="150" r="95" fill="#F2B26A" opacity=".13"/><circle cx="170" cy="150" r="55" fill="#F2B26A" opacity=".18"/>
+    <circle cx="170" cy="150" r="9" fill="#5B9BFF" stroke="#fff" stroke-width="4"/>
+    <g fill="#D9822B" stroke="#fff" stroke-width="4">
+      <path d="M250 95c-14 0-24 10-24 23 0 18 24 40 24 40s24-22 24-40c0-13-10-23-24-23z"/>
+      <path d="M95 190c-14 0-24 10-24 23 0 18 24 40 24 40s24-22 24-40c0-13-10-23-24-23z"/>
+      <path d="M240 205c-14 0-24 10-24 23 0 18 24 40 24 40s24-22 24-40c0-13-10-23-24-23z"/>
+    </g>
+    <g fill="#fff"><circle cx="250" cy="118" r="7"/><circle cx="95" cy="213" r="7"/><circle cx="240" cy="228" r="7"/></g>
+  </svg>
+  <div class="alt">
+    <div class="isimler">Elif Selay Yener · İmran Özev</div>
+    <div class="meta">Ekim 2026<br>github.com/imranozev/GunSonu</div>
+  </div>
+</section>
+
+<div class="sayfa">
+
+<!-- ============ PLAN + PROJE ============ -->
+<section>
+  <div class="ust-etiket">Sunum planı · yaklaşık 7 dakika</div>
+  <h2>Kim neyi anlatıyor?</h2>
+  <p class="giris"><span class="anlatan elif">Elif</span> projenin <strong>ne olduğunu</strong>, <span class="anlatan imran">İmran</span> <strong>nasıl çalıştığını</strong> anlatır. Raporda her kısım, anlatan kişinin renginde.</p>
+
+  <div class="zaman-cubugu">
+    <div class="zc-e" style="flex:2.5">Elif · Problem ve çözüm (2,5 dk)</div>
+    <div class="zc-i" style="flex:3">İmran · Nasıl çalışıyor (3 dk)</div>
+    <div class="zc-e" style="flex:1">Elif · Kapanış</div>
+  </div>
+
+  <div class="izgara iki">
+    <div class="anlatan-kart elif">
+      <h3>Elif Selay Yener</h3>
+      <div class="toplam">~3,5 dakika</div>
+      <ul>
+        <li>Problem: akşam çöpe giden yiyecek</li>
+        <li>Çözüm: uygulama nasıl kullanılıyor</li>
+        <li>Kurallar: hangi ürün kabul edilir, kim alabilir</li>
+        <li>Ekranlar ve kapanış</li>
+      </ul>
+    </div>
+    <div class="anlatan-kart imran">
+      <h3>İmran Özev</h3>
+      <div class="toplam">~3 dakika</div>
+      <ul>
+        <li>Uygulamanın iki parçası</li>
+        <li>3 önemli sorun ve nasıl çözdük</li>
+        <li>Test sonucu</li>
+        <li>Ne bitti, ne kaldı</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="ust" style="margin-top:6mm"><span class="ust-etiket">Proje bir bakışta</span><span class="anlatan elif">Elif anlatır</span></div>
+  <h2>Ne yapıyoruz?</h2>
+  <div class="izgara uc">
+    <div class="kutu"><div class="sayi">4,9<small> milyon</small></div>ekmek her gün çöpe gidiyor (tahmini)</div>
+    <div class="kutu"><div class="sayi">~18<small> milyon ton</small></div>gıda Türkiye'de her yıl israf ediliyor</div>
+    <div class="kutu"><div class="sayi">0 ₺</div>ihtiyaç sahibi ürünü ücretsiz alır</div>
+  </div>
+  <p><strong>Sorun:</strong> Fırın ve marketlerde akşam kalan ekmek, simit, paketli ürün gibi yiyecekler hâlâ yenebilir, ama ertesi gün satılamadığı için atılıyor. Oysa aynı mahallede bu yiyeceğe ihtiyacı olan aileler var.</p>
+  <p><strong>Çözümümüz:</strong> İşletme kalan ürünü uygulamaya ekler. İhtiyaç sahibi haritada yakınındaki ürünleri görür, ayırtır, gidip ücretsiz alır.</p>
+  <div class="akis">
+    <div><b>1 · Ekle</b>Fırın kalan ürünü yükler</div>
+    <div><b>2 · Gör</b>Yakındakiler haritada görür</div>
+    <div><b>3 · Ayırt</b>60 dakika içinde gelmeli</div>
+    <div><b>4 · Al</b>Kasada QR kod gösterilir</div>
+  </div>
+  <div class="izgara iki">
+    <div class="kutu krem"><h4>Hangi ürünler?</h4><p>Sadece tarihi geçmemiş, yenebilir ürünler: ekmek, simit, kek, paketli ürün, meyve-sebze. Çiğ et, kremalı pasta ve pişmiş yemek <strong>kabul edilmez</strong>.</p></div>
+    <div class="kutu krem"><h4>Kim alabilir?</h4><p>Belediye ya da gıda bankasının onayladığı ihtiyaç sahipleri. Günde en fazla 2 ürün ayırtılabilir; 3 kez gelmeyen 7 gün ayırtma yapamaz.</p></div>
+  </div>
+</section>
+
+<!-- ============ NASIL ÇALIŞIYOR ============ -->
+<section class="bolum">
+  <div class="ust"><span class="ust-etiket">Nasıl çalışıyor?</span><span class="anlatan imran">İmran anlatır</span></div>
+  <h2>Teknik taraf, basitçe</h2>
+  <p class="giris">Uygulamanın iki parçası var: telefonda çalışan <strong>mobil uygulama</strong> (Elif) ve verileri tutup kuralları uygulayan <strong>sunucu</strong> (İmran). Telefon her işlem için sunucuya sorar: "Yakınımda ne var?", "Bu ürünü ayırt."</p>
+
+  <h3>Çözdüğümüz 3 önemli sorun</h3>
+
+  <h4>1. Bana en yakın ürünleri nasıl bulacağız?</h4>
+  <div class="benzetme">
+    <div class="gunluk"><div class="etk">Günlük hayatta</div><p>Haritada bulunduğun yere 3 km'lik bir daire çizip içindeki dükkânları yakından uzağa sıralamak gibi.</p></div>
+    <div><div class="etk">Bizde</div><p>Veritabanımızın konum eklentisi (<strong>PostGIS</strong>) bu daireyi çizip sıralamayı kendisi yapıyor. Dükkânlar bir konum dizininde tutulduğu için binlerce dükkân olsa da hızlı çalışıyor.</p></div>
+  </div>
+
+  <h4>2. Son ekmeği aynı anda iki kişi isterse?</h4>
+  <div class="benzetme">
+    <div class="gunluk"><div class="etk">Günlük hayatta</div><p>Fırında tek kasa var ve herkes sıraya giriyor. Son ekmeği öndeki alıyor, arkadakine "bitti" deniyor. Aynı ekmek iki kişiye satılmıyor.</p></div>
+    <div><div class="etk">Bizde</div><p>Veritabanı aynı ürüne gelen istekleri sıraya koyuyor. "Stokta var mı?" kontrolü ve "stoktan düş" işlemi tek adımda yapılıyor, araya kimse giremiyor. Böylece stok asla eksiye düşmüyor.</p></div>
+  </div>
+<div class="kod"><span class="k">UPDATE</span> ilan <span class="k">SET</span> kalan_adet = kalan_adet - 1     <span class="c">-- stoktan 1 düş</span>
+<span class="k">WHERE</span> id = ... <span class="k">AND</span> kalan_adet &gt;= 1             <span class="c">-- ama sadece stok varsa</span></div>
+  <p class="not" style="margin-bottom:4mm">Projenin en önemli kodu bu iki satır. Hoca sorarsa: "Kontrolü ve düşürmeyi tek komutta yapıyoruz; veritabanı aynı anda gelenleri sıraya koyuyor."</p>
+
+  <h4>3. Ayırtan kişi gelmezse ürüne ne olacak?</h4>
+  <div class="benzetme">
+    <div class="gunluk"><div class="etk">Günlük hayatta</div><p>Ürün ayırtılınca bir kum saati çevriliyor. 60 dakika dolunca ayırtma iptal oluyor ve ürün rafa geri konuyor.</p></div>
+    <div><div class="etk">Bizde</div><p><strong>Redis</strong> adlı hızlı bir hafızaya "60 dakika sonra kendini sil" notu yazıyoruz. Not silinince sunucuya haber geliyor ve ürün tekrar listeye dönüyor. Bu haber kaçarsa diye sunucu dakikada bir kendisi de kontrol ediyor.</p></div>
+  </div>
+
+  <h3>Test ettik mi?</h3>
+  <div class="kutu yesil">
+    <p><strong>Yarış testi:</strong> 10 kişi aynı anda, stoğu 3 olan bir ürünü istedi. <strong>Sonuç: 3 kişi aldı, 7 kişiye "tükendi" dendi, stok 0'da kaldı.</strong> Yani sistem doğru çalışıyor.</p>
+    <p class="not">En yakın ürünlerin sıralanması, günlük 2 ürün sınırı, gelmeyene ceza ve iptal de denendi; hepsi doğru çalıştı.</p>
+    <p class="not"><strong>Hazır:</strong> sunucu, veritabanı ve tüm bu kurallar. <strong>Sırada:</strong> uygulamayı telefonda denemek (kodu yazıldı), QR ve kayıt ekranları, Redis'li 60 dakika sayacını canlı denemek (şimdilik dakikalık kontrol çalışıyor).</p>
+  </div>
+
+</section>
+
+<!-- ============ KONUŞMA ============ -->
+<section class="bolum">
+  <div class="ust"><span class="ust-etiket">Sunumda ne söyleyeceğiz?</span></div>
+  <h2>Konuşma metni</h2>
+  <p class="giris">Kendi cümlelerinizle söyleyin; bu metinler sadece yol gösterici.</p>
+
+  <div class="konusma elif">
+    <div class="bas"><span class="anlatan elif">Elif</span><b>Açılış ve problem · slayt 1–3</b><span class="sure">1 dk</span></div>
+    <p>"Merhaba hocam, ben Elif, bu da İmran. Projemizin adı GünSonu. Türkiye'de her gün yaklaşık 4,9 milyon ekmek çöpe gidiyor. Bunların çoğu hâlâ yenebilir, sadece ertesi gün satılamıyor. Aynı mahallede bu yiyeceğe ihtiyacı olan aileler var, ama ikisini buluşturan bir yol yok."</p>
+  </div>
+
+  <div class="konusma elif">
+    <div class="bas"><span class="anlatan elif">Elif</span><b>Çözüm ve kurallar · slayt 4–8</b><span class="sure">1,5 dk</span></div>
+    <p>"Uygulamamızda fırın, akşam kalan ürünü ekliyor. İhtiyaç sahibi haritada yakınındaki ürünleri görüyor, ayırtıyor ve gidip ücretsiz alıyor. Teslimde QR kod kullanıyoruz, böylece kişinin adı fırına görünmüyor. Sadece tarihi geçmemiş ürünler kabul ediliyor; çiğ et ya da kremalı pasta yok. Ürünleri belediyenin onayladığı kişiler alabiliyor, günde en fazla 2 tane."</p>
+    <p class="gecis"><b>Geçiş:</b> "Peki bu arka planda nasıl çalışıyor? İmran anlatacak."</p>
+  </div>
+
+  <div class="konusma imran">
+    <div class="bas"><span class="anlatan imran">İmran</span><b>Nasıl çalışıyor · slayt 9–11</b><span class="sure">2 dk</span></div>
+    <p>"Uygulamanın iki parçası var: telefondaki uygulama ve verileri tutan sunucu. Burada üç önemli sorunu çözdük. Birincisi, en yakın ürünleri bulmak: veritabanımız konum hesaplayabiliyor ve 3 km içindekileri yakından uzağa sıralıyor. İkincisi, son ekmeği iki kişi aynı anda isterse ne olacağı: tıpkı fırındaki tek kasa gibi, sistem istekleri sıraya koyuyor; ilk gelen alıyor, ikinciye 'tükendi' diyor. Üçüncüsü, ayırtan kişi 60 dakikada gelmezse ayırtma kendiliğinden iptal oluyor ve ürün listeye geri dönüyor."</p>
+  </div>
+
+  <div class="konusma imran">
+    <div class="bas"><span class="anlatan imran">İmran</span><b>Test ve plan · slayt 15–16</b><span class="sure">1 dk</span></div>
+    <p>"Bunu test ettik: 10 kişi aynı anda stoğu 3 olan bir ürünü istedi; 3 kişi aldı, 7 kişiye 'tükendi' dendi. Sunucu tarafı ve bu kurallar hazır. Sırada uygulamayı telefonda denemek, QR ve kayıt ekranları var. Nisan'da bir mahallede deneme yapmayı planlıyoruz."</p>
+    <p class="gecis"><b>Geçiş:</b> "Son sözü Elif'e bırakıyorum."</p>
+  </div>
+
+  <div class="konusma elif">
+    <div class="bas"><span class="anlatan elif">Elif</span><b>Ekranlar ve kapanış · slayt 12, 17–18</b><span class="sure">1 dk</span></div>
+    <p>"Ekranlarımız basit: harita, ürün detayı, QR kod ve fırının ürün ekleme ekranı. Benzer uygulamalar ürünü satıyor; biz ücretsiz olarak en yakındaki ihtiyaç sahibine veriyoruz. Bir ilçede 50 fırın her akşam 15 ekmek verse ayda 22.500 ekmek kurtarılır. Atılacak bir ekmek, bir ailenin sofrasına dönüşebilir. Teşekkür ederiz."</p>
+  </div>
+  <p class="not">Slayt 13 (benzer uygulamalar), 14 (yasal çerçeve) ve 19 (kaynakça) kısaca geçilebilir; sorulursa sonraki sayfadaki cevaplar kullanılabilir.</p>
+</section>
+
+<!-- ============ HOCA SORARSA ============ -->
+<section class="bolum">
+  <div class="ust"><span class="ust-etiket">Hoca sorarsa</span></div>
+  <h2>Terimler, tek cümleyle</h2>
+  <p class="giris">Sunumda geçen kelimeler ve "Bu ne?" sorusuna verilecek kısa cevaplar.</p>
+  <table>
+    <tr><th style="width:38mm">Terim</th><th>Basit anlamı</th></tr>
+    <tr><td>Flutter</td><td>Tek kod yazıp hem Android hem iPhone uygulaması yapmamızı sağlayan araç.</td></tr>
+    <tr><td>Sunucu (backend)</td><td>Telefonun bağlandığı, verileri tutan ve kuralları uygulayan program.</td></tr>
+    <tr><td>NestJS</td><td>Sunucuyu yazarken kullandığımız araç (TypeScript dili ile).</td></tr>
+    <tr><td>API</td><td>Telefonla sunucunun konuşma yolu: telefon belli adreslere istek gönderir, sunucu cevap verir.</td></tr>
+    <tr><td>Veritabanı (PostgreSQL)</td><td>Kullanıcıların, dükkânların, ürünlerin ve ayırtmaların düzenli tablolarda tutulduğu yer.</td></tr>
+    <tr><td>PostGIS</td><td>Veritabanına konum ve mesafe hesaplama yeteneği ekleyen eklenti.</td></tr>
+    <tr><td>Redis</td><td>Çok hızlı, geçici bir hafıza. İçine yazdığımız nota "şu kadar süre sonra silin" diyebiliyoruz.</td></tr>
+    <tr><td>TTL</td><td>"Yaşam süresi": bir notun kendiliğinden silineceği süre. Bizde 60 dakika.</td></tr>
+    <tr><td>Yarış durumu (race condition)</td><td>İki kişinin aynı anda aynı şeyi almaya çalışınca sistemin karışması. Biz istekleri sıraya koyarak çözüyoruz.</td></tr>
+    <tr><td>Atomik işlem</td><td>Bölünemeyen işlem: ya tamamen olur ya hiç olmaz, araya başka işlem giremez.</td></tr>
+    <tr><td>QR kod</td><td>Telefonda gösterilen kare kod; fırın okutunca teslim kaydedilir.</td></tr>
+    <tr><td>GitHub</td><td>Kodumuzu ortak sakladığımız ve kimin neyi değiştirdiğini takip ettiğimiz site.</td></tr>
+  </table>
+
+  <h3>Olası sorular</h3>
+  <div class="soru imran"><b>"Redis bozulursa ne olur?" · İmran</b><p>Sorun olmaz. Asıl bilgi veritabanında duruyor; sunucu dakikada bir kendisi kontrol edip süresi dolan ayırtmaları iptal ediyor. Bunu Redis olmadan denedik.</p></div>
+  <div class="soru imran"><b>"Neden iki ayrı adım değil de tek komut?" · İmran</b><p>İki adım olsaydı iki kişi aynı anda "stok var" görüp ikisi de alabilirdi. Tek komutta araya kimse giremiyor.</p></div>
+  <div class="soru elif"><b>"Biri ürünleri toplayıp satarsa?" · Elif</b><p>Sadece belediyenin onayladığı kişiler alabiliyor ve günde en fazla 2 ürün. Kurala uymayanın hesabı askıya alınıyor.</p></div>
+  <div class="soru elif"><b>"Bozuk ürün verilirse?" · Elif</b><p>Tarihi geçmiş ürün sisteme giremiyor, et ve kremalı pasta gibi riskli ürünler kabul edilmiyor ve fırın her üründe "yenebilir" diye onay veriyor. Şikâyet gelirse fırın askıya alınabiliyor.</p></div>
+  <div class="soru elif"><b>"Uygulama telefonda çalışıyor mu?" · Elif</b><p>Harita ve ürün ekranlarının kodu yazıldı ve sunucuya bağlandı; telefonda denemek bir sonraki adımımız.</p></div>
+</section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GünSonu Sunum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yesil: #1E5C45; --yesil-2: #2E7D5B; --yesil-acik: #DCEBDF;
+    --turuncu: #D9822B; --turuncu-acik: #FBE6D0; --altin: #F2B26A;
+    --krem: #FAF6EF; --cizgi: #E7E0D2; --metin: #1F2A24; --soluk: #5F6B64;
+  }
+  @page { size: 338.67mm 190.5mm; margin: 0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: #ddd; font-family: Inter, -apple-system, "Segoe UI", sans-serif; color: var(--metin); }
+  .slayt { width: 338.67mm; height: 190.5mm; background: var(--krem); position: relative; overflow: hidden; padding: 24mm 26mm 20mm; break-after: page; display: flex; flex-direction: column; }
+  @media screen { .slayt { margin: 0 auto 12px; } }
+
+  /* Konuşmacı: sol üst, küçük ve soluk */
+  .kim { position: absolute; top: 7mm; left: 9mm; font-size: 9pt; font-weight: 500; color: #B4BAB6; letter-spacing: .02em; }
+  .koyu .kim { color: #5E8E78; }
+
+  .ust { font-size: 11pt; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--turuncu); margin-bottom: 3mm; }
+  h1 { font-size: 34pt; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; color: var(--yesil); margin: 0 0 6mm; }
+  .alt { font-size: 15pt; line-height: 1.5; color: var(--soluk); margin: 0 0 8mm; max-width: 240mm; }
+  .alt strong { color: var(--metin); }
+  .alt-bilgi { position: absolute; left: 26mm; right: 26mm; bottom: 9mm; display: flex; justify-content: space-between; border-top: 1px solid var(--cizgi); padding-top: 3mm; font-size: 9pt; color: var(--soluk); }
+  .alt-bilgi b { color: var(--yesil); }
+
+  .kart { background: #fff; border: 1px solid var(--cizgi); border-radius: 5mm; padding: 7mm 8mm; }
+  .izgara { display: grid; gap: 6mm; }
+  .k3 { grid-template-columns: repeat(3, 1fr); }
+  .k4 { grid-template-columns: repeat(4, 1fr); }
+  .k2 { grid-template-columns: 1fr 1fr; }
+  .sayi { font-size: 40pt; font-weight: 800; color: var(--yesil); letter-spacing: -0.04em; line-height: 1; margin-bottom: 3mm; }
+  .sayi small { font-size: 16pt; letter-spacing: -0.01em; }
+  .kart p { font-size: 13pt; line-height: 1.45; margin: 0; }
+  .kart .kaynak { font-size: 9pt; color: var(--soluk); margin-top: 3mm; }
+  .kart h3 { font-size: 16pt; margin: 0 0 2.5mm; color: var(--metin); }
+
+  .adim { position: relative; }
+  .adim .no { width: 10mm; height: 10mm; border-radius: 50%; background: var(--yesil); color: #fff; font-weight: 700; font-size: 13pt; display: flex; align-items: center; justify-content: center; margin-bottom: 4mm; }
+  .adim.son { background: var(--yesil-acik); border-color: #C3DCC9; }
+
+  ul.duz { margin: 0; padding: 0; list-style: none; }
+  ul.duz li { font-size: 13.5pt; line-height: 1.45; padding-left: 7mm; position: relative; margin-bottom: 3mm; }
+  ul.duz li::before { content: ""; position: absolute; left: 0; top: 2.6mm; width: 2.6mm; height: 2.6mm; border-radius: 50%; background: var(--yesil-2); }
+  ul.duz.red li::before { background: #B5483A; }
+  .serit { height: 2.2mm; border-radius: 2mm 2mm 0 0; margin: -7mm -8mm 6mm; }
+
+  .kod { background: #1F2A24; color: #E8EDE9; border-radius: 5mm; padding: 7mm 8mm; font: 400 13pt/1.7 "IBM Plex Mono", Menlo, monospace; white-space: pre; }
+  .kod .k { color: #F0B464; } .kod .c { color: #8FA89A; } .kod .s { color: #A9D8B8; }
+  .kod.kucuk { font-size: 11.2pt; line-height: 1.65; padding: 6mm 7mm; }
+  .kod-baslik { font: 600 10pt "IBM Plex Mono", Menlo, monospace; color: var(--soluk); margin: 0 0 2mm; }
+  .agac { background: #fff; border: 1px solid var(--cizgi); border-radius: 5mm; padding: 6mm 7mm; font: 400 11.5pt/1.75 "IBM Plex Mono", Menlo, monospace; white-space: pre; }
+  .agac .y { color: var(--soluk); }
+  .tablo-kart { background: #fff; border: 1px solid var(--cizgi); border-radius: 4mm; overflow: hidden; }
+  .tablo-kart b { display: block; background: var(--yesil); color: #fff; padding: 2.4mm 4mm; font-size: 12pt; }
+  .tablo-kart.tur b { background: var(--turuncu); }
+  .ekran { background: #fff; border: 1px solid var(--cizgi); border-radius: 4mm; overflow: hidden; }
+  .ekran .cubuk { background: #ECEDEA; padding: 2mm 4mm; font: 500 9pt "IBM Plex Mono", Menlo, monospace; color: var(--soluk); display: flex; gap: 2mm; align-items: center; }
+  .ekran .cubuk i { width: 2.6mm; height: 2.6mm; border-radius: 50%; background: #CFCFCB; display: inline-block; }
+  .ekran img { display: block; width: 100%; height: auto; }
+  .terminal { background: #1F2A24; color: #E8EDE9; border-radius: 4mm; padding: 5mm 6mm; font: 400 9.6pt/1.5 "IBM Plex Mono", Menlo, monospace; white-space: pre; }
+  .terminal .k { color: #F0B464; } .terminal .s { color: #A9D8B8; } .terminal .c { color: #8FA89A; }
+  .durum-kol h3 { display: flex; align-items: center; gap: 2.5mm; }
+  .durum-kol .rozet { font-size: 9pt; font-weight: 700; border-radius: 10mm; padding: .6mm 2.6mm; }
+  .tel-gercek { display: flex; flex-direction: column; align-items: center; }
+  .tel-gercek .cerceve { width: 51mm; border: 2.2mm solid #1F2A24; border-radius: 7mm; overflow: hidden; background: #fff; }
+  .tel-gercek img { display: block; width: 100%; }
+  .tel-gercek .alt-yazi { font-size: 11pt; font-weight: 600; color: var(--soluk); margin-top: 1.8mm; text-align: center; }
+  .tel-gercek .alt-yazi small { display: block; font-weight: 400; font-size: 9pt; }
+  ul.duz.tik li::before { content: "✓"; background: none; border-radius: 0; color: var(--yesil-2); font-weight: 800; top: 0; width: auto; height: auto; }
+  .tablo-kart span { display: block; padding: 2.6mm 4mm; font: 400 10pt/1.6 "IBM Plex Mono", Menlo, monospace; color: var(--soluk); }
+
+  .mimari { display: flex; align-items: center; gap: 6mm; margin-top: 4mm; }
+  .mimari .kutu { flex: 1; background: #fff; border: 1px solid var(--cizgi); border-radius: 5mm; padding: 8mm; text-align: center; }
+  .mimari .kutu.ana { background: var(--yesil); color: #fff; border: 0; }
+  .mimari .kutu b { display: block; font-size: 17pt; margin-bottom: 2mm; }
+  .mimari .kutu span { font-size: 12pt; color: var(--soluk); }
+  .mimari .kutu.ana span { color: #CFE3D7; }
+  .mimari .ok { font-size: 22pt; color: var(--turuncu); font-weight: 700; }
+  .mimari .yigin { flex: 1; display: flex; flex-direction: column; gap: 4mm; }
+  .mimari .yigin .kutu { padding: 5mm; }
+
+  .sonuc { background: var(--yesil); color: #fff; border-radius: 5mm; padding: 8mm; }
+  .sonuc .buyuk { font-size: 40pt; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--altin); }
+  .sonuc p { font-size: 13pt; line-height: 1.45; margin: 2mm 0 0; color: #E3EFE8; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13pt; }
+  th { text-align: left; font-size: 9.5pt; letter-spacing: .1em; text-transform: uppercase; color: var(--soluk); padding: 3mm 4mm; border-bottom: 1.5px solid var(--cizgi); }
+  td { padding: 4mm; border-bottom: 1px solid var(--cizgi); }
+  tr.biz td { background: var(--yesil-acik); font-weight: 700; color: var(--yesil); }
+
+  .telefonlar { display: flex; gap: 8mm; justify-content: center; }
+  .tel { width: 54mm; }
+  .tel .govde { height: 104mm; border: 3mm solid #1F2A24; border-radius: 9mm; background: #fff; overflow: hidden; padding: 4mm 3.5mm; font-size: 8pt; display: flex; flex-direction: column; gap: 2mm; }
+  .tel .baslik { font-weight: 800; color: var(--yesil); font-size: 10pt; margin-bottom: 1mm; }
+  .tel .alt-yazi { text-align: center; font-size: 11pt; color: var(--soluk); margin-top: 3mm; font-weight: 600; }
+  .tel .harita { height: 36mm; background: #E4EFE6; border-radius: 3mm; position: relative; }
+  .tel .satir { border: 1px solid var(--cizgi); border-radius: 2mm; padding: 1.6mm 2mm; display: flex; justify-content: space-between; }
+  .tel .satir em { font-style: normal; background: var(--yesil-acik); color: var(--yesil); border-radius: 3mm; padding: 0 1.5mm; font-weight: 700; }
+  .tel .btn { margin-top: auto; background: var(--yesil); color: #fff; text-align: center; border-radius: 2.5mm; padding: 2.4mm; font-weight: 700; }
+  .tel .btn.tur { background: var(--turuncu); }
+  .tel .gorsel { height: 24mm; background: var(--turuncu-acik); border-radius: 3mm; }
+  .tel .alan { border: 1px solid var(--cizgi); border-radius: 2mm; padding: 1.6mm 2mm; color: var(--soluk); }
+  .tel .qr { width: 30mm; height: 30mm; margin: 2mm auto; background:
+      linear-gradient(90deg, #1F2A24 50%, transparent 0) 0 0/6mm 6mm,
+      linear-gradient(#1F2A24 50%, transparent 0) 0 0/6mm 6mm; opacity: .85; border: 2mm solid #1F2A24; }
+  .tel .sure { background: var(--turuncu-acik); color: #A85F14; text-align: center; border-radius: 2mm; padding: 2mm; font-weight: 700; }
+
+  .koyu { background: var(--yesil); color: #fff; }
+  .koyu h1 { color: #fff; }
+  .koyu .ust { color: var(--altin); }
+  .koyu .alt { color: #D5E6DC; }
+
+  .takvim { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2mm; margin-top: 2mm; }
+  .takvim div { text-align: center; font-size: 10.5pt; padding: 3mm 0; border-radius: 2.5mm; background: #fff; border: 1px solid var(--cizgi); color: var(--soluk); }
+  .takvim div.bitti { background: var(--yesil-acik); color: var(--yesil); font-weight: 700; border-color: #C3DCC9; }
+  .takvim div.pilot { background: var(--turuncu-acik); color: #A85F14; font-weight: 700; border-color: #F1CFA6; }
+  .takvim small { display: block; font-size: 8.5pt; font-weight: 500; margin-top: .8mm; }
+</style>
+</head>
+<body>
+
+<!-- 1 KAPAK -->
+<section class="slayt koyu" style="padding:30mm 30mm">
+  <div class="kim">Elif</div>
+  <div class="ust" style="max-width:150mm">Bilgisayar Mühendisliği · 4. Sınıf Proje Sunumu</div>
+  <div style="font-size:66pt; font-weight:800; letter-spacing:-0.045em; line-height:1; margin:4mm 0 8mm">Gün<span style="color:var(--altin)">Sonu</span></div>
+  <p class="alt" style="max-width:150mm; font-size:16pt">Fırın ve marketlerde akşam kalan, yenebilir ürünleri yakındaki ihtiyaç sahiplerine ücretsiz ulaştıran mobil uygulama</p>
+  <div style="margin-top:auto">
+    <div style="font-size:14pt; font-weight:700">Elif Selay Yener · İmran Özev</div>
+    <div style="font-size:11pt; color:#C2D8CB; margin-top:2mm">Ekim 2026</div>
+  </div>
+  <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" style="position:absolute; right:0; top:0; width:140mm; height:190.5mm" aria-hidden="true">
+    <defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#2B6B52" stroke-width="1"/></pattern></defs>
+    <rect width="400" height="400" fill="#184F3B"/><rect width="400" height="400" fill="url(#g)"/>
+    <path d="M60 0 C 40 120, 80 200, 150 260 S 230 360, 240 400" stroke="#2C6E53" stroke-width="16" fill="none"/>
+    <path d="M0 330 C 120 300, 220 360, 400 290" stroke="#2C6E53" stroke-width="14" fill="none"/>
+    <circle cx="200" cy="170" r="95" fill="#F2B26A" opacity=".13"/><circle cx="200" cy="170" r="55" fill="#F2B26A" opacity=".18"/>
+    <circle cx="200" cy="170" r="9" fill="#5B9BFF" stroke="#fff" stroke-width="4"/>
+    <g fill="#D9822B" stroke="#fff" stroke-width="4">
+      <path d="M280 115c-14 0-24 10-24 23 0 18 24 40 24 40s24-22 24-40c0-13-10-23-24-23z"/>
+      <path d="M125 210c-14 0-24 10-24 23 0 18 24 40 24 40s24-22 24-40c0-13-10-23-24-23z"/>
+      <path d="M270 225c-14 0-24 10-24 23 0 18 24 40 24 40s24-22 24-40c0-13-10-23-24-23z"/>
+    </g>
+    <g fill="#fff"><circle cx="280" cy="138" r="7"/><circle cx="125" cy="233" r="7"/><circle cx="270" cy="248" r="7"/></g>
+  </svg>
+</section>
+
+<!-- 2 PROBLEM -->
+<section class="slayt">
+  <div class="kim">Elif</div>
+  <div class="ust">01 · Problem</div>
+  <h1>Her akşam, yenebilecek yiyecek çöpe gidiyor</h1>
+  <p class="alt">Akşam kalan ekmek, simit ve paketli ürünler hâlâ yenebilir, ama ertesi gün satılamadığı için atılıyor. Aynı mahallede bu yiyeceğe ihtiyacı olan aileler var; ikisini buluşturan bir yol yok.</p>
+  <div class="izgara k3">
+    <div class="kart"><div class="sayi">4,9<small> milyon</small></div><p>ekmek her gün çöpe gidiyor</p><div class="kaynak">TGDF; Sıfır Atık Vakfı, 2025</div></div>
+    <div class="kart"><div class="sayi">~18<small> milyon ton</small></div><p>gıda Türkiye'de her yıl israf ediliyor</p><div class="kaynak">Tarım ve Orman Bakanlığı; Sıfır Atık Vakfı, 2025</div></div>
+    <div class="kart"><div class="sayi">102<small> kg</small></div><p>kişi başı yıllık evde gıda israfı</p><div class="kaynak">UNEP, 2024</div></div>
+  </div>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>2</span></div>
+</section>
+
+<!-- 3 ÇÖZÜM -->
+<section class="slayt">
+  <div class="kim">Elif</div>
+  <div class="ust">02 · Çözüm</div>
+  <h1>Kalan ürün ile ihtiyacı aynı haritada buluşturuyoruz</h1>
+  <p class="alt">Fırın kalan ürünü uygulamaya ekler; ihtiyaç sahibi yakınındaki ürünü görür, ayırtır ve gidip <strong>ücretsiz</strong> alır.</p>
+  <div class="izgara k4">
+    <div class="kart adim"><div class="no">1</div><h3>Ekle</h3><p>Fırın, akşam kalan ürünü ve adedini girer.</p></div>
+    <div class="kart adim"><div class="no">2</div><h3>Gör</h3><p>Yakındaki ihtiyaç sahipleri ürünü haritada görür.</p></div>
+    <div class="kart adim"><div class="no">3</div><h3>Ayırt</h3><p>Ürün ayrılır, 60 dakika içinde alınmalıdır.</p></div>
+    <div class="kart adim son"><div class="no">4</div><h3>Teslim al</h3><p>Kasada QR kod gösterilir; isim görünmez.</p></div>
+  </div>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>3</span></div>
+</section>
+
+<!-- 4 KURALLAR -->
+<section class="slayt">
+  <div class="kim">Elif</div>
+  <div class="ust">03 · Kurallar</div>
+  <h1>Güvenli ürün, doğru kişiye</h1>
+  <div class="izgara k3" style="margin-top:2mm">
+    <div class="kart"><div class="serit" style="background:var(--yesil-2)"></div><h3>Kabul edilen ürünler</h3>
+      <ul class="duz"><li>Ekmek, simit, poğaça</li><li>Kremasız kek, kurabiye</li><li>Tarihi bugün ya da yarın olan paketli ürünler</li><li>Meyve ve sebze</li></ul></div>
+    <div class="kart"><div class="serit" style="background:#B5483A"></div><h3>Kabul edilmeyenler</h3>
+      <ul class="duz red"><li>Tarihi geçmiş her ürün</li><li>Çiğ et, tavuk, balık</li><li>Kremalı pasta ve tatlılar</li><li>Pişmiş yemekler</li></ul></div>
+    <div class="kart"><div class="serit" style="background:var(--turuncu)"></div><h3>Kim alabilir?</h3>
+      <ul class="duz"><li>Belediye ya da gıda bankasının onayladığı kişiler</li><li>Günde en fazla 2 ürün</li><li>3 kez gelmeyen 7 gün ayırtma yapamaz</li></ul></div>
+  </div>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>4</span></div>
+</section>
+
+<!-- 5 SİSTEM -->
+<section class="slayt">
+  <div class="kim">İmran</div>
+  <div class="ust">04 · Sistem</div>
+  <h1>Uygulama nasıl çalışıyor?</h1>
+  <p class="alt">İki parça var: telefondaki uygulama ve verileri tutup kuralları uygulayan sunucu. Telefon her işlem için sunucuya sorar.</p>
+  <div class="mimari">
+    <div class="kutu"><b>Mobil uygulama</b><span>Flutter · Android ve iPhone</span></div>
+    <div class="ok">→</div>
+    <div class="kutu ana"><b>Sunucu</b><span>NestJS · kurallar burada</span></div>
+    <div class="ok">→</div>
+    <div class="yigin">
+      <div class="kutu"><b style="font-size:14pt">Veritabanı</b><span>PostgreSQL + PostGIS (konum)</span></div>
+      <div class="kutu"><b style="font-size:14pt">Hızlı hafıza</b><span>Redis · 60 dk sayacı</span></div>
+    </div>
+  </div>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>5</span></div>
+</section>
+
+<!-- 6 KOD YAPISI -->
+<section class="slayt">
+  <div class="kim">İmran</div>
+  <div class="ust">05 · Kod yapısı</div>
+  <h1>Proje klasörleri ve veritabanı</h1>
+  <div class="izgara k2" style="grid-template-columns: 1.15fr 1fr; align-items:start">
+<div class="agac">GunSonu/
+├── <b>backend/</b>           <span class="y">sunucu (NestJS)</span>
+│   └── src/modules/
+│       ├── ilan/         <span class="y">yakın ürün sorgusu</span>
+│       ├── rezervasyon/  <span class="y">ayırtma, stok, 60 dk</span>
+│       └── kullanici/, isletme/
+├── <b>mobile/</b>            <span class="y">telefon uygulaması (Flutter)</span>
+│   └── lib/features/  <span class="y">harita, ürün detayı</span>
+└── docker-compose.yml <span class="y">veritabanı + Redis</span></div>
+    <div>
+      <p style="font-size:12.5pt; color:var(--soluk); margin:0 0 4mm">Veritabanında 5 tablo var:</p>
+      <div class="izgara k2" style="gap:3mm">
+        <div class="tablo-kart"><b>Kullanici</b><span>rol, onay durumu, ihlal sayısı</span></div>
+        <div class="tablo-kart tur"><b>Isletme</b><span>ad, adres, konum (nokta)</span></div>
+        <div class="tablo-kart tur"><b>Ilan</b><span>ürün, kalan adet, son tarih</span></div>
+        <div class="tablo-kart"><b>Rezervasyon</b><span>adet, QR kodu, durum</span></div>
+        <div class="tablo-kart"><b>Degerlendirme</b><span>puan, yorum, şikâyet</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>6</span></div>
+</section>
+<!-- 7 EN YAKIN -->
+<section class="slayt">
+  <div class="kim">İmran</div>
+  <div class="ust">06 · Konum</div>
+  <h1>Bana en yakın ürünler hangileri?</h1>
+  <div class="izgara k2" style="grid-template-columns: 1.25fr 1fr; align-items:start">
+    <div>
+      <p class="alt" style="margin-bottom:5mm; font-size:13.5pt">Kullanıcının etrafına <strong>3 km'lik bir daire</strong> çizilir, içindekiler yakından uzağa sıralanır. Bu hesabı veritabanının konum eklentisi <strong>PostGIS</strong> yapar.</p>
+      <div class="kod-baslik">backend/src/modules/ilan/ilan.service.ts</div>
+<div class="kod kucuk"><span class="k">SELECT</span> urun_adi, ST_Distance(konum, :ben) <span class="k">AS</span> mesafe
+<span class="k">FROM</span>   ilan <span class="k">JOIN</span> isletme ...
+<span class="k">WHERE</span>  ST_DWithin(konum, :ben, 3000)  <span class="c">-- 3 km içinde</span>
+  <span class="k">AND</span>  kalan_adet &gt; 0                 <span class="c">-- stoğu olan</span>
+<span class="k">ORDER BY</span> mesafe                       <span class="c">-- yakından uzağa</span></div>
+    </div>
+    <div>
+    <svg viewBox="0 0 300 230" style="width:100%; border-radius:5mm; background:#E4EFE6; display:block" aria-hidden="true">
+      <path d="M0 150 C 80 130, 160 170, 300 120" stroke="#fff" stroke-width="14" fill="none"/>
+      <path d="M110 0 C 120 80, 100 150, 130 230" stroke="#fff" stroke-width="12" fill="none"/>
+      <circle cx="150" cy="110" r="85" fill="#2E7D5B" opacity=".12" stroke="#2E7D5B" stroke-dasharray="5 5"/>
+      <circle cx="150" cy="110" r="8" fill="#5B9BFF" stroke="#fff" stroke-width="3"/>
+      <g fill="#D9822B" stroke="#fff" stroke-width="3">
+        <path d="M185 60c-9 0-16 7-16 15 0 12 16 26 16 26s16-14 16-26c0-8-7-15-16-15z"/>
+        <path d="M100 120c-9 0-16 7-16 15 0 12 16 26 16 26s16-14 16-26c0-8-7-15-16-15z"/>
+        <path d="M205 130c-9 0-16 7-16 15 0 12 16 26 16 26s16-14 16-26c0-8-7-15-16-15z"/>
+      </g>
+      <path d="M268 30c-9 0-16 7-16 15 0 12 16 26 16 26s16-14 16-26c0-8-7-15-16-15z" fill="#B4BAB6" stroke="#fff" stroke-width="3"/>
+      <g font-family="Inter" font-size="11" font-weight="700" fill="#1E5C45">
+        <text x="203" y="70">312 m</text><text x="38" y="150">554 m</text><text x="224" y="152">837 m</text>
+      </g>
+      <text x="262" y="88" font-family="Inter" font-size="9" fill="#5F6B64">dışarıda</text>
+    </svg>
+    <p style="font-size:10pt; color:var(--soluk); margin:2mm 0 0">Test verisiyle gerçek sonuç: 3 km dışındaki dükkân listelenmedi.</p>
+    </div>
+  </div>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>7</span></div>
+</section>
+
+<!-- 7 SON EKMEK -->
+<section class="slayt">
+  <div class="kim">İmran</div>
+  <div class="ust">07 · Aynı anda iki istek</div>
+  <h1>Son ekmeği aynı anda iki kişi isterse?</h1>
+  <p class="alt">Fırındaki tek kasa gibi: istekler sıraya girer, son ekmeği öndeki alır, arkadakine "tükendi" denir. Kontrol ve stoktan düşme <strong>tek adımda</strong> yapılır; stok asla eksiye düşmez.</p>
+  <div class="izgara k2" style="grid-template-columns: 1.35fr 1fr">
+<div class="kod"><span class="k">UPDATE</span> ilan
+<span class="k">SET</span>   kalan_adet = kalan_adet - 1
+<span class="k">WHERE</span> id = :ilan
+  <span class="k">AND</span> kalan_adet &gt;= 1   <span class="c">-- sadece stok varsa</span></div>
+    <div class="sonuc">
+      <div style="font-size:11pt; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#CFE3D7">Test</div>
+      <p style="margin:1mm 0 3mm">10 kişi aynı anda, stoğu 3 olan ürünü istedi</p>
+      <div class="buyuk">3 kişi aldı</div>
+      <p style="font-size:16pt; color:#fff; margin-top:3mm">7 kişiye "tükendi" dendi</p>
+      <p>Kalan stok: 0, eksiye düşmedi</p>
+    </div>
+  </div>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>8</span></div>
+</section>
+
+<!-- 9 60 DAKİKA -->
+<section class="slayt">
+  <div class="kim">İmran</div>
+  <div class="ust">08 · Süre</div>
+  <h1>Ayırtan kişi gelmezse ne olur?</h1>
+  <div class="izgara k2" style="grid-template-columns: 1.3fr 1fr; align-items:start">
+    <div>
+      <p class="alt" style="margin-bottom:5mm; font-size:13.5pt">Ayırtınca <strong>Redis</strong>'e "60 dakika sonra kendini sil" notu yazılır. Not silinince Redis sunucuya haber verir, ürün listeye geri döner.</p>
+      <div class="kod-baslik">backend/src/modules/rezervasyon/</div>
+<div class="kod kucuk"><span class="c">// Ayırtınca: 60 dk sonra kendini silen not</span>
+<span class="k">await</span> redis.set(<span class="s">`rezervasyon:${id}`</span>, ilanId, <span class="s">'PX'</span>, 60 * 60 * 1000);
+
+<span class="c">// Not silinince Redis haber verir</span>
+abone.subscribe(<span class="s">'__keyevent@0__:expired'</span>);
+abone.on(<span class="s">'message'</span>, (kanal, anahtar) =&gt; suresiDoldu(anahtar));</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:3mm">
+      <div class="kart" style="padding:4.5mm 6mm"><h3 style="font-size:13.5pt; margin:0">1 · Ayırtıldı</h3><p style="font-size:11.5pt">Stok düşer, sayaç başlar.</p></div>
+      <div class="kart" style="padding:4.5mm 6mm"><h3 style="font-size:13.5pt; margin:0">2 · 60 dk doldu</h3><p style="font-size:11.5pt">Ayırtma iptal, ürün listeye döner.</p></div>
+      <div class="kart" style="padding:4.5mm 6mm; background:var(--yesil-acik); border-color:#C3DCC9"><h3 style="font-size:13.5pt; margin:0">3 kez gelmezse</h3><p style="font-size:11.5pt">Kişi 7 gün ayırtma yapamaz.</p></div>
+    </div>
+  </div>
+  <p style="font-size:10.5pt; color:var(--soluk); margin:4mm 0 0">Redis'in haberi kaçarsa diye sunucu dakikada bir veritabanını da kontrol eder.</p>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>9</span></div>
+</section>
+<!-- KURAL MOTORU -->
+<section class="slayt">
+  <div class="kim">İmran</div>
+  <div class="ust">09 · Kural motoru</div>
+  <h1>Fırın ilan verirken sunucu neyi kontrol ediyor?</h1>
+  <div class="izgara k2" style="grid-template-columns: 1.25fr 1fr; align-items:start">
+    <div>
+      <div class="kod-baslik">backend/src/modules/ilan/ilan.kurallari.ts</div>
+<div class="kod kucuk"><span class="k">if</span> (sonTarih &lt; bugun)
+  hatalar.push(<span class="s">'Tarihi geçmiş ürün eklenemez'</span>);
+<span class="k">if</span> (!kabulEdilenler.includes(kategori))
+  hatalar.push(<span class="s">'Bu kategori kabul edilmiyor'</span>);
+<span class="k">if</span> (kategori === SUT_URUNU &amp;&amp; kalanSaat &gt; 2)
+  hatalar.push(<span class="s">'Soğuk zincir: en geç 2 saatte teslim'</span>);
+<span class="k">if</span> (uygunluk_beyani !== <span class="k">true</span>)
+  hatalar.push(<span class="s">'"Tüketime uygundur" beyanı zorunlu'</span>);</div>
+      <p style="font-size:11pt; color:var(--soluk); margin:0">Kurallardan biri bile tutmazsa ilan yayınlanmaz; hatalar fırına tek tek gösterilir.</p>
+    </div>
+    <div class="kart" style="padding:5mm 6mm">
+      <h3 style="font-size:14pt">Test: 8 durumun 8'i doğru</h3>
+      <ul class="duz tik" style="font-size:11.5pt">
+        <li>Geçerli ilan yayınlandı, haritada göründü</li>
+        <li>Tarihi geçmiş ürün reddedildi</li>
+        <li>Çiğ et reddedildi</li>
+        <li>Süt ürünü, 5 saat sonra teslim: reddedildi</li>
+        <li>Paketli ürün, tarih 3 gün sonra: reddedildi</li>
+        <li>Beyan yok: reddedildi</li>
+        <li>Kişi başı limit &gt; adet: reddedildi</li>
+        <li>Alıcı hesabıyla ilan: izin verilmedi</li>
+      </ul>
+    </div>
+  </div>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>10</span></div>
+</section>
+
+<!-- 10 GERÇEK GÖRÜNTÜLER -->
+<section class="slayt" style="padding-top:20mm">
+  <div class="kim">İmran</div>
+  <div class="ust">10 · Çalışan sistem</div>
+  <h1 style="margin-bottom:4mm">Çalışan sunucudan görüntüler</h1>
+  <p class="alt" style="font-size:13pt; margin-bottom:5mm">Aşağıdakiler ekran görüntüsü ve gerçek çıktıdır, temsili değildir.</p>
+  <div class="izgara k2" style="grid-template-columns: 1.15fr 1fr; align-items:start">
+    <div>
+      <div class="kod-baslik">Tarayıcı · "yakınımda ne var?" isteğinin cevabı</div>
+      <div class="ekran"><div class="cubuk"><i></i><i></i><i></i>&nbsp;localhost:3999/api/ilanlar/yakin?enlem=41.039&amp;boylam=28.8567</div><img src="gorseller/api-yakin-ilanlar.png" alt="Sunucunun yakın ilanlar cevabı"></div>
+      <p style="font-size:10.5pt; color:var(--soluk); margin:2mm 0 0">Ürünler, işletme adı ve mesafe (<b>"mesafe":312</b>, 554, 837 metre) sunucudan geliyor.</p>
+    </div>
+    <div>
+      <div class="kod-baslik">Terminal · node scripts/yaris-testi.mjs</div>
+<div class="terminal">İlan: Son Ekmekler (yarış testi), başlangıç stoğu: 3
+10 alıcı aynı anda istek gönderiyor...
+
+  Alıcı  1  <span class="s">201</span>  QR Ex1f_q1_Clo7zfk1unC9hQ
+  Alıcı  2  <span class="s">201</span>  QR KIc4nojNU_849BotW8GrSQ
+  Alıcı  3  <span class="k">409</span>  Ürün tükendi veya teslim süresi doldu
+  Alıcı  4  <span class="k">409</span>  Ürün tükendi veya teslim süresi doldu
+  Alıcı  5  <span class="k">409</span>  Ürün tükendi veya teslim süresi doldu
+  Alıcı  6  <span class="k">409</span>  Ürün tükendi veya teslim süresi doldu
+  Alıcı  7  <span class="k">409</span>  Ürün tükendi veya teslim süresi doldu
+  Alıcı  8  <span class="k">409</span>  Ürün tükendi veya teslim süresi doldu
+  Alıcı  9  <span class="k">409</span>  Ürün tükendi veya teslim süresi doldu
+  Alıcı 10  <span class="s">201</span>  QR qEO4Ri00LrIO8gC1zjSGOQ
+
+Başarılı: 3, reddedilen: 7, kalan stok: 0
+<span class="s">✔ Stok eksiye düşmedi</span></div>
+    </div>
+  </div>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>11</span></div>
+</section>
+<!-- EKRANLAR GERÇEK -->
+<section class="slayt" style="padding-top:13mm">
+  <div class="kim">Elif</div>
+  <div class="ust">11 · Uygulama</div>
+  <h1 style="font-size:28pt; margin-bottom:4mm">Uygulama çalışıyor: ihtiyaç sahibi tarafı</h1>
+  <div class="telefonlar" style="gap:6mm">
+    <div class="tel-gercek"><div class="cerceve"><img src="gorseller/uygulama-1-harita.png" alt="Harita"></div><div class="alt-yazi">Harita<small>yakındakiler, mesafeye göre</small></div></div>
+    <div class="tel-gercek"><div class="cerceve"><img src="gorseller/uygulama-2-urun-detayi.png" alt="Ürün detayı"></div><div class="alt-yazi">Ürün detayı<small>adet seçilir, ayırtılır</small></div></div>
+    <div class="tel-gercek"><div class="cerceve"><img src="gorseller/uygulama-3-qr-teslim.png" alt="QR ile teslim"></div><div class="alt-yazi">QR ile teslim<small>60 dk geri sayım</small></div></div>
+    <div class="tel-gercek"><div class="cerceve"><img src="gorseller/uygulama-4-rezervasyonlarim.png" alt="Rezervasyonlarım"></div><div class="alt-yazi">Rezervasyonlarım<small>teslim bekleniyor</small></div></div>
+  </div>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>12</span></div>
+</section>
+<!-- KURALLAR UYGULAMADA -->
+<section class="slayt" style="padding-top:13mm">
+  <div class="kim">Elif</div>
+  <div class="ust">12 · Fırın tarafı</div>
+  <h1 style="font-size:28pt; margin-bottom:4mm">Kurallar uygulamada nasıl görünüyor?</h1>
+  <div class="telefonlar" style="gap:6mm">
+    <div class="tel-gercek"><div class="cerceve"><img src="gorseller/uygulama-5-gunluk-limit.png" alt="Günlük limit"></div><div class="alt-yazi">Günlük limit<small>3. ayırtma reddedildi</small></div></div>
+    <div class="tel-gercek"><div class="cerceve"><img src="gorseller/uygulama-6-isletme-ilan-ekle.png" alt="Fırın ürün ekler"></div><div class="alt-yazi">Fırın ürün ekler<small>kategori, adet, saat</small></div></div>
+    <div class="tel-gercek"><div class="cerceve"><img src="gorseller/uygulama-7-kural-motoru-reddetti.png" alt="Kurala uymayan ilan"></div><div class="alt-yazi">Kurala uymayan ilan<small>yayınlanmadı</small></div></div>
+    <div class="tel-gercek"><div class="cerceve"><img src="gorseller/uygulama-8-yayinlandi.png" alt="Düzeltilince"></div><div class="alt-yazi">Düzeltilince<small>yayınlandı</small></div></div>
+  </div>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>13</span></div>
+</section>
+
+<!-- 12 MOBİL KOD -->
+<section class="slayt">
+  <div class="kim">Elif</div>
+  <div class="ust">13 · Mobil uygulama</div>
+  <h1>Harita ekranı nasıl çalışıyor?</h1>
+  <p class="alt" style="font-size:13.5pt; margin-bottom:5mm">Uygulama Flutter ile yazıldı. Telefon sunucuya konumunu gönderir, gelen ürünleri haritada işaret olarak gösterir.</p>
+  <div class="izgara k2">
+    <div>
+      <div class="kod-baslik">1 · Sunucuya sor · mobile/lib/data/ilan_api.dart</div>
+<div class="kod kucuk"><span class="c">// "Yakınımda ne var?" isteği</span>
+<span class="k">final</span> uri = Uri.parse(<span class="s">'$tabanUrl/ilanlar/yakin'</span>)
+    .replace(queryParameters: {
+  <span class="s">'enlem'</span>:   konum.latitude.toString(),
+  <span class="s">'boylam'</span>:  konum.longitude.toString(),
+  <span class="s">'yaricap'</span>: <span class="s">'3000'</span>,
+});
+<span class="k">final</span> yanit = <span class="k">await</span> http.get(uri);</div>
+    </div>
+    <div>
+      <div class="kod-baslik">2 · Haritada göster · features/harita/harita_ekrani.dart</div>
+<div class="kod kucuk">MarkerLayer(markers: [
+  <span class="k">for</span> (<span class="k">final</span> ilan <span class="k">in</span> ilanlar)
+    Marker(
+      point: ilan.konum,        <span class="c">// dükkânın yeri</span>
+      child: GestureDetector(
+        onTap: () =&gt; detayaGit(ilan),  <span class="c">// dokununca detay</span>
+        child: Icon(Icons.location_on),
+      ),
+    ),
+])</div>
+    </div>
+  </div>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>14</span></div>
+</section>
+<!-- İLERLEME -->
+<section class="slayt" style="padding-top:18mm">
+  <div class="kim">İmran</div>
+  <div class="ust">14 · İlerleme</div>
+  <h1 style="margin-bottom:4mm">Şu ana kadar ne yaptık?</h1>
+  <div class="izgara k3" style="margin-bottom:5mm; grid-template-columns: 1.35fr 1fr 1fr">
+    <div class="kart"><div class="serit" style="background:var(--yesil-2)"></div><h3>Bitti ve çalıştı</h3>
+      <ul class="duz tik" style="font-size:11.2pt">
+        <li>Sunucu, 5 tablo, 6 API isteği</li>
+        <li>En yakın ürünleri bulma (PostGIS)</li>
+        <li>Aynı anda istek: stok eksiye düşmüyor</li>
+        <li>Kural motoru ve adil dağıtım kuralları</li>
+        <li>Mobil: harita, ürün detayı, QR, rezervasyonlarım, fırın ürün ekleme (tarayıcıda çalıştırıldı)</li>
+        <li>Testler: sunucu ve mobil testlerin hepsi geçti</li>
+      </ul></div>
+    <div class="kart"><div class="serit" style="background:var(--turuncu)"></div><h3>Yazıldı, denenecek</h3>
+      <ul class="duz" style="font-size:11.2pt"><li>Uygulamayı Android ve iPhone'da çalıştırmak</li><li>Redis ile 60 dk sayacı (yedek kontrol çalışıyor)</li><li>Docker ile kurulum</li></ul></div>
+    <div class="kart"><div class="serit" style="background:#9AA39E"></div><h3>Sırada</h3>
+      <ul class="duz" style="font-size:11.2pt"><li>Kayıt ve SMS ile giriş</li><li>Fırında kamerayla QR okutma</li><li>Kurum için yönetim paneli</li><li>Nisan'da mahallede deneme</li></ul></div>
+  </div>
+  <div class="takvim">
+    <div class="bitti">Eki<small>Analiz</small></div><div class="bitti">Kas<small>Tasarım</small></div><div class="bitti">Ara<small>Sunucu</small></div><div>Oca<small>Mobil</small></div><div>Şub<small>Panel</small></div><div>Mar<small>Test</small></div><div class="pilot">Nis<small>Pilot</small></div><div>May<small>Final</small></div>
+  </div>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>15</span></div>
+</section>
+
+<!-- 11 FARKIMIZ -->
+<section class="slayt">
+  <div class="kim">Elif</div>
+  <div class="ust">15 · Benzer uygulamalar</div>
+  <h1>Farkımız ne?</h1>
+  <table>
+    <tr><th>Uygulama</th><th>Nasıl çalışıyor?</th><th>Ücret</th><th>İhtiyaç sahibine mi?</th></tr>
+    <tr><td><b>Too Good To Go</b></td><td>Kalan ürünü indirimli satar</td><td>Ücretli</td><td>Hayır, herkese</td></tr>
+    <tr><td><b>Olio</b></td><td>Komşular arası paylaşım</td><td>Ücretsiz</td><td>Kısmen</td></tr>
+    <tr><td><b>Gıda bankaları</b></td><td>Depoda toplayıp dağıtır</td><td>Ücretsiz</td><td>Evet, ama yavaş</td></tr>
+    <tr class="biz"><td>GünSonu</td><td>Aynı akşam, en yakındaki kişiye</td><td>Ücretsiz</td><td>Evet, kurum onaylı</td></tr>
+  </table>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>16</span></div>
+</section>
+
+<!-- 12 ETKİ -->
+<section class="slayt">
+  <div class="kim">Elif</div>
+  <div class="ust">16 · Beklenen etki</div>
+  <h1>Küçük paylaşımlar, büyük fark</h1>
+  <div class="izgara k2" style="grid-template-columns: 1.2fr 1fr; align-items:stretch">
+    <div class="sonuc" style="padding:10mm">
+      <div style="font-size:11pt; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--altin)">Örnek hesap</div>
+      <p style="font-size:15pt; margin:3mm 0 6mm; color:#fff">Bir ilçede 50 fırın, her akşam 15 ekmek paylaşırsa:</p>
+      <div style="display:flex; gap:14mm">
+        <div><div class="buyuk" style="color:#fff">750</div><p>ekmek / gün</p></div>
+        <div><div class="buyuk" style="color:#fff">~22.500</div><p>ekmek / ay</p></div>
+      </div>
+    </div>
+    <div class="kart">
+      <h3>Kazananlar</h3>
+      <ul class="duz"><li><b>Çevre:</b> yiyecek çöpe gitmez</li><li><b>Aileler:</b> mahallelerinde, onurlu şekilde yiyeceğe ulaşır</li><li><b>Fırınlar:</b> atma maliyeti azalır</li></ul>
+    </div>
+  </div>
+  <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>17</span></div>
+</section>
+
+<!-- 13 KAPANIŞ -->
+<section class="slayt koyu" style="padding:30mm">
+  <div class="kim">Elif</div>
+  <div class="ust">Sonuç</div>
+  <h1 style="font-size:40pt; max-width:220mm">Atılacak ekmek, bir ailenin akşam sofrasına dönüşebilir.</h1>
+  <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:flex-end">
+    <div><div style="font-size:44pt; font-weight:800; letter-spacing:-0.03em">Teşekkürler<span style="color:var(--altin)">.</span></div><div style="font-size:15pt; color:#D5E6DC">Sorularınız?</div></div>
+    <div style="text-align:right"><div style="font-size:13pt; font-weight:700">Elif Selay Yener<br>İmran Özev</div><div style="font-size:10pt; color:#C2D8CB; margin-top:2mm">Bilgisayar Mühendisliği · 4. Sınıf</div></div>
+  </div>
+</section>
+
+</body>
+</html>

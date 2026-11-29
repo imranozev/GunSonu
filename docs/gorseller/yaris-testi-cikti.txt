@@ -1,0 +1,16 @@
+İlan: Son Ekmekler (yarış testi), başlangıç stoğu: 3
+10 alıcı aynı anda istek gönderiyor...
+
+  Alıcı  1  201  QR Ex1f_q1_Clo7zfk1unC9hQ
+  Alıcı  2  201  QR KIc4nojNU_849BotW8GrSQ
+  Alıcı  3  409  Ürün tükendi veya teslim süresi doldu
+  Alıcı  4  409  Ürün tükendi veya teslim süresi doldu
+  Alıcı  5  409  Ürün tükendi veya teslim süresi doldu
+  Alıcı  6  409  Ürün tükendi veya teslim süresi doldu
+  Alıcı  7  409  Ürün tükendi veya teslim süresi doldu
+  Alıcı  8  409  Ürün tükendi veya teslim süresi doldu
+  Alıcı  9  409  Ürün tükendi veya teslim süresi doldu
+  Alıcı 10  201  QR qEO4Ri00LrIO8gC1zjSGOQ
+
+Başarılı: 3, reddedilen: 7, kalan stok: 0
+✔ Stok eksiye düşmedi
