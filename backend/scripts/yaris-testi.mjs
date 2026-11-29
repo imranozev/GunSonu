@@ -2,6 +2,8 @@
 // 1'er adet rezervasyon gönderir. Beklenen: tam 3 başarılı, 7 "Ürün tükendi",
 // kalan_adet = 0 (asla eksi değil).
 //
+// Alıcıları x-kullanici-id başlığıyla tanıtır: sunucu .env'de GELISTIRME_KIMLIK_BASLIGI=true olmalı.
+//
 // Kullanım: npm run seed && npm run start:dev, sonra
 //   node scripts/yaris-testi.mjs [http://localhost:3000/api]
 

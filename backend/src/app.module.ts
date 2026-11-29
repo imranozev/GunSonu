@@ -7,6 +7,7 @@ import { IlanModule } from './modules/ilan/ilan.module';
 import { RezervasyonModule } from './modules/rezervasyon/rezervasyon.module';
 import { DegerlendirmeModule } from './modules/degerlendirme/degerlendirme.module';
 import { RedisModule } from './redis/redis.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { veritabaniAyarlari } from './database/veritabani-ayarlari';
 
 @Module({
@@ -17,6 +18,7 @@ import { veritabaniAyarlari } from './database/veritabani-ayarlari';
       useFactory: () => ({ ...veritabaniAyarlari(), autoLoadEntities: true }),
     }),
     RedisModule,
+    AuthModule,
     KullaniciModule,
     IsletmeModule,
     IlanModule,

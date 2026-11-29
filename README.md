@@ -64,13 +64,25 @@ GET /api/ilanlar/yakin?enlem=41.0390&boylam=28.8567&yaricap=3000
 ```
 `yaricap` metre cinsinden (100–10000, varsayılan 3000). Yalnızca onaylı işletmelerin, stoğu olan, teslim süresi ve son tüketim tarihi geçmemiş ilanları mesafeye göre sıralı döner (en fazla 50). Sorgu `ST_DWithin` ile `isletme.konum` GiST indeksini kullanır.
 
-**Rezervasyon** (kimlik doğrulama gelene kadar kullanıcı `x-kullanici-id` başlığıyla verilir; seed çıktısındaki kimlikler kullanılabilir)
+**Kimlik doğrulama** (telefon + SMS kodu → JWT). Giriş gerektiren her istekte `Authorization: Bearer <token>` gönderilir.
+```
+POST /api/auth/sms           { "telefon": "0532 123 45 67" }        → 204
+POST /api/auth/sms/dogrula   { "telefon": "...", "kod": "123456" }   → { token, kullanici }
+GET  /api/kullanicilar/ben                                          → kullanici
+```
+- Roller: `alici` (ihtiyaç sahibi), `isletme`, `yonetici`. İlk girişte `alici` hesabı açılır, kurum onaylayana kadar (`dogrulama_durumu: beklemede`) rezervasyon yapamaz.
+- SMS sağlayıcısı şimdilik sahte: kod sunucu günlüğüne yazılır; `.env`'de `SMS_SAHTE_KOD=123456` ile sabitlenir. Üretimde (`NODE_ENV=production`) sahte sağlayıcı açılmaz.
+- Seed hesapları: işletme sahibi `0555 000 00 00`, onaylı alıcılar `0555 000 00 01`–`0555 000 00 10`.
+- Geçiş dönemi: `GELISTIRME_KIMLIK_BASLIGI=true` iken `x-kullanici-id` başlığı da kabul edilir (üretimde her zaman kapalı).
+- Testler: `createdb gunsonu_test && npm test` (birim + uçtan uca, ayrı veritabanında).
+
+**Rezervasyon** (`alici` rolü; teslim `isletme` rolü)
 ```
 POST   /api/rezervasyonlar          { "ilan_id": "...", "adet": 2 }   → QR kodu, son_gecerlilik
 DELETE /api/rezervasyonlar/:id                                       → kullanıcı iptali, stok iade
 POST   /api/rezervasyonlar/teslim   { "qr_kodu": "..." }              → işletme okutur
 ```
-- **Yarış durumu:** stok tek bir koşullu `UPDATE ... WHERE kalan_adet >= :adet RETURNING` ile düşürülür ([rezervasyon.service.ts](backend/src/modules/rezervasyon/rezervasyon.service.ts)). Gösterim: `node scripts/yaris-testi.mjs`, 10 alıcı stoğu 3 olan ilana aynı anda istek atar; 3'ü alır, stok 0'da kalır.
+- **Yarış durumu:** stok tek bir koşullu `UPDATE ... WHERE kalan_adet >= :adet RETURNING` ile düşürülür ([rezervasyon.service.ts](backend/src/modules/rezervasyon/rezervasyon.service.ts)). Gösterim: `node scripts/yaris-testi.mjs` (sunucuda `GELISTIRME_KIMLIK_BASLIGI=true`), 10 alıcı stoğu 3 olan ilana aynı anda istek atar; 3'ü alır, stok 0'da kalır.
 - **60 dk süre:** rezervasyon Redis'e TTL ile yazılır; anahtar silinince gelen `expired` olayı rezervasyonu `suresi_doldu` yapar, stoğu iade eder, kullanıcıya ihlal yazar (3 ihlal → 7 gün askı). Redis olayı kaçarsa dakikada bir çalışan veritabanı taraması aynı işi yapar ([rezervasyon-suresi.service.ts](backend/src/modules/rezervasyon/rezervasyon-suresi.service.ts)). Demo için `.env` içinde `REZERVASYON_SURESI_SN=30`.
 
 ### Mobil
