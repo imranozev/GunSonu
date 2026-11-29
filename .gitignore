@@ -1,5 +1,16 @@
 .DS_Store
 .env
+.env.*
+!.env.example
+
+# Gizli anahtarlar ve imza dosyaları (Firebase, SMS, mağaza imzası)
+*.pem
+*.p12
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist
 .idea/
 .vscode/
 
