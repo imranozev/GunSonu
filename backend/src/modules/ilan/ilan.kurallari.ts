@@ -1,5 +1,6 @@
 import { IlanKategori } from '../../common/enums';
 import { REZERVASYON_KURALLARI } from '../rezervasyon/rezervasyon.kurallari';
+import { istanbulTarihi } from '../../common/zaman';
 
 // Kural motoru: işletmenin yeni ilanı yayınlanmadan önce gıda güvenliği
 // kurallarına göre denetlenir (bkz. sunum, Gıda Güvenliği). Saf fonksiyon;
@@ -24,7 +25,6 @@ export type DenetimSonucu =
   | { gecerli: true; ilan: YeniIlan }
   | { gecerli: false; hatalar: string[] };
 
-const yerelTarih = (t: Date) => t.toLocaleDateString('en-CA'); // YYYY-MM-DD
 
 export function ilanKurallariniDenetle(
   govde: Record<string, unknown>,
@@ -53,8 +53,8 @@ export function ilanKurallariniDenetle(
     hatalar.push('Kişi başı limit en az 1 olmalı ve toplam adedi geçmemeli');
   }
 
-  const bugun = yerelTarih(simdi);
-  const yarin = yerelTarih(new Date(simdi.getTime() + 24 * SAAT_MS));
+  const bugun = istanbulTarihi(simdi);
+  const yarin = istanbulTarihi(new Date(simdi.getTime() + 24 * SAAT_MS));
   const sonTarih = String(govde.son_tuketim_tarihi ?? '');
   const sonTarihGecerli =
     /^\d{4}-\d{2}-\d{2}$/.test(sonTarih) && !Number.isNaN(Date.parse(sonTarih));
@@ -79,7 +79,7 @@ export function ilanKurallariniDenetle(
       hatalar.push(`Teslim bitişine en az ${enAzDk} dakika olmalı`);
     }
     // Ürün, son tüketim günü bittikten sonra teslim edilemez
-    if (sonTarihGecerli && yerelTarih(bitis) > sonTarih) {
+    if (sonTarihGecerli && istanbulTarihi(bitis) > sonTarih) {
       hatalar.push('Teslim saati son tüketim tarihinden sonraya uzanamaz');
     }
     const kalanSaat = (bitis.getTime() - simdi.getTime()) / SAAT_MS;
