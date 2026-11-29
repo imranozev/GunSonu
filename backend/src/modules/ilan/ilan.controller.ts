@@ -1,12 +1,15 @@
 import {
   BadRequestException,
+  Body,
   Controller,
   DefaultValuePipe,
   Get,
   ParseFloatPipe,
   ParseIntPipe,
+  Post,
   Query,
 } from '@nestjs/common';
+import { KullaniciId } from '../../common/kullanici-id.decorator';
 import { IlanService } from './ilan.service';
 import { YakinIlan } from './yakin-ilan';
 
@@ -33,5 +36,24 @@ export class IlanController {
       );
     }
     return this.ilanService.yakindakiIlanlar(enlem, boylam, yaricap);
+  }
+
+  // POST /api/ilanlar  (işletme; kural motorundan geçerse yayınlanır)
+  @Post()
+  async olustur(
+    @KullaniciId() kullaniciId: string,
+    @Body() govde: Record<string, unknown>,
+  ) {
+    const ilan = await this.ilanService.olustur(kullaniciId, govde ?? {});
+    return {
+      id: ilan.id,
+      urun_adi: ilan.urun_adi,
+      kategori: ilan.kategori,
+      toplam_adet: ilan.toplam_adet,
+      kalan_adet: ilan.kalan_adet,
+      son_tuketim_tarihi: ilan.son_tuketim_tarihi,
+      teslim_baslangic: ilan.teslim_baslangic,
+      teslim_bitis: ilan.teslim_bitis,
+    };
   }
 }

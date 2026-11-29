@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   Param,
   ParseIntPipe,
@@ -15,6 +16,12 @@ import { RezervasyonService } from './rezervasyon.service';
 @Controller('rezervasyonlar')
 export class RezervasyonController {
   constructor(private readonly rezervasyonService: RezervasyonService) {}
+
+  // GET /api/rezervasyonlar/benim
+  @Get('benim')
+  benimkiler(@KullaniciId() kullaniciId: string) {
+    return this.rezervasyonService.benimkiler(kullaniciId);
+  }
 
   // POST /api/rezervasyonlar { "ilan_id": "...", "adet": 2 }
   @Post()

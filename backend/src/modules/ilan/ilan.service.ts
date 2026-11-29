@@ -1,7 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { KullaniciRol } from '../../common/enums';
+import { Isletme } from '../isletme/isletme.entity';
+import { Kullanici } from '../kullanici/kullanici.entity';
 import { Ilan } from './ilan.entity';
+import { ilanKurallariniDenetle } from './ilan.kurallari';
 import { YakinIlan } from './yakin-ilan';
 
 const YAKIN_ILAN_LIMITI = 50;
@@ -55,5 +63,38 @@ export class IlanService {
       yaricapMetre,
       YAKIN_ILAN_LIMITI,
     ]);
+  }
+
+  /** İşletme sahibinin yeni ilanı: kural motorundan geçerse yayınlanır. */
+  async olustur(
+    kullaniciId: string,
+    govde: Record<string, unknown>,
+  ): Promise<Ilan> {
+    const m = this.ilanRepo.manager;
+    const kullanici = await m.findOne(Kullanici, { where: { id: kullaniciId } });
+    if (!kullanici || kullanici.rol !== KullaniciRol.ISLETME) {
+      throw new ForbiddenException('Yalnızca işletme hesapları ilan verebilir');
+    }
+    const isletme = await m.findOne(Isletme, {
+      where: { sahip_id: kullaniciId, onayli_mi: true },
+      order: { olusturulma_zamani: 'ASC' },
+    });
+    if (!isletme) {
+      throw new ForbiddenException('Onaylı bir işletmeniz yok');
+    }
+
+    const denetim = ilanKurallariniDenetle(govde);
+    if (!denetim.gecerli) {
+      throw new BadRequestException({ message: 'İlan kurallara uymuyor', hatalar: denetim.hatalar });
+    }
+
+    return this.ilanRepo.save(
+      this.ilanRepo.create({
+        ...denetim.ilan,
+        isletme_id: isletme.id,
+        kalan_adet: denetim.ilan.toplam_adet,
+        uygunluk_beyani: true,
+      }),
+    );
   }
 }

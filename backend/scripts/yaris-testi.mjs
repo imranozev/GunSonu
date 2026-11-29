@@ -6,7 +6,7 @@
 //   node scripts/yaris-testi.mjs [http://localhost:3000/api]
 
 const API = process.argv[2] ?? 'http://localhost:3000/api';
-const ILAN_ADI = 'Son Ekmekler (yarış testi)';
+const ILAN_ADI = 'Kepekli Ekmek';
 const aliciId = (n) => `00000000-0000-4000-8000-0000000001${String(n).padStart(2, '0')}`;
 
 const yakindakiler = async () =>

@@ -76,6 +76,17 @@ const TESLIM_SQL = `
   RETURNING r.id, r.adet, i.urun_adi
 `;
 
+const BENIM_SQL = `
+  SELECT r.id, r.adet, r.qr_kodu, r.durum, r.son_gecerlilik,
+         i.urun_adi, s.ad AS isletme_adi, s.adres
+  FROM   rezervasyon r
+  JOIN   ilan i ON i.id = r.ilan_id
+  JOIN   isletme s ON s.id = i.isletme_id
+  WHERE  r.kullanici_id = $1
+  ORDER BY r.olusma_zamani DESC
+  LIMIT 20
+`;
+
 interface KapatilanRezervasyon {
   ilan_id: string;
   kullanici_id: string;
@@ -164,6 +175,11 @@ export class RezervasyonService {
       this.logger.warn(`Redis sayacı yazılamadı (${rezervasyon.id}): ${hata}`);
     }
     return rezervasyon;
+  }
+
+  /** Kullanıcının son rezervasyonları (Rezervasyonlarım ekranı). */
+  benimkiler(kullaniciId: string) {
+    return this.dataSource.query(BENIM_SQL, [kullaniciId]);
   }
 
   /** Kullanıcı vazgeçti: stok hemen iade edilir, ihlal sayılmaz. */

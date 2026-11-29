@@ -94,7 +94,8 @@ async function seed() {
     ilan(firin, 'Simit', IlanKategori.UNLU_MAMUL, 10, 2),
     ilan(pastane, 'Poğaça', IlanKategori.UNLU_MAMUL, 8, 2),
     ilan(market, 'Yoğurt', IlanKategori.SUT_URUNU, 5, 1, 2),
-    ilan(firin, 'Son Ekmekler (yarış testi)', IlanKategori.UNLU_MAMUL, 3, 1),
+    // Yarış testi (scripts/yaris-testi.mjs) bu ilanı kullanır: stok 3, kişi başı 1
+    ilan(firin, 'Kepekli Ekmek', IlanKategori.UNLU_MAMUL, 3, 1),
     // Aşağıdakiler Bağcılar sorgusunda GÖRÜNMEMELİ
     ilan(uzak, 'Ekmek (uzak)', IlanKategori.UNLU_MAMUL, 20, 3),
     ilan(onaysiz, 'Ekmek (onaysız işletme)', IlanKategori.UNLU_MAMUL, 5, 1),
