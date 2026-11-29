@@ -6,19 +6,20 @@ import '../core/ayarlar.dart';
 import '../models/ilan.dart';
 import '../models/rezervasyon.dart';
 import 'ilan_api.dart';
+import 'oturum.dart';
 
 class RezervasyonApi {
   final http.Client _istemci;
   final String _tabanUrl;
-  final String _kullaniciId;
+  final String? _kullaniciId;
 
   RezervasyonApi({http.Client? istemci, String? tabanUrl, String? kullaniciId})
       : _istemci = istemci ?? http.Client(),
         _tabanUrl = tabanUrl ?? apiTabanUrl,
-        _kullaniciId = kullaniciId ?? aliciKimligi;
+        _kullaniciId = kullaniciId;
 
-  Map<String, String> get _basliklar =>
-      {'content-type': 'application/json', 'x-kullanici-id': _kullaniciId};
+  Map<String, String> get _basliklar => kimlikBasliklari(
+      _kullaniciId ?? oturum.kullanici?.id ?? aliciKimligi);
 
   Future<http.Response> _istek(Future<http.Response> Function() gonder) async {
     try {

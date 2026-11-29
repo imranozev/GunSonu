@@ -82,6 +82,8 @@ flutter run --dart-define=API_URL=http://192.168.1.20:3000/api
 ```
 Debug modda sunucuya ulaşılamazsa örnek veri gösterilir.
 
+**SMS ile giriş (Profil sekmesi):** mobil `POST /auth/sms { telefon }` → `POST /auth/sms/dogrula { telefon, kod }` → `{ token, kullanici }` ve `GET /kullanicilar/ben` sözleşmesini bekler. Oturum cihazda saklanır; istekler `Authorization: Bearer` ile birlikte geçiş süresince `x-kullanici-id` de gönderir. Backend'de giriş yokken debug modda `123456` koduyla geliştirme hesabına girilir.
+
 `flutter create` sonrası eklenmesi gereken platform ayarları:
 - **Android** `android/app/src/main/AndroidManifest.xml`: `<uses-permission android:name="android.permission.INTERNET"/>`, `<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>`, `<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>`; geliştirmede HTTP için `<application android:usesCleartextTraffic="true" ...>`
 - **iOS** `ios/Runner/Info.plist`: `NSLocationWhenInUseUsageDescription` (ör. "Yakınındaki ürünleri göstermek için konumunu kullanıyoruz."); geliştirmede HTTP için `NSAppTransportSecurity` → `NSAllowsLocalNetworking = true`
