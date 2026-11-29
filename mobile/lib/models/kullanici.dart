@@ -7,6 +7,7 @@ class Kullanici {
   final String dogrulamaDurumu; // beklemede / onayli / reddedildi
   final int ihlalSayisi;
   final DateTime? askiyaAlinmaBitis;
+  final DateTime? basvuruZamani; // ihtiyaç sahibi başvurusu gönderildiyse
 
   const Kullanici({
     required this.id,
@@ -16,10 +17,12 @@ class Kullanici {
     required this.dogrulamaDurumu,
     this.ihlalSayisi = 0,
     this.askiyaAlinmaBitis,
+    this.basvuruZamani,
   });
 
   factory Kullanici.fromJson(Map<String, dynamic> json) {
     final aski = json['askiya_alinma_bitis'] as String?;
+    final basvuru = json['basvuru_zamani'] as String?;
     return Kullanici(
       id: json['id'] as String,
       adSoyad: json['ad_soyad'] as String? ?? '',
@@ -28,6 +31,7 @@ class Kullanici {
       dogrulamaDurumu: json['dogrulama_durumu'] as String? ?? 'beklemede',
       ihlalSayisi: json['ihlal_sayisi'] as int? ?? 0,
       askiyaAlinmaBitis: aski == null ? null : DateTime.parse(aski).toLocal(),
+      basvuruZamani: basvuru == null ? null : DateTime.parse(basvuru).toLocal(),
     );
   }
 
@@ -39,7 +43,26 @@ class Kullanici {
         'dogrulama_durumu': dogrulamaDurumu,
         'ihlal_sayisi': ihlalSayisi,
         'askiya_alinma_bitis': askiyaAlinmaBitis?.toUtc().toIso8601String(),
+        'basvuru_zamani': basvuruZamani?.toUtc().toIso8601String(),
       };
+
+  Kullanici copyWith({String? adSoyad, String? dogrulamaDurumu, DateTime? basvuruZamani}) =>
+      Kullanici(
+        id: id,
+        adSoyad: adSoyad ?? this.adSoyad,
+        telefon: telefon,
+        rol: rol,
+        dogrulamaDurumu: dogrulamaDurumu ?? this.dogrulamaDurumu,
+        ihlalSayisi: ihlalSayisi,
+        askiyaAlinmaBitis: askiyaAlinmaBitis,
+        basvuruZamani: basvuruZamani ?? this.basvuruZamani,
+      );
+
+  /// Alıcı onaylı değilse ve inceleme sürmüyorsa başvuru yapabilir.
+  bool get basvurabilir =>
+      rol == 'alici' &&
+      (dogrulamaDurumu == 'reddedildi' ||
+          (dogrulamaDurumu == 'beklemede' && basvuruZamani == null));
 
   bool get askida =>
       askiyaAlinmaBitis != null && askiyaAlinmaBitis!.isAfter(DateTime.now());
@@ -53,7 +76,7 @@ class Kullanici {
 
   String get dogrulamaMetni => switch (dogrulamaDurumu) {
         'onayli' => 'Kurum onaylı',
-        'beklemede' => 'Onay bekliyor',
+        'beklemede' => basvuruZamani == null ? 'Başvuru yapılmadı' : 'Başvuru inceleniyor',
         'reddedildi' => 'Başvuru reddedildi',
         _ => dogrulamaDurumu,
       };

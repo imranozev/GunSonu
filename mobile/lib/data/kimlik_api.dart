@@ -16,6 +16,8 @@ class GirisSonucu {
 ///   POST /auth/sms           { telefon }        → 204
 ///   POST /auth/sms/dogrula   { telefon, kod }   → 200 { token, kullanici }
 ///   GET  /kullanicilar/ben   Authorization: Bearer <token> → 200 kullanici
+///   POST /kullanicilar/ben/basvuru  { ad_soyad, kurum, ilce, referans_no? } → 200 kullanici
+///        (dogrulama_durumu = beklemede, basvuru_zamani dolu; onayı kurum paneli verir)
 class KimlikApi {
   final http.Client _istemci;
   final String _tabanUrl;
@@ -68,7 +70,48 @@ class KimlikApi {
     if (yanit.statusCode != 200) throw yanittanHata(yanit);
     return Kullanici.fromJson(_govde(yanit));
   }
+
+  Future<Kullanici> basvuruGonder(String token, BasvuruBilgisi bilgi) async {
+    final yanit = await _istek(() => _istemci.post(
+          Uri.parse('$_tabanUrl/kullanicilar/ben/basvuru'),
+          headers: {'content-type': 'application/json', 'authorization': 'Bearer $token'},
+          body: jsonEncode(bilgi.toJson()),
+        ));
+    if (yanit.statusCode != 200 && yanit.statusCode != 201) throw yanittanHata(yanit);
+    return Kullanici.fromJson(_govde(yanit));
+  }
 }
+
+/// İhtiyaç sahibi başvurusu. KVKK gereği asgari veri: kimlik/gelir belgesi
+/// istenmez, doğrulamayı yönlendiren kurum kendi kaydından yapar.
+class BasvuruBilgisi {
+  final String adSoyad;
+  final String kurum;
+  final String ilce;
+  final String? referansNo;
+
+  const BasvuruBilgisi({
+    required this.adSoyad,
+    required this.kurum,
+    required this.ilce,
+    this.referansNo,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'ad_soyad': adSoyad,
+        'kurum': kurum,
+        'ilce': ilce,
+        if (referansNo != null && referansNo!.isNotEmpty) 'referans_no': referansNo,
+      };
+}
+
+/// Başvurunun yönlendirilebileceği kurum türleri (sunucuya anahtar gider).
+const kurumlar = {
+  'gida_bankasi': 'Gıda bankası',
+  'belediye': 'Belediye sosyal yardım birimi',
+  'sydv': 'Sosyal Yardımlaşma ve Dayanışma Vakfı',
+  'muhtarlik': 'Muhtarlık',
+};
 
 /// Backend'de giriş yokken debug modda kullanılan sabit kod ve hesap.
 const gelistirmeKodu = '123456';
@@ -79,5 +122,5 @@ Kullanici gelistirmeHesabi(String telefon) => Kullanici(
       adSoyad: 'Geliştirme Hesabı',
       telefon: telefon,
       rol: 'alici',
-      dogrulamaDurumu: 'onayli',
+      dogrulamaDurumu: 'beklemede', // başvuru akışı denenebilsin
     );

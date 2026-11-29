@@ -6,9 +6,9 @@ import '../../data/kimlik_api.dart';
 import '../../data/oturum.dart';
 import '../../models/kullanici.dart';
 import '../isletme/ilan_ekle_ekrani.dart';
+import 'basvuru_ekrani.dart';
 import 'giris_ekrani.dart';
 
-// TODO: İhtiyaç sahibi (kurum onayı) başvuru formu.
 class ProfilEkrani extends StatefulWidget {
   final Oturum? oturum;
   final KimlikApi? api;
@@ -85,6 +85,15 @@ class _ProfilEkraniState extends State<ProfilEkrani> {
                   )
                 else
                   _HesapKarti(kullanici: kullanici),
+                if (kullanici != null && kullanici.basvurabilir) ...[
+                  const SizedBox(height: 20),
+                  _BasvuruDavet(
+                    reddedildi: kullanici.dogrulamaDurumu == 'reddedildi',
+                    onBasvur: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => BasvuruEkrani(oturum: _oturum, api: widget.api),
+                    )),
+                  ),
+                ],
                 if (kullanici == null || kullanici.rol == 'isletme') ...[
                   const Divider(height: 40),
                   const Text('İşletme misiniz?',
@@ -104,6 +113,47 @@ class _ProfilEkraniState extends State<ProfilEkrani> {
           ),
         );
       },
+    );
+  }
+}
+
+class _BasvuruDavet extends StatelessWidget {
+  final bool reddedildi;
+  final VoidCallback onBasvur;
+  const _BasvuruDavet({required this.reddedildi, required this.onBasvur});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Renkler.krem,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Renkler.turuncuAcik),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            reddedildi ? 'Başvurun onaylanmadı' : 'Rezervasyon için kurum onayı gerekli',
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            reddedildi
+                ? 'Bilgilerini kontrol edip yeniden başvurabilirsin.'
+                : 'Ürünler kurum tarafından doğrulanmış ihtiyaç sahiplerine ayrılıyor. '
+                    'Kısa bir başvuru formunu doldur, kurum onaylayınca rezervasyon yapabilirsin.',
+            style: const TextStyle(color: Renkler.metinSoluk),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: onBasvur,
+            icon: const Icon(Icons.assignment_outlined),
+            label: Text(reddedildi ? 'Yeniden başvur' : 'Başvuru yap'),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -173,7 +223,9 @@ class _HesapKarti extends StatelessWidget {
                   ? Icons.verified
                   : reddedildi
                       ? Icons.cancel_outlined
-                      : Icons.hourglass_top,
+                      : kullanici.basvuruZamani == null
+                          ? Icons.info_outline
+                          : Icons.hourglass_top,
               size: 18,
               color: onayli ? Renkler.yesil : Renkler.turuncu,
             ),
