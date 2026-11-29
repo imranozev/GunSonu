@@ -45,7 +45,13 @@ cp .env.example .env
 npm install
 npm run start:dev      # http://localhost:3000/api
 ```
-Geliştirmede `DB_SYNC=true` ile tablolar entity'lerden oluşturulur. Pilot öncesi migration'a geçilecek.
+Şema yalnızca migration'larla değişir (`backend/src/database/migrations/`). Sunucu açılışta bekleyen migration'ları uygular (`DB_MIGRATION_CALISTIR=false` ile kapatılır).
+```bash
+npm run migration:run                                   # bekleyenleri uygula
+npm run migration:show                                  # durum
+npm run migration:revert                                # sonuncuyu geri al
+npm run migration:generate src/database/migrations/Ad   # entity değişikliğinden yeni migration üret
+```
 
 Örnek veri (Bağcılar'da 3 işletme + filtre testleri için uzak/onaysız/süresi geçmiş/tükenmiş ilanlar):
 ```bash
