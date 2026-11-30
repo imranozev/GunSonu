@@ -140,10 +140,12 @@ Debug modda sunucuya ulaşılamazsa örnek veri gösterilir.
 - [x] İlan fotoğrafı (sunucu diskinde `backend/yuklemeler/`, `YUKLEME_KLASORU` ile değiştirilebilir)
 - [x] Yönetim paneli (`/yonetim`): kurum onayı, askı, işletme onayı, ilan kaldırma, şikâyetler
 - [x] API sözleşmesi: Swagger (`/api/docs`) ve [docs/api/openapi.json](docs/api/openapi.json); `npm test` ile birim + uçtan uca testler
-- [x] Mobil: harita, rezervasyon, QR, işletme ilan ekranı, profil, SMS ile giriş, başvuru formu
+- [x] Mobil: harita, rezervasyon, QR, profil, SMS ile giriş, başvuru formu
+- [x] Mobil işletme: panel (aylık rapor + ilanlarım), ilan ekleme ve fotoğraf, QR okutarak teslim (elle giriş yedeği)
+- [x] Mobil değerlendirme: teslimde puan, süresi dolanda şikâyet
 
 **Sırada**
 - [ ] Gerçek SMS: Netgsm hazır (`SMS_SAGLAYICI=netgsm` + `NETGSM_*`); hesap bilgileri girilecek
 - [ ] Bildirim: sunucu FCM'ye hazır (`FCM_HIZMET_HESABI`); Firebase projesi ve mobil `firebase_messaging` kurulumu gerekiyor
 - [ ] Redis ve Docker ile uçtan uca canlı deneme; bulutta yayına alma
-- [ ] Mobil: işletmenin QR okutma ekranı (sunucu ucu hazır), değerlendirme ekranı
+- [ ] Uygulamayı Android/iOS cihazda çalıştırmak (web derlemesinde uçtan uca denendi)
