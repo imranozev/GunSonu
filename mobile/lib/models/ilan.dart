@@ -14,6 +14,8 @@ class Ilan {
   final DateTime sonTuketimTarihi;
   final DateTime teslimBaslangic;
   final DateTime teslimBitis;
+  /// Sunucu köküne göre yol (/yuklemeler/…); fotoğraf yoksa null.
+  final String? fotoUrl;
 
   const Ilan({
     required this.id,
@@ -28,6 +30,7 @@ class Ilan {
     required this.sonTuketimTarihi,
     required this.teslimBaslangic,
     required this.teslimBitis,
+    this.fotoUrl,
   });
 
   factory Ilan.fromJson(Map<String, dynamic> json) {
@@ -47,6 +50,7 @@ class Ilan {
       teslimBaslangic: DateTime.parse(json['teslim_baslangic'] as String).toLocal(),
       // API zamanları UTC (…Z) döner; saat metinleri yerel saatte gösterilmeli
       teslimBitis: DateTime.parse(json['teslim_bitis'] as String).toLocal(),
+      fotoUrl: json['foto_url'] as String?,
     );
   }
 
