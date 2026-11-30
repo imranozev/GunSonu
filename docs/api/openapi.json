@@ -170,6 +170,63 @@
         ]
       }
     },
+    "/api/kullanicilar/ben/basvuru": {
+      "post": {
+        "operationId": "KullaniciController_basvur",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BasvuruIstegi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "dogrulama_durumu = beklemede, basvuru_zamani dolu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KullaniciYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz alan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Onaylı, inceleniyor ya da alıcı değil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İhtiyaç sahibi başvurusu (belge istenmez; onayı yönlendiren kurum verir)",
+        "tags": [
+          "Kullanıcı"
+        ]
+      }
+    },
     "/api/kullanicilar/ben/rezervasyonlar": {
       "get": {
         "operationId": "KullaniciController_rezervasyonlar",
@@ -677,6 +734,19 @@
             "schema": {}
           },
           {
+            "name": "basvuru",
+            "required": false,
+            "in": "query",
+            "description": "İhtiyaç sahibi başvurusu yapmış mı",
+            "schema": {
+              "enum": [
+                "var",
+                "yok"
+              ],
+              "type": "string"
+            }
+          },
+          {
             "name": "ara",
             "required": false,
             "in": "query",
@@ -779,6 +849,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Başvurusu olmayan alıcı onaylanamaz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -786,7 +866,7 @@
             "bearer": []
           }
         ],
-        "summary": "Kurum onayı, askıya alma/kaldırma, rol",
+        "summary": "Kurum onayı, askıya alma/kaldırma, rol (başvurusu olmayan alıcı onaylanamaz: 409)",
         "tags": [
           "Yönetim (yalnızca yönetici)"
         ]
@@ -1122,6 +1202,12 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "basvuru_zamani": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "İhtiyaç sahibi başvurusu zamanı; beklemede + dolu = inceleniyor"
           }
         },
         "required": [
@@ -1131,7 +1217,8 @@
           "rol",
           "dogrulama_durumu",
           "ihlal_sayisi",
-          "askiya_alinma_bitis"
+          "askiya_alinma_bitis",
+          "basvuru_zamani"
         ]
       },
       "GirisYaniti": {
@@ -1161,6 +1248,40 @@
         },
         "required": [
           "ad_soyad"
+        ]
+      },
+      "BasvuruIstegi": {
+        "type": "object",
+        "properties": {
+          "ad_soyad": {
+            "type": "string",
+            "example": "Ayşe Yılmaz",
+            "description": "2–120 karakter, yalnızca harf"
+          },
+          "kurum": {
+            "type": "string",
+            "enum": [
+              "gida_bankasi",
+              "belediye",
+              "sydv",
+              "muhtarlik"
+            ],
+            "description": "Başvuranı yönlendiren kurum"
+          },
+          "ilce": {
+            "type": "string",
+            "example": "Bağcılar"
+          },
+          "referans_no": {
+            "type": "string",
+            "example": "GB-2026/114",
+            "description": "Kurumun verdiği referans (isteğe bağlı)"
+          }
+        },
+        "required": [
+          "ad_soyad",
+          "kurum",
+          "ilce"
         ]
       },
       "RezervasyonGecmisKaydi": {
@@ -1721,7 +1842,7 @@
         "properties": {
           "bekleyen_kullanici": {
             "type": "number",
-            "description": "Kurum onayı bekleyen alıcı"
+            "description": "Başvurusu kurum onayı bekleyen alıcı"
           },
           "bekleyen_isletme": {
             "type": "number",

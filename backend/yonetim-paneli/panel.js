@@ -176,7 +176,8 @@ function basvuruBilgisi(k) {
 function kullaniciSatiri(k) {
   const askida = k.askiya_alinma_bitis && new Date(k.askiya_alinma_bitis) > new Date();
   const islemler = [
-    k.dogrulama_durumu !== 'onayli' && `<button class="kucuk" data-islem="onayla" data-id="${kac(k.id)}">Onayla</button>`,
+    // Başvurusu olmayan alıcı onaylanamaz (sunucu da 409 döner)
+    k.dogrulama_durumu !== 'onayli' && (k.rol !== 'alici' || k.basvuru_zamani) && `<button class="kucuk" data-islem="onayla" data-id="${kac(k.id)}">Onayla</button>`,
     k.dogrulama_durumu === 'beklemede' && `<button class="kucuk tehlike" data-islem="reddet" data-id="${kac(k.id)}">Reddet</button>`,
     k.rol !== 'yonetici' && !askida && `<button class="kucuk ikincil" data-islem="askiya-al" data-id="${kac(k.id)}">7 gün askıya al</button>`,
     askida && `<button class="kucuk ikincil" data-islem="askiyi-kaldir" data-id="${kac(k.id)}">Askıyı kaldır</button>`,
@@ -207,11 +208,11 @@ function isletmeSatiri(i) {
 
 async function bekleyenlerCiz() {
   const [kullanicilar, isletmeler] = await Promise.all([
-    istek(`/yonetim/kullanicilar?${sorgu({ dogrulama: 'beklemede', rol: 'alici', adet: 50 })}`),
+    istek(`/yonetim/kullanicilar?${sorgu({ dogrulama: 'beklemede', rol: 'alici', basvuru: 'var', adet: 50 })}`),
     istek(`/yonetim/isletmeler?${sorgu({ onayli: 'false', adet: 50 })}`),
   ]);
   $('#icerik').innerHTML = `
-    <h2>Kurum onayı bekleyen ihtiyaç sahipleri</h2>
+    <h2>Başvurusu kurum onayı bekleyen ihtiyaç sahipleri</h2>
     ${tablo(['Kişi', 'Rol', 'Durum', 'İhlal', 'Kayıt', 'İşlem'], kullanicilar.kayitlar.map(kullaniciSatiri), 'Bekleyen başvuru yok')}
     <h2>Onay bekleyen işletmeler</h2>
     ${tablo(['İşletme', 'Adres', 'Sahibi', 'Durum', 'İşlem'], isletmeler.kayitlar.map(isletmeSatiri), 'Bekleyen işletme yok')}`;
