@@ -127,12 +127,21 @@ Debug modda sunucuya ulaşılamazsa örnek veri gösterilir.
 - **Android** `android/app/src/main/AndroidManifest.xml`: `<uses-permission android:name="android.permission.INTERNET"/>`, `<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>`, `<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>`; geliştirmede HTTP için `<application android:usesCleartextTraffic="true" ...>`
 - **iOS** `ios/Runner/Info.plist`: `NSLocationWhenInUseUsageDescription` (ör. "Yakınındaki ürünleri göstermek için konumunu kullanıyoruz."); geliştirmede HTTP için `NSAppTransportSecurity` → `NSAllowsLocalNetworking = true`
 
-## Sonraki adımlar
-- [x] Backend: yakın ilan sorgusu (`ST_DWithin`)
-- [x] Backend: rezervasyon, atomik stok düşürme, Redis TTL ile süre dolumu
-- [ ] Backend: ilan oluşturma, Redis TTL ile rezervasyon süresi
-- [ ] Backend: kural motoru (geçmiş tarih ve kategori kontrolü), JWT + SMS doğrulama
-- [x] Mobil: gerçek konum (geolocator), harita ↔ API bağlantısı, "bu bölgede ara"
-- [x] Mobil: rezervasyon isteği, QR ekranı, işletme ilan ekranı
-- [x] Mobil: profil, SMS ile giriş, ihtiyaç sahibi başvurusu (backend uçları bekleniyor)
-- [ ] API sözleşmesi
+## Durum
+**Bitti**
+- [x] Sunucu: NestJS, PostgreSQL + PostGIS, TypeORM migration'ları
+- [x] Yakın ilanlar (`ST_DWithin`), atomik stok düşürme, 60 dk süre (Redis TTL + veritabanı taraması)
+- [x] Kural motoru: tarih, kategori, soğuk zincir, 15 dk, kapanış saati; saat dilimi İstanbul'a sabit
+- [x] SMS (sahte sağlayıcı) + JWT ile giriş, roller, profil, ihtiyaç sahibi başvurusu
+- [x] İşletme: başvuru, kendi ilanları, aylık israf/bağış raporu
+- [x] Değerlendirme ve şikâyet
+- [x] Yönetim paneli (`/yonetim`): kurum onayı, askı, işletme onayı, ilan kaldırma, şikâyetler
+- [x] API sözleşmesi: Swagger (`/api/docs`) ve [docs/api/openapi.json](docs/api/openapi.json); `npm test` ile birim + uçtan uca testler
+- [x] Mobil: harita, rezervasyon, QR, işletme ilan ekranı, profil, SMS ile giriş, başvuru formu
+
+**Sırada**
+- [ ] Gerçek SMS sağlayıcısı (Netgsm, İleti Merkezi vb.): `SmsSaglayici` sınıfı uygulanacak
+- [ ] Bildirim (Firebase Cloud Messaging): Firebase projesi gerekiyor
+- [ ] Ürün fotoğrafı yükleme: nesne depolama seçilecek
+- [ ] Redis ve Docker ile uçtan uca canlı deneme; bulutta yayına alma
+- [ ] Mobil: işletmenin QR okutma ekranı (sunucu ucu hazır), değerlendirme ekranı
