@@ -22,3 +22,13 @@ export class IsletmeYaniti {
   onayli_mi: boolean;
   @ApiProperty({ format: 'date-time' }) olusturulma_zamani: Date;
 }
+
+export class AylikRapor {
+  @ApiProperty({ example: '2026-11', description: 'İstanbul saatine göre ay' }) ay: string;
+  @ApiProperty({ description: 'Bu ay verilen ilan' }) ilan_sayisi: number;
+  @ApiProperty({ description: 'İlanlarda paylaşılan toplam ürün' }) paylasilan_urun: number;
+  @ApiProperty({ description: 'İhtiyaç sahibine teslim edilen (bağışlanan) ürün' }) teslim_edilen_urun: number;
+  @ApiProperty({ description: 'Ayırtılıp gelinmeyen ürün' }) gelinmeyen_urun: number;
+  @ApiProperty({ description: 'Kimse ayırtmadan süresi biten ürün (israf riski)' }) kalan_urun: number;
+  @ApiProperty({ example: 62.5, description: 'Teslim edilen / paylaşılan, yüzde' }) kurtarma_orani: number;
+}

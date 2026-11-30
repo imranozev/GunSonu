@@ -56,3 +56,25 @@ export class IlanYaniti {
   @ApiProperty({ format: 'date-time' }) teslim_baslangic: Date;
   @ApiProperty({ format: 'date-time' }) teslim_bitis: Date;
 }
+
+export class IsletmeIlani {
+  @ApiProperty({ format: 'uuid' }) id: string;
+  @ApiProperty() urun_adi: string;
+  @ApiProperty({ enum: IlanKategori }) kategori: IlanKategori;
+  @ApiProperty() toplam_adet: number;
+  @ApiProperty() kalan_adet: number;
+  @ApiProperty({ format: 'date' }) son_tuketim_tarihi: string;
+  @ApiProperty({ format: 'date-time' }) teslim_baslangic: Date;
+  @ApiProperty({ format: 'date-time' }) teslim_bitis: Date;
+  @ApiProperty() isletme_adi: string;
+  @ApiProperty({ enum: ['yayinda', 'tukendi', 'bitti', 'kaldirildi'] }) durum: string;
+  @ApiProperty({ description: 'Ayırtılmış, henüz teslim alınmamış adet' }) bekleyen_adet: number;
+  @ApiProperty() teslim_edilen_adet: number;
+}
+
+export class IsletmeIlanlariYaniti {
+  @ApiProperty() toplam: number;
+  @ApiProperty() sayfa: number;
+  @ApiProperty() adet: number;
+  @ApiProperty({ type: [IsletmeIlani] }) kayitlar: IsletmeIlani[];
+}

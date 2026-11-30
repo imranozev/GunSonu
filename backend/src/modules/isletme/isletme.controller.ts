@@ -1,4 +1,4 @@
-import { BadRequestException, Body, ConflictException, Controller, Get, Post } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, Get, Post, Query } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
   ApiBearerAuth,
@@ -6,19 +6,41 @@ import {
   ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { Repository } from 'typeorm';
-import { IsletmeTuru } from '../../common/enums';
+import { IsletmeTuru, KullaniciRol } from '../../common/enums';
+import { Roller } from '../../common/yetki';
+import { istanbulTarihi, SAAT_DILIMI } from '../../common/zaman';
 import { HataYaniti } from '../../common/hata.dto';
 import { KullaniciId } from '../../common/kullanici-id.decorator';
-import { IsletmeBasvuruIstegi, IsletmeYaniti } from './isletme.dto';
+import { AylikRapor, IsletmeBasvuruIstegi, IsletmeYaniti } from './isletme.dto';
 import { Isletme } from './isletme.entity';
 import { isletmeGorunumu } from './isletme-gorunumu';
 
 // Türkiye'yi kabaca çevreleyen kutu: yanlışlıkla ters girilen enlem/boylamı yakalar
 const TR = { enlem: [35.8, 42.2], boylam: [25.6, 44.9] };
+
+// Ay sınırları İstanbul saatine göre; ilanlar verildiği aya sayılır.
+const AYLIK_RAPOR_SQL = `
+  WITH ay AS (
+    SELECT ($2::date)::timestamp AT TIME ZONE '${SAAT_DILIMI}' AS bas,
+           (($2::date) + interval '1 month')::timestamp AT TIME ZONE '${SAAT_DILIMI}' AS son
+  ),
+  ilanlar AS (
+    SELECT i.* FROM ilan i JOIN isletme s ON s.id = i.isletme_id, ay
+    WHERE s.sahip_id = $1 AND i.olusturulma_zamani >= ay.bas AND i.olusturulma_zamani < ay.son
+  ),
+  rez AS (SELECT r.* FROM rezervasyon r JOIN ilanlar i ON i.id = r.ilan_id)
+  SELECT
+    (SELECT count(*) FROM ilanlar)::int AS ilan_sayisi,
+    (SELECT coalesce(sum(toplam_adet), 0) FROM ilanlar)::int AS paylasilan_urun,
+    (SELECT coalesce(sum(adet), 0) FROM rez WHERE durum = 'teslim')::int AS teslim_edilen_urun,
+    (SELECT coalesce(sum(adet), 0) FROM rez WHERE durum = 'suresi_doldu')::int AS gelinmeyen_urun,
+    (SELECT coalesce(sum(kalan_adet), 0) FROM ilanlar WHERE teslim_bitis <= now() OR kaldirilma_zamani IS NOT NULL)::int AS kalan_urun
+`;
 
 @ApiTags('İşletme')
 @ApiBearerAuth()
@@ -83,5 +105,24 @@ export class IsletmeController {
       order: { olusturulma_zamani: 'DESC' },
     });
     return liste.map(isletmeGorunumu);
+  }
+
+  // GET /api/isletmeler/benim/rapor?ay=2026-11  (işletme; varsayılan bu ay)
+  @Get('benim/rapor')
+  @Roller(KullaniciRol.ISLETME)
+  @ApiOperation({ summary: 'Aylık israf ve bağış raporu (işletmenin tüm şubeleri)' })
+  @ApiQuery({ name: 'ay', required: false, example: '2026-11', description: 'YYYY-AA; varsayılan bu ay' })
+  @ApiOkResponse({ type: AylikRapor })
+  @ApiResponse({ status: 400, type: HataYaniti })
+  async rapor(@KullaniciId() sahipId: string, @Query('ay') hamAy?: string) {
+    const ay = hamAy ?? istanbulTarihi().slice(0, 7);
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(ay)) throw new BadRequestException('ay YYYY-AA biçiminde olmalı');
+    const [satir] = await this.isletmeler.query(AYLIK_RAPOR_SQL, [sahipId, `${ay}-01`]);
+    const paylasilan: number = satir.paylasilan_urun;
+    return {
+      ay,
+      ...satir,
+      kurtarma_orani: paylasilan ? Math.round((satir.teslim_edilen_urun / paylasilan) * 1000) / 10 : 0,
+    };
   }
 }
