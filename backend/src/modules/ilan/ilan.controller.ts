@@ -12,7 +12,7 @@ import {
 import { ApiBearerAuth, ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { KullaniciRol } from '../../common/enums';
 import { HataYaniti } from '../../common/hata.dto';
-import { IlanOlusturIstegi, IlanYaniti, YakinIlanYaniti } from './ilan.dto';
+import { IsletmeIlanlariYaniti, IlanOlusturIstegi, IlanYaniti, YakinIlanYaniti } from './ilan.dto';
 import { KullaniciId } from '../../common/kullanici-id.decorator';
 import { HerkeseAcik, Roller } from '../../common/yetki';
 import { IlanService } from './ilan.service';
@@ -53,6 +53,18 @@ export class IlanController {
       );
     }
     return this.ilanService.yakindakiIlanlar(enlem, boylam, yaricap);
+  }
+
+  // GET /api/ilanlar/benim?sayfa=1&adet=20  (işletme)
+  @Get('benim')
+  @Roller(KullaniciRol.ISLETME)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'İşletmenin kendi ilanları (yeniden eskiye): durum, bekleyen ve teslim edilen adet' })
+  @ApiQuery({ name: 'sayfa', required: false })
+  @ApiQuery({ name: 'adet', required: false })
+  @ApiOkResponse({ type: IsletmeIlanlariYaniti })
+  benim(@KullaniciId() sahipId: string, @Query() sorgu: { sayfa?: string; adet?: string }) {
+    return this.ilanService.benim(sahipId, sorgu);
   }
 
   // POST /api/ilanlar  (işletme; kural motorundan geçerse yayınlanır)

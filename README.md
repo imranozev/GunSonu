@@ -85,7 +85,10 @@ GET  /api/kullanicilar/ben/rezervasyonlar?sayfa=1&adet=20&durum=     → { topla
 ```
 POST /api/isletmeler         { ad, tur, adres, enlem, boylam, kapanis_saati }  → isletme (onayli_mi: false)
 GET  /api/isletmeler/benim                                                      → [isletme]
+GET  /api/isletmeler/benim/rapor?ay=2026-11      (isletme) → aylık israf/bağış raporu
+GET  /api/ilanlar/benim?sayfa=1&adet=20          (isletme) → kendi ilanları: durum, bekleyen/teslim edilen adet
 ```
+İlanın teslim bitişi işletmenin kapanış saatini geçemez (06:00'dan önce kapananlar gece yarısından sonra kapanmış sayılır).
 
 **Yönetim paneli:** http://localhost:3000/yonetim (yalnızca `yonetici`). Kurum onayı, askıya alma, işletme onayı, ilan kaldırma. API: `/api/yonetim/*` (Swagger'da).
 ```bash

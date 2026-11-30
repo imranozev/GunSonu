@@ -68,7 +68,8 @@ export async function isletmeVeIlanlar(app: INestApplication, ilanSayisi = 1) {
     tur: IsletmeTuru.FIRIN,
     konum: { type: 'Point', coordinates: [28.859, 41.0412] },
     adres: 'Bağcılar',
-    kapanis_saati: '21:00',
+    // 05:59 = gece yarısından sonra kapanır: testler günün her saatinde çalışabilsin
+    kapanis_saati: '05:59',
     onayli_mi: true,
   });
   const simdi = Date.now();
@@ -82,7 +83,8 @@ export async function isletmeVeIlanlar(app: INestApplication, ilanSayisi = 1) {
         kategori: 'unlu_mamul',
         toplam_adet: 5,
         kisi_basi_limit: 2,
-        son_tuketim_tarihi: istanbulTarihi(),
+        // Yarın tarihli: gece 23:00'ten sonra da teslim son tüketim gününü aşmasın
+        son_tuketim_tarihi: istanbulTarihi(new Date(simdi + 24 * 3_600_000)),
         teslim_baslangic: new Date(simdi).toISOString(),
         teslim_bitis: new Date(simdi + 60 * 60_000).toISOString(),
         uygunluk_beyani: true,

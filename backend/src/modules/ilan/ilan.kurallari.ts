@@ -1,6 +1,6 @@
 import { IlanKategori } from '../../common/enums';
 import { REZERVASYON_KURALLARI } from '../rezervasyon/rezervasyon.kurallari';
-import { istanbulTarihi } from '../../common/zaman';
+import { istanbulSaati, istanbulTarihi } from '../../common/zaman';
 
 // Kural motoru: işletmenin yeni ilanı yayınlanmadan önce gıda güvenliği
 // kurallarına göre denetlenir (bkz. sunum, Gıda Güvenliği). Saf fonksiyon;
@@ -26,9 +26,22 @@ export type DenetimSonucu =
   | { gecerli: false; hatalar: string[] };
 
 
+/**
+ * @param kapanisSaati İşletmenin kapanış saati (SS:DD[:ss]). Verilirse teslim bu saatten
+ * sonra bitemez; böylece ilan işletme kapanınca kendiliğinden yayından kalkar.
+ */
+// 06:00'dan önce kapanan işletme gece yarısından sonra kapanıyor demektir (ör. 02:00):
+// akşam teslimleri serbest, yalnızca kapanış ile 06:00 arası yasak. Diğerlerinde
+// kapanıştan sonrası ve gece yarısından sonrası (06:00'a kadar) yasak.
+const SABAH = '06:00';
+function kapanistanSonraMi(bitis: string, kapanis: string): boolean {
+  return kapanis < SABAH ? bitis > kapanis && bitis < SABAH : bitis > kapanis || bitis < SABAH;
+}
+
 export function ilanKurallariniDenetle(
   govde: Record<string, unknown>,
   simdi = new Date(),
+  kapanisSaati?: string,
 ): DenetimSonucu {
   const hatalar: string[] = [];
 
@@ -81,6 +94,9 @@ export function ilanKurallariniDenetle(
     // Ürün, son tüketim günü bittikten sonra teslim edilemez
     if (sonTarihGecerli && istanbulTarihi(bitis) > sonTarih) {
       hatalar.push('Teslim saati son tüketim tarihinden sonraya uzanamaz');
+    }
+    if (kapanisSaati && kapanistanSonraMi(istanbulSaati(bitis), kapanisSaati.slice(0, 5))) {
+      hatalar.push(`Teslim, işletmenin kapanış saatinden (${kapanisSaati.slice(0, 5)}) sonra bitemez`);
     }
     const kalanSaat = (bitis.getTime() - simdi.getTime()) / SAAT_MS;
     if (kalanSaat > TESLIM_PENCERESI_SAAT) {

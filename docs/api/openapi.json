@@ -384,6 +384,54 @@
         ]
       }
     },
+    "/api/isletmeler/benim/rapor": {
+      "get": {
+        "operationId": "IsletmeController_rapor",
+        "parameters": [
+          {
+            "name": "ay",
+            "required": false,
+            "in": "query",
+            "description": "YYYY-AA; varsayılan bu ay",
+            "schema": {
+              "example": "2026-11",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AylikRapor"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Aylık israf ve bağış raporu (işletmenin tüm şubeleri)",
+        "tags": [
+          "İşletme"
+        ]
+      }
+    },
     "/api/ilanlar/yakin": {
       "get": {
         "description": "Yalnızca onaylı işletmelerin, stoğu olan, son tüketim tarihi geçmemiş ve teslimine en az 15 dk kalan ilanları; mesafeye göre sıralı, en fazla 50.",
@@ -444,6 +492,46 @@
           }
         },
         "summary": "Konuma yakın ilanlar (giriş gerekmez)",
+        "tags": [
+          "İlanlar"
+        ]
+      }
+    },
+    "/api/ilanlar/benim": {
+      "get": {
+        "operationId": "IlanController_benim",
+        "parameters": [
+          {
+            "name": "adet",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "sayfa",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IsletmeIlanlariYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İşletmenin kendi ilanları (yeniden eskiye): durum, bekleyen ve teslim edilen adet",
         "tags": [
           "İlanlar"
         ]
@@ -1477,6 +1565,50 @@
           "olusturulma_zamani"
         ]
       },
+      "AylikRapor": {
+        "type": "object",
+        "properties": {
+          "ay": {
+            "type": "string",
+            "example": "2026-11",
+            "description": "İstanbul saatine göre ay"
+          },
+          "ilan_sayisi": {
+            "type": "number",
+            "description": "Bu ay verilen ilan"
+          },
+          "paylasilan_urun": {
+            "type": "number",
+            "description": "İlanlarda paylaşılan toplam ürün"
+          },
+          "teslim_edilen_urun": {
+            "type": "number",
+            "description": "İhtiyaç sahibine teslim edilen (bağışlanan) ürün"
+          },
+          "gelinmeyen_urun": {
+            "type": "number",
+            "description": "Ayırtılıp gelinmeyen ürün"
+          },
+          "kalan_urun": {
+            "type": "number",
+            "description": "Kimse ayırtmadan süresi biten ürün (israf riski)"
+          },
+          "kurtarma_orani": {
+            "type": "number",
+            "example": 62.5,
+            "description": "Teslim edilen / paylaşılan, yüzde"
+          }
+        },
+        "required": [
+          "ay",
+          "ilan_sayisi",
+          "paylasilan_urun",
+          "teslim_edilen_urun",
+          "gelinmeyen_urun",
+          "kalan_urun",
+          "kurtarma_orani"
+        ]
+      },
       "GeoJsonNokta": {
         "type": "object",
         "properties": {
@@ -1579,6 +1711,105 @@
           "adres",
           "konum",
           "mesafe"
+        ]
+      },
+      "IsletmeIlani": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "urun_adi": {
+            "type": "string"
+          },
+          "kategori": {
+            "type": "string",
+            "enum": [
+              "unlu_mamul",
+              "kuru_pasta",
+              "paketli",
+              "meyve_sebze",
+              "sut_urunu"
+            ]
+          },
+          "toplam_adet": {
+            "type": "number"
+          },
+          "kalan_adet": {
+            "type": "number"
+          },
+          "son_tuketim_tarihi": {
+            "type": "string",
+            "format": "date"
+          },
+          "teslim_baslangic": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "teslim_bitis": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "isletme_adi": {
+            "type": "string"
+          },
+          "durum": {
+            "type": "string",
+            "enum": [
+              "yayinda",
+              "tukendi",
+              "bitti",
+              "kaldirildi"
+            ]
+          },
+          "bekleyen_adet": {
+            "type": "number",
+            "description": "Ayırtılmış, henüz teslim alınmamış adet"
+          },
+          "teslim_edilen_adet": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "urun_adi",
+          "kategori",
+          "toplam_adet",
+          "kalan_adet",
+          "son_tuketim_tarihi",
+          "teslim_baslangic",
+          "teslim_bitis",
+          "isletme_adi",
+          "durum",
+          "bekleyen_adet",
+          "teslim_edilen_adet"
+        ]
+      },
+      "IsletmeIlanlariYaniti": {
+        "type": "object",
+        "properties": {
+          "toplam": {
+            "type": "number"
+          },
+          "sayfa": {
+            "type": "number"
+          },
+          "adet": {
+            "type": "number"
+          },
+          "kayitlar": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IsletmeIlani"
+            }
+          }
+        },
+        "required": [
+          "toplam",
+          "sayfa",
+          "adet",
+          "kayitlar"
         ]
       },
       "IlanOlusturIstegi": {

@@ -18,6 +18,41 @@ const hatalar = (ek: Record<string, unknown>) => {
 };
 
 describe('ilan kural motoru', () => {
+  describe('kapanış saati', () => {
+    // SIMDI İstanbul 01:30; teslim_bitis 03:30. Akşam senaryoları için ayrı an.
+    const AKSAM = new Date('2026-11-29T15:00:00Z'); // İstanbul 18:00
+    const aksamIlani = (bitisIst: string) => ({
+      ...gecerli,
+      teslim_baslangic: '2026-11-29T15:00:00Z',
+      teslim_bitis: `2026-11-29T${bitisIst}:00+03:00`,
+    });
+    const kapanis = (bitisIst: string, saat: string) => {
+      const s = ilanKurallariniDenetle(aksamIlani(bitisIst), AKSAM, saat);
+      return s.gecerli ? [] : s.hatalar;
+    };
+
+    it('kapanıştan önce ya da tam kapanışta biten teslim kabul', () => {
+      expect(kapanis('20:30', '21:00:00')).toEqual([]);
+      expect(kapanis('21:00', '21:00:00')).toEqual([]);
+    });
+    it('kapanıştan sonra biten teslim reddedilir', () => {
+      expect(kapanis('21:30', '21:00:00').join()).toContain('kapanış saatinden (21:00)');
+    });
+    it('gece yarısından sonra kapanan işletmede akşam teslimi serbest', () => {
+      expect(kapanis('23:30', '02:00:00')).toEqual([]);
+    });
+    it('gece yarısından sonra kapanan işletmede kapanıştan sonrası yasak', () => {
+      // SIMDI 01:30, teslim 03:30; işletme 02:00'de kapanıyor
+      const s = ilanKurallariniDenetle(gecerli, SIMDI, '02:00');
+      expect(s.gecerli ? '' : s.hatalar.join()).toContain('kapanış saatinden (02:00)');
+    });
+    it('normal saatte kapanan işletmede gece yarısından sonrası yasak', () => {
+      const s = ilanKurallariniDenetle(gecerli, SIMDI, '21:00');
+      expect(s.gecerli ? '' : s.hatalar.join()).toContain('kapanış saatinden (21:00)');
+    });
+  });
+
+
   it('geçerli ilanı kabul eder', () => {
     expect(hatalar({})).toEqual([]);
   });

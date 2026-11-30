@@ -9,6 +9,10 @@ export const SAAT_DILIMI = 'Europe/Istanbul';
 export const istanbulTarihi = (an: Date = new Date()): string =>
   an.toLocaleDateString('en-CA', { timeZone: SAAT_DILIMI });
 
+/** Verilen anın İstanbul'daki saati: SS:DD (00–23) */
+export const istanbulSaati = (an: Date): string =>
+  an.toLocaleTimeString('en-GB', { timeZone: SAAT_DILIMI, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
 /** SQL: İstanbul'a göre bugünün tarihi (date). */
 export const SQL_BUGUN = `(now() AT TIME ZONE '${SAAT_DILIMI}')::date`;
 
