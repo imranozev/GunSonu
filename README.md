@@ -115,6 +115,8 @@ flutter run --dart-define=API_URL=http://192.168.1.20:3000/api
 ```
 Debug modda sunucuya ulaşılamazsa örnek veri gösterilir.
 
+**SMS ile giriş (Profil sekmesi):** mobil `POST /auth/sms { telefon }` → `POST /auth/sms/dogrula { telefon, kod }` → `{ token, kullanici }` ve `GET /kullanicilar/ben` sözleşmesini bekler. Onaysız alıcı profilden ihtiyaç sahibi başvurusu yapar: `POST /kullanicilar/ben/basvuru { ad_soyad, kurum, ilce, referans_no? }` → güncel kullanıcı (`basvuru_zamani` dolu). KVKK gereği kimlik/gelir belgesi istenmez; onayı yönlendiren kurum verir. Oturum cihazda saklanır; istekler `Authorization: Bearer` ile birlikte geçiş süresince `x-kullanici-id` de gönderir. Backend'de giriş yokken debug modda `123456` koduyla geliştirme hesabına girilir.
+
 `flutter create` sonrası eklenmesi gereken platform ayarları:
 - **Android** `android/app/src/main/AndroidManifest.xml`: `<uses-permission android:name="android.permission.INTERNET"/>`, `<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>`, `<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>`; geliştirmede HTTP için `<application android:usesCleartextTraffic="true" ...>`
 - **iOS** `ios/Runner/Info.plist`: `NSLocationWhenInUseUsageDescription` (ör. "Yakınındaki ürünleri göstermek için konumunu kullanıyoruz."); geliştirmede HTTP için `NSAppTransportSecurity` → `NSAllowsLocalNetworking = true`
@@ -125,5 +127,6 @@ Debug modda sunucuya ulaşılamazsa örnek veri gösterilir.
 - [ ] Backend: ilan oluşturma, Redis TTL ile rezervasyon süresi
 - [ ] Backend: kural motoru (geçmiş tarih ve kategori kontrolü), JWT + SMS doğrulama
 - [x] Mobil: gerçek konum (geolocator), harita ↔ API bağlantısı, "bu bölgede ara"
-- [ ] Mobil: rezervasyon isteği, QR ekranı, işletme ilan ekranı
+- [x] Mobil: rezervasyon isteği, QR ekranı, işletme ilan ekranı
+- [x] Mobil: profil, SMS ile giriş, ihtiyaç sahibi başvurusu (backend uçları bekleniyor)
 - [ ] API sözleşmesi
