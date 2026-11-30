@@ -38,6 +38,7 @@ export class YonetimController {
   @ApiQuery({ name: 'dogrulama', required: false, enum: DogrulamaDurumu })
   @ApiQuery({ name: 'rol', required: false, enum: KullaniciRol })
   @ApiQuery({ name: 'ara', required: false, description: 'Ad soyad ya da telefon' })
+  @ApiQuery({ name: 'basvuru', required: false, enum: ['var', 'yok'], description: 'İhtiyaç sahibi başvurusu yapmış mı' })
   @ApiQuery({ name: 'sayfa', required: false })
   @ApiQuery({ name: 'adet', required: false })
   kullanicilar(@Query() sorgu: Sorgu) {
@@ -45,7 +46,8 @@ export class YonetimController {
   }
 
   @Patch('kullanicilar/:id')
-  @ApiOperation({ summary: 'Kurum onayı, askıya alma/kaldırma, rol' })
+  @ApiOperation({ summary: 'Kurum onayı, askıya alma/kaldırma, rol (başvurusu olmayan alıcı onaylanamaz: 409)' })
+  @ApiResponse({ status: 409, type: HataYaniti, description: 'Başvurusu olmayan alıcı onaylanamaz' })
   @ApiBody({ type: KullaniciYonetimIstegi })
   @ApiOkResponse({ type: KullaniciYaniti })
   kullaniciGuncelle(

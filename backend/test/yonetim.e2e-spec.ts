@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { KullaniciRol } from '../src/common/enums';
+import { DogrulamaDurumu, KullaniciRol } from '../src/common/enums';
 import { girisYap, isletmeVeIlanlar, rolleGirisYap, uygulamayiBaslat, veritabaniniTemizle } from './yardimci';
 
 describe('Yönetim', () => {
@@ -39,23 +39,44 @@ describe('Yönetim', () => {
   });
 
   describe('kullanıcı yönetimi', () => {
-    it('onay bekleyeni listeler, onaylanınca rezervasyon yapabilir', async () => {
+    it('yalnızca başvuranlar listelenir; başvurusuz onay reddedilir, başvuru sonrası onaylanınca rezervasyon yapabilir', async () => {
       const { ilanlar } = await isletmeVeIlanlar(app);
-      const yeni = await girisYap(app); // beklemede
-      const { body: liste } = await api()
-        .get('/api/yonetim/kullanicilar?dogrulama=beklemede&rol=alici')
-        .set(yetki(yonetici.token))
+      const yeni = await girisYap(app); // beklemede, başvuru yok
+      const url = `/api/yonetim/kullanicilar/${yeni.kullanici.id}`;
+      const bekleyenler = async () => {
+        const { body } = await api()
+          .get('/api/yonetim/kullanicilar?dogrulama=beklemede&rol=alici&basvuru=var')
+          .set(yetki(yonetici.token))
+          .expect(200);
+        return body.kayitlar.map((k: { id: string }) => k.id);
+      };
+
+      expect(await bekleyenler()).not.toContain(yeni.kullanici.id);
+      const { body: red } = await api().patch(url).set(yetki(yonetici.token)).send({ dogrulama_durumu: 'onayli' }).expect(409);
+      expect(red.message).toMatch(/Başvurusu olmayan/);
+
+      await api()
+        .post('/api/kullanicilar/ben/basvuru')
+        .set(yetki(yeni.token))
+        .send({ ad_soyad: 'Hatice Kaya', kurum: 'gida_bankasi', ilce: 'Bağcılar' })
         .expect(200);
-      expect(liste.kayitlar.map((k: { id: string }) => k.id)).toContain(yeni.kullanici.id);
+      expect(await bekleyenler()).toContain(yeni.kullanici.id);
 
       const rezervasyon = { ilan_id: ilanlar[0].id, adet: 1 };
       await api().post('/api/rezervasyonlar').set(yetki(yeni.token)).send(rezervasyon).expect(403);
-      await api()
-        .patch(`/api/yonetim/kullanicilar/${yeni.kullanici.id}`)
-        .set(yetki(yonetici.token))
-        .send({ dogrulama_durumu: 'onayli' })
-        .expect(200);
+      await api().patch(url).set(yetki(yonetici.token)).send({ dogrulama_durumu: 'onayli' }).expect(200);
       await api().post('/api/rezervasyonlar').set(yetki(yeni.token)).send(rezervasyon).expect(201);
+    });
+
+    it('başvurusuz kullanıcı reddedilebilir; işletme hesabı başvurusuz onaylanabilir', async () => {
+      const kisi = await girisYap(app);
+      await api().patch(`/api/yonetim/kullanicilar/${kisi.kullanici.id}`).set(yetki(yonetici.token)).send({ dogrulama_durumu: 'reddedildi' }).expect(200);
+      const isletme = await rolleGirisYap(app, KullaniciRol.ISLETME, DogrulamaDurumu.BEKLEMEDE);
+      await api().patch(`/api/yonetim/kullanicilar/${isletme.kullanici.id}`).set(yetki(yonetici.token)).send({ dogrulama_durumu: 'onayli' }).expect(200);
+    });
+
+    it('basvuru filtresi yalnızca var/yok kabul eder', async () => {
+      await api().get('/api/yonetim/kullanicilar?basvuru=belki').set(yetki(yonetici.token)).expect(400);
     });
 
     it('askıya alınan kullanıcı rezervasyon yapamaz; askı kaldırılınca ihlal sıfırlanır', async () => {

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -46,6 +47,10 @@ export class YonetimService {
     const dogrulama = enumDegeri(sorgu.dogrulama, DogrulamaDurumu, 'dogrulama');
     const rol = enumDegeri(sorgu.rol, KullaniciRol, 'rol');
     const ara = sorgu.ara?.trim() || null;
+    const basvuru = sorgu.basvuru ?? null;
+    if (basvuru !== null && basvuru !== 'var' && basvuru !== 'yok') {
+      throw new BadRequestException('basvuru var ya da yok olmalı');
+    }
     const q = this.ds
       .getRepository(Kullanici)
       .createQueryBuilder('k')
@@ -54,6 +59,7 @@ export class YonetimService {
       .take(adet);
     if (dogrulama) q.andWhere('k.dogrulama_durumu = :dogrulama', { dogrulama });
     if (rol) q.andWhere('k.rol = :rol', { rol });
+    if (basvuru) q.andWhere(`k.basvuru_zamani IS ${basvuru === 'var' ? 'NOT ' : ''}NULL`);
     if (ara) q.andWhere('(k.ad_soyad ILIKE :ara OR k.telefon LIKE :ara)', { ara: `%${ara}%` });
     const [liste, toplam] = await q.getManyAndCount();
     return {
@@ -77,6 +83,16 @@ export class YonetimService {
     const degisiklik: Partial<Kullanici> = {};
     if ('dogrulama_durumu' in govde) {
       degisiklik.dogrulama_durumu = enumDegeri(String(govde.dogrulama_durumu), DogrulamaDurumu, 'dogrulama_durumu')!;
+      // Onayı başvuranı yönlendiren kurum verir: başvurusu olmayan alıcı onaylanamaz
+      const rol = (govde.rol as KullaniciRol | undefined) ?? kullanici.rol;
+      if (
+        degisiklik.dogrulama_durumu === DogrulamaDurumu.ONAYLI &&
+        rol === KullaniciRol.ALICI &&
+        !kullanici.basvuru_zamani &&
+        kullanici.dogrulama_durumu !== DogrulamaDurumu.ONAYLI
+      ) {
+        throw new ConflictException('Başvurusu olmayan kullanıcı onaylanamaz; önce mobilden başvuru yapmalı');
+      }
     }
     if ('rol' in govde) {
       degisiklik.rol = enumDegeri(String(govde.rol), KullaniciRol, 'rol')!;
