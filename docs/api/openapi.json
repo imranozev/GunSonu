@@ -768,6 +768,73 @@
         ]
       }
     },
+    "/api/rezervasyonlar/{id}/degerlendirme": {
+      "post": {
+        "description": "Teslim edilen rezervasyon puanlanabilir. İşletme ürünü vermediği için süresi dolan rezervasyonda yalnızca şikâyet açılabilir. Şikâyetler yönetim panelinde incelenir; işletmeye alıcının adı gösterilmez.",
+        "operationId": "DegerlendirmeController_degerlendir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DegerlendirmeIstegi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DegerlendirmeYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Zaten değerlendirildi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Teslimden sonra değerlendirme ya da şikâyet (rezervasyon başına bir kez, 7 gün içinde)",
+        "tags": [
+          "Rezervasyonlar"
+        ]
+      }
+    },
     "/api/yonetim/ozet": {
       "get": {
         "operationId": "YonetimController_ozet",
@@ -1161,6 +1228,102 @@
           }
         ],
         "summary": "İlanı yayından kaldırır; bekleyen rezervasyonlar ihlalsiz iptal edilir",
+        "tags": [
+          "Yönetim (yalnızca yönetici)"
+        ]
+      }
+    },
+    "/api/yonetim/sikayetler": {
+      "get": {
+        "description": "Her kayıtta işletmenin toplam şikâyet sayısı da var; gerekirse işletme onayı kaldırılır.",
+        "operationId": "YonetimController_sikayetler",
+        "parameters": [
+          {
+            "name": "adet",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "sayfa",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "durum",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "acik",
+                "incelendi",
+                "tumu"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "403": {
+            "description": "Yönetici değil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Şikâyetler (önce yeni) → { toplam, sayfa, adet, kayitlar }",
+        "tags": [
+          "Yönetim (yalnızca yönetici)"
+        ]
+      }
+    },
+    "/api/yonetim/sikayetler/{id}/incelendi": {
+      "post": {
+        "operationId": "YonetimController_sikayetIncelendi",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "403": {
+            "description": "Yönetici değil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Şikâyeti incelendi olarak kapatır",
         "tags": [
           "Yönetim (yalnızca yönetici)"
         ]
@@ -1597,6 +1760,16 @@
             "type": "number",
             "example": 62.5,
             "description": "Teslim edilen / paylaşılan, yüzde"
+          },
+          "ortalama_puan": {
+            "type": "number",
+            "nullable": true,
+            "example": 4.6,
+            "description": "Şikâyet dışı değerlendirmelerin ortalaması; yoksa null"
+          },
+          "sikayet_sayisi": {
+            "type": "number",
+            "example": 0
           }
         },
         "required": [
@@ -1606,7 +1779,9 @@
           "teslim_edilen_urun",
           "gelinmeyen_urun",
           "kalan_urun",
-          "kurtarma_orani"
+          "kurtarma_orani",
+          "ortalama_puan",
+          "sikayet_sayisi"
         ]
       },
       "GeoJsonNokta": {
@@ -2068,6 +2243,65 @@
           "urun_adi"
         ]
       },
+      "DegerlendirmeIstegi": {
+        "type": "object",
+        "properties": {
+          "puan": {
+            "type": "number",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 5
+          },
+          "yorum": {
+            "type": "string",
+            "example": "Ekmekler tazeydi, teşekkürler",
+            "description": "En fazla 500 karakter"
+          },
+          "sikayet_mi": {
+            "type": "boolean",
+            "example": false,
+            "description": "Şikâyet ise true; yorum zorunlu (en az 10 karakter). Süresi dolan rezervasyonda yalnızca şikâyet açılabilir."
+          }
+        },
+        "required": [
+          "puan"
+        ]
+      },
+      "DegerlendirmeYaniti": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rezervasyon_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "puan": {
+            "type": "number"
+          },
+          "yorum": {
+            "type": "string",
+            "nullable": true
+          },
+          "sikayet_mi": {
+            "type": "boolean"
+          },
+          "olusturulma_zamani": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rezervasyon_id",
+          "puan",
+          "yorum",
+          "sikayet_mi",
+          "olusturulma_zamani"
+        ]
+      },
       "YonetimOzeti": {
         "type": "object",
         "properties": {
@@ -2090,6 +2324,10 @@
           "kurtarilan_urun": {
             "type": "number",
             "description": "Teslim edilen toplam ürün adedi"
+          },
+          "acik_sikayet": {
+            "type": "number",
+            "description": "İncelenmemiş şikâyet"
           }
         },
         "required": [
@@ -2097,7 +2335,8 @@
           "bekleyen_isletme",
           "aktif_ilan",
           "bugunku_rezervasyon",
-          "kurtarilan_urun"
+          "kurtarilan_urun",
+          "acik_sikayet"
         ]
       },
       "KullaniciYonetimIstegi": {

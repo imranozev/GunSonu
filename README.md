@@ -100,7 +100,9 @@ npm run yonetici-yap -- 0555 000 00 99   # ilk yöneticiyi ata (seed'de bu numar
 POST   /api/rezervasyonlar          { "ilan_id": "...", "adet": 2 }   → QR kodu, son_gecerlilik
 DELETE /api/rezervasyonlar/:id                                       → kullanıcı iptali, stok iade
 POST   /api/rezervasyonlar/teslim   { "qr_kodu": "..." }              → işletme okutur
+POST   /api/rezervasyonlar/:id/degerlendirme { "puan": 5, "yorum"?, "sikayet_mi"? } → teslimden sonra 7 gün içinde bir kez
 ```
+Fırın ürünü vermediği için süresi dolan rezervasyonda yalnızca şikâyet açılabilir. Şikâyetler yönetim panelinde ("Şikâyetler" sekmesi) incelenir; puan ortalaması işletmenin aylık raporunda görünür.
 - **Yarış durumu:** stok tek bir koşullu `UPDATE ... WHERE kalan_adet >= :adet RETURNING` ile düşürülür ([rezervasyon.service.ts](backend/src/modules/rezervasyon/rezervasyon.service.ts)). Gösterim: `node scripts/yaris-testi.mjs` (sunucuda `GELISTIRME_KIMLIK_BASLIGI=true`), 10 alıcı stoğu 3 olan ilana aynı anda istek atar; 3'ü alır, stok 0'da kalır.
 - **60 dk süre:** rezervasyon Redis'e TTL ile yazılır; anahtar silinince gelen `expired` olayı rezervasyonu `suresi_doldu` yapar, stoğu iade eder, kullanıcıya ihlal yazar (3 ihlal → 7 gün askı). Redis olayı kaçarsa dakikada bir çalışan veritabanı taraması aynı işi yapar ([rezervasyon-suresi.service.ts](backend/src/modules/rezervasyon/rezervasyon-suresi.service.ts)). Demo için `.env` içinde `REZERVASYON_SURESI_SN=30`.
 

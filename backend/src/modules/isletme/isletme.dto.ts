@@ -31,4 +31,7 @@ export class AylikRapor {
   @ApiProperty({ description: 'Ayırtılıp gelinmeyen ürün' }) gelinmeyen_urun: number;
   @ApiProperty({ description: 'Kimse ayırtmadan süresi biten ürün (israf riski)' }) kalan_urun: number;
   @ApiProperty({ example: 62.5, description: 'Teslim edilen / paylaşılan, yüzde' }) kurtarma_orani: number;
+  @ApiProperty({ type: Number, nullable: true, example: 4.6, description: 'Şikâyet dışı değerlendirmelerin ortalaması; yoksa null' })
+  ortalama_puan: number | null;
+  @ApiProperty({ example: 0 }) sikayet_sayisi: number;
 }

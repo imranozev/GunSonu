@@ -8,6 +8,7 @@ export class YonetimOzeti {
   aktif_ilan: number;
   @ApiProperty({ description: 'İstanbul saatine göre bugün' }) bugunku_rezervasyon: number;
   @ApiProperty({ description: 'Teslim edilen toplam ürün adedi' }) kurtarilan_urun: number;
+  @ApiProperty({ description: 'İncelenmemiş şikâyet' }) acik_sikayet: number;
 }
 
 export class KullaniciYonetimIstegi {
