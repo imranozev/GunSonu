@@ -10,6 +10,7 @@ export const kullaniciGorunumu = (k: Kullanici) => ({
   ihlal_sayisi: k.ihlal_sayisi,
   askiya_alinma_bitis: k.askiya_alinma_bitis,
   basvuru_zamani: k.basvuru_zamani,
+  bildirim_acik: k.bildirim_acik,
 });
 
 /** Yönetim panelinde onay kararı için başvuru ayrıntısı da gösterilir. */

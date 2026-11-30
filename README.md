@@ -74,6 +74,7 @@ GET  /api/kullanicilar/ben                                          → kullanic
 PATCH /api/kullanicilar/ben  { "ad_soyad": "Ayşe Yılmaz" }          → kullanici (telefon/rol değiştirilemez)
 POST /api/kullanicilar/ben/basvuru { "ad_soyad", "kurum", "ilce", "referans_no"? } → kullanici (ihtiyaç sahibi başvurusu; belge istenmez, onay panelden)
 GET  /api/kullanicilar/ben/rezervasyonlar?sayfa=1&adet=20&durum=     → { toplam, sayfa, adet, kayitlar }
+PUT  /api/kullanicilar/ben/bildirim { "acik", "token"?, "enlem"?, "boylam"? } → yakındaki (3 km) yeni ilan bildirimi; kapatınca token ve konum silinir
 ```
 - Roller: `alici` (ihtiyaç sahibi), `isletme`, `yonetici`. İlk girişte `alici` hesabı açılır, kurum onaylayana kadar (`dogrulama_durumu: beklemede`) rezervasyon yapamaz.
 - SMS sağlayıcısı şimdilik sahte: kod sunucu günlüğüne yazılır; `.env`'de `SMS_SAHTE_KOD=123456` ile sabitlenir. Üretimde (`NODE_ENV=production`) sahte sağlayıcı açılmaz.
@@ -142,7 +143,7 @@ Debug modda sunucuya ulaşılamazsa örnek veri gösterilir.
 - [x] Mobil: harita, rezervasyon, QR, işletme ilan ekranı, profil, SMS ile giriş, başvuru formu
 
 **Sırada**
-- [ ] Gerçek SMS sağlayıcısı (Netgsm, İleti Merkezi vb.): `SmsSaglayici` sınıfı uygulanacak
-- [ ] Bildirim (Firebase Cloud Messaging): Firebase projesi gerekiyor
+- [ ] Gerçek SMS: Netgsm hazır (`SMS_SAGLAYICI=netgsm` + `NETGSM_*`); hesap bilgileri girilecek
+- [ ] Bildirim: sunucu FCM'ye hazır (`FCM_HIZMET_HESABI`); Firebase projesi ve mobil `firebase_messaging` kurulumu gerekiyor
 - [ ] Redis ve Docker ile uçtan uca canlı deneme; bulutta yayına alma
 - [ ] Mobil: işletmenin QR okutma ekranı (sunucu ucu hazır), değerlendirme ekranı

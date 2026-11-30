@@ -8,3 +8,4 @@ process.env.SMS_SAGLAYICI = 'sahte';
 process.env.YUKLEME_KLASORU = require('path').join(require('os').tmpdir(), 'gunsonu-test-yuklemeler');
 delete process.env.SMS_SAHTE_KOD; // testler rastgele kodu sahte sağlayıcıdan okur
 delete process.env.GELISTIRME_KIMLIK_BASLIGI;
+delete process.env.FCM_HIZMET_HESABI; // bildirimler sahte sağlayıcıya gider

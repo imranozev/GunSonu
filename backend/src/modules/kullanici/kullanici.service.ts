@@ -89,4 +89,28 @@ export class KullaniciService {
     const kayitlar = await this.kullanicilar.query(GECMIS_SQL, [id, durum, adet, atla]);
     return { toplam, sayfa, adet, kayitlar };
   }
+
+  /**
+   * Yeni ilan bildirimi. Açılınca cihaz token'ı ve ~1 km'ye yuvarlanmış konum saklanır;
+   * kapatılınca ikisi de silinir (KVKK: yalnızca gereken veri, gerektiği sürece).
+   */
+  async bildirimAyarla(id: string, govde: Record<string, unknown>) {
+    if (typeof govde.acik !== 'boolean') throw new BadRequestException('acik true ya da false olmalı');
+    if (!govde.acik) {
+      await this.kullanicilar.update(id, { bildirim_acik: false, bildirim_tokeni: null, bildirim_konumu: null });
+      return this.ben(id);
+    }
+    const token = typeof govde.token === 'string' ? govde.token.trim() : '';
+    const enlem = Number(govde.enlem);
+    const boylam = Number(govde.boylam);
+    if (token.length < 10 || token.length > 512) throw new BadRequestException('Geçerli bir cihaz token\'ı gönderin');
+    if (!(Math.abs(enlem) <= 90 && Math.abs(boylam) <= 180)) throw new BadRequestException('Geçerli enlem/boylam gönderin');
+    const yuvarla = (x: number) => Math.round(x * 100) / 100;
+    await this.kullanicilar.update(id, {
+      bildirim_acik: true,
+      bildirim_tokeni: token,
+      bildirim_konumu: { type: 'Point', coordinates: [yuvarla(boylam), yuvarla(enlem)] },
+    });
+    return this.ben(id);
+  }
 }

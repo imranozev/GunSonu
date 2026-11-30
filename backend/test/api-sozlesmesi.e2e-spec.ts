@@ -27,6 +27,7 @@ describe('API sözleşmesi (OpenAPI)', () => {
       '/api/isletmeler/benim/rapor',
       '/api/kullanicilar/ben',
       '/api/kullanicilar/ben/basvuru',
+      '/api/kullanicilar/ben/bildirim',
       '/api/kullanicilar/ben/rezervasyonlar',
       '/api/rezervasyonlar',
       '/api/rezervasyonlar/benim',
@@ -49,7 +50,7 @@ describe('API sözleşmesi (OpenAPI)', () => {
     );
     expect(Object.keys(body.components.schemas.KullaniciYaniti.properties)).toEqual([
       'id', 'ad_soyad', 'telefon', 'rol', 'dogrulama_durumu', 'ihlal_sayisi', 'askiya_alinma_bitis',
-      'basvuru_zamani',
+      'basvuru_zamani', 'bildirim_acik',
     ]);
     expect(body.components.securitySchemes.bearer).toBeDefined();
   });
