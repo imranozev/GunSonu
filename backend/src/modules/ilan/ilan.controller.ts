@@ -4,14 +4,21 @@ import {
   Controller,
   DefaultValuePipe,
   Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  UploadedFile,
+  UseInterceptors,
   ParseFloatPipe,
   ParseIntPipe,
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { KullaniciRol } from '../../common/enums';
 import { HataYaniti } from '../../common/hata.dto';
+import { FOTOGRAF_SINIRI } from './fotograf';
 import { IsletmeIlanlariYaniti, IlanOlusturIstegi, IlanYaniti, YakinIlanYaniti } from './ilan.dto';
 import { KullaniciId } from '../../common/kullanici-id.decorator';
 import { HerkeseAcik, Roller } from '../../common/yetki';
@@ -67,6 +74,26 @@ export class IlanController {
     return this.ilanService.benim(sahipId, sorgu);
   }
 
+  // POST /api/ilanlar/:id/fotograf  (multipart, alan adı: fotograf)
+  @Post(':id/fotograf')
+  @Roller(KullaniciRol.ISLETME)
+  @HttpCode(200)
+  @UseInterceptors(FileInterceptor('fotograf', { limits: { fileSize: FOTOGRAF_SINIRI, files: 1 } }))
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'İlan fotoğrafı yükler (JPEG/PNG/WebP, en fazla 5 MB); eski fotoğrafın yerine geçer' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ schema: { type: 'object', properties: { fotograf: { type: 'string', format: 'binary' } } } })
+  @ApiOkResponse({ schema: { type: 'object', properties: { id: { type: 'string' }, foto_url: { type: 'string', example: '/yuklemeler/....jpg' } } } })
+  @ApiResponse({ status: 400, type: HataYaniti, description: 'Dosya yok ya da resim değil' })
+  @ApiResponse({ status: 413, type: HataYaniti, description: '5 MB sınırı' })
+  fotograf(
+    @KullaniciId() sahipId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @UploadedFile() dosya?: { buffer: Buffer },
+  ) {
+    return this.ilanService.fotografKaydet(sahipId, id, dosya);
+  }
+
   // POST /api/ilanlar  (işletme; kural motorundan geçerse yayınlanır)
   @Post()
   @Roller(KullaniciRol.ISLETME)
@@ -90,6 +117,7 @@ export class IlanController {
       son_tuketim_tarihi: ilan.son_tuketim_tarihi,
       teslim_baslangic: ilan.teslim_baslangic,
       teslim_bitis: ilan.teslim_bitis,
+      foto_url: ilan.foto_url,
     };
   }
 }

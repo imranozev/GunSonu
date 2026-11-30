@@ -2,7 +2,12 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
+import { randomBytes } from 'crypto';
+import { mkdir, unlink, writeFile } from 'fs/promises';
+import { basename, join } from 'path';
+import { FOTOGRAF_YOLU, resimUzantisi, yuklemeKlasoru } from './fotograf';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { KullaniciRol } from '../../common/enums';
@@ -36,6 +41,7 @@ const YAKIN_ILANLAR_SQL = `
     s.id AS isletme_id,
     s.ad AS isletme_adi,
     s.adres,
+    i.foto_url,
     ST_AsGeoJSON(s.konum)::json AS konum,
     ROUND(ST_Distance(s.konum, ben.nokta))::int AS mesafe
   FROM ilan i
@@ -54,7 +60,7 @@ const YAKIN_ILANLAR_SQL = `
 const ISLETME_ILANLARI_SQL = `
   SELECT i.id, i.urun_adi, i.kategori, i.toplam_adet, i.kalan_adet,
          i.son_tuketim_tarihi::text AS son_tuketim_tarihi, i.teslim_baslangic, i.teslim_bitis,
-         s.ad AS isletme_adi,
+         i.foto_url, s.ad AS isletme_adi,
          CASE WHEN i.kaldirilma_zamani IS NOT NULL THEN 'kaldirildi'
               WHEN i.teslim_bitis <= now() THEN 'bitti'
               WHEN i.kalan_adet = 0 THEN 'tukendi'
@@ -132,5 +138,27 @@ export class IlanService {
     );
     const kayitlar = await this.ilanRepo.query(ISLETME_ILANLARI_SQL, [sahipId, adet, atla]);
     return { toplam, sayfa, adet, kayitlar };
+  }
+
+  /** İlan fotoğrafı: yalnızca ilanın işletme sahibi; eski fotoğraf silinir. */
+  async fotografKaydet(sahipId: string, ilanId: string, dosya?: { buffer: Buffer }) {
+    if (!dosya?.buffer?.length) throw new BadRequestException('"fotograf" alanında bir dosya gönderin');
+    const uzanti = resimUzantisi(dosya.buffer);
+    if (!uzanti) throw new BadRequestException('Yalnızca JPEG, PNG ya da WebP fotoğraf yüklenebilir');
+
+    const [ilan] = await this.ilanRepo.query(
+      `SELECT i.id, i.foto_url FROM ilan i JOIN isletme s ON s.id = i.isletme_id WHERE i.id = $1 AND s.sahip_id = $2`,
+      [ilanId, sahipId],
+    );
+    if (!ilan) throw new NotFoundException('İlan bulunamadı');
+
+    const klasor = yuklemeKlasoru();
+    await mkdir(klasor, { recursive: true });
+    const ad = `${ilanId}-${randomBytes(6).toString('hex')}.${uzanti}`;
+    await writeFile(join(klasor, ad), dosya.buffer);
+    const fotoUrl = `${FOTOGRAF_YOLU}/${ad}`;
+    await this.ilanRepo.update(ilanId, { foto_url: fotoUrl });
+    if (ilan.foto_url) await unlink(join(klasor, basename(ilan.foto_url))).catch(() => undefined);
+    return { id: ilanId, foto_url: fotoUrl };
   }
 }

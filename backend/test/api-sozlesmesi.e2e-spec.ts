@@ -21,6 +21,7 @@ describe('API sözleşmesi (OpenAPI)', () => {
       '/api/ilanlar',
       '/api/ilanlar/benim',
       '/api/ilanlar/yakin',
+      '/api/ilanlar/{id}/fotograf',
       '/api/isletmeler',
       '/api/isletmeler/benim',
       '/api/isletmeler/benim/rapor',

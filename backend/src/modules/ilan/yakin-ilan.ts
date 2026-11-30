@@ -14,6 +14,7 @@ export interface YakinIlan {
   isletme_id: string;
   isletme_adi: string;
   adres: string;
+  foto_url: string | null;
   konum: Point;
   mesafe: number; // metre
 }

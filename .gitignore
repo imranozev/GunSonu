@@ -18,6 +18,7 @@ GoogleService-Info.plist
 backend/node_modules/
 backend/dist/
 backend/coverage/
+backend/yuklemeler/
 
 # mobile
 mobile/.dart_tool/

@@ -87,6 +87,7 @@ POST /api/isletmeler         { ad, tur, adres, enlem, boylam, kapanis_saati }  �
 GET  /api/isletmeler/benim                                                      → [isletme]
 GET  /api/isletmeler/benim/rapor?ay=2026-11      (isletme) → aylık israf/bağış raporu
 GET  /api/ilanlar/benim?sayfa=1&adet=20          (isletme) → kendi ilanları: durum, bekleyen/teslim edilen adet
+POST /api/ilanlar/:id/fotograf  (isletme, multipart "fotograf") → { foto_url }  JPEG/PNG/WebP, en fazla 5 MB
 ```
 İlanın teslim bitişi işletmenin kapanış saatini geçemez (06:00'dan önce kapananlar gece yarısından sonra kapanmış sayılır).
 
@@ -135,6 +136,7 @@ Debug modda sunucuya ulaşılamazsa örnek veri gösterilir.
 - [x] SMS (sahte sağlayıcı) + JWT ile giriş, roller, profil, ihtiyaç sahibi başvurusu
 - [x] İşletme: başvuru, kendi ilanları, aylık israf/bağış raporu
 - [x] Değerlendirme ve şikâyet
+- [x] İlan fotoğrafı (sunucu diskinde `backend/yuklemeler/`, `YUKLEME_KLASORU` ile değiştirilebilir)
 - [x] Yönetim paneli (`/yonetim`): kurum onayı, askı, işletme onayı, ilan kaldırma, şikâyetler
 - [x] API sözleşmesi: Swagger (`/api/docs`) ve [docs/api/openapi.json](docs/api/openapi.json); `npm test` ile birim + uçtan uca testler
 - [x] Mobil: harita, rezervasyon, QR, işletme ilan ekranı, profil, SMS ile giriş, başvuru formu
@@ -142,6 +144,5 @@ Debug modda sunucuya ulaşılamazsa örnek veri gösterilir.
 **Sırada**
 - [ ] Gerçek SMS sağlayıcısı (Netgsm, İleti Merkezi vb.): `SmsSaglayici` sınıfı uygulanacak
 - [ ] Bildirim (Firebase Cloud Messaging): Firebase projesi gerekiyor
-- [ ] Ürün fotoğrafı yükleme: nesne depolama seçilecek
 - [ ] Redis ve Docker ile uçtan uca canlı deneme; bulutta yayına alma
 - [ ] Mobil: işletmenin QR okutma ekranı (sunucu ucu hazır), değerlendirme ekranı

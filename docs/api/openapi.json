@@ -537,6 +537,87 @@
         ]
       }
     },
+    "/api/ilanlar/{id}/fotograf": {
+      "post": {
+        "operationId": "IlanController_fotograf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fotograf": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "foto_url": {
+                      "type": "string",
+                      "example": "/yuklemeler/....jpg"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dosya yok ya da resim değil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "5 MB sınırı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "İlan fotoğrafı yükler (JPEG/PNG/WebP, en fazla 5 MB); eski fotoğrafın yerine geçer",
+        "tags": [
+          "İlanlar"
+        ]
+      }
+    },
     "/api/ilanlar": {
       "post": {
         "operationId": "IlanController_olustur",
@@ -1863,6 +1944,12 @@
             "type": "string",
             "example": "Bağcılar"
           },
+          "foto_url": {
+            "type": "string",
+            "nullable": true,
+            "example": "/yuklemeler/....jpg",
+            "description": "Sunucu adresine göre; yoksa null"
+          },
           "konum": {
             "$ref": "#/components/schemas/GeoJsonNokta"
           },
@@ -1884,6 +1971,7 @@
           "isletme_id",
           "isletme_adi",
           "adres",
+          "foto_url",
           "konum",
           "mesafe"
         ]
@@ -1929,6 +2017,12 @@
           "isletme_adi": {
             "type": "string"
           },
+          "foto_url": {
+            "type": "string",
+            "nullable": true,
+            "example": "/yuklemeler/....jpg",
+            "description": "Sunucu adresine göre; yoksa null"
+          },
           "durum": {
             "type": "string",
             "enum": [
@@ -1956,6 +2050,7 @@
           "teslim_baslangic",
           "teslim_bitis",
           "isletme_adi",
+          "foto_url",
           "durum",
           "bekleyen_adet",
           "teslim_edilen_adet"
@@ -2054,6 +2149,12 @@
             "type": "string",
             "format": "uuid"
           },
+          "foto_url": {
+            "type": "string",
+            "nullable": true,
+            "example": "/yuklemeler/....jpg",
+            "description": "Sunucu adresine göre; yoksa null"
+          },
           "urun_adi": {
             "type": "string"
           },
@@ -2088,6 +2189,7 @@
         },
         "required": [
           "id",
+          "foto_url",
           "urun_adi",
           "kategori",
           "toplam_adet",
