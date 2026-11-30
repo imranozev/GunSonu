@@ -109,7 +109,7 @@ class _IlanEkleEkraniState extends State<IlanEkleEkrani> {
         padding: const EdgeInsets.all(20),
         children: [
           DropdownButtonFormField<String>(
-            value: _kategori,
+            initialValue: _kategori,
             decoration: const InputDecoration(labelText: 'Kategori'),
             items: [
               for (final k in _kategoriler.entries)
