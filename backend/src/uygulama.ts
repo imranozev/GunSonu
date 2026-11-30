@@ -3,11 +3,23 @@ import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import { static as statikDosyalar } from 'express';
 import { join } from 'path';
 
+/**
+ * Tarayıcıdan (başka bir adresten) API'ye erişebilecek kökenler. Telefondaki uygulama
+ * CORS'a tabi değildir; yalnızca Flutter web ve başka sitelerden yapılan istekleri etkiler.
+ * CORS_KOKENLERI (virgülle ayrılmış) verilirse yalnızca onlar; verilmezse geliştirmede
+ * hepsi, üretimde hiçbiri (yönetim paneli aynı adresten sunulduğu için etkilenmez).
+ */
+export function corsKokenleri(env: NodeJS.ProcessEnv = process.env): boolean | string[] {
+  const liste = env.CORS_KOKENLERI?.split(',').map((k) => k.trim()).filter(Boolean);
+  if (liste?.length) return liste;
+  return env.NODE_ENV !== 'production';
+}
+
 /** main.ts, e2e testleri ve openapi.json üretimi aynı ayarlarla çalışsın diye ortak yapılandırma. */
 export function uygulamayiYapilandir(app: INestApplication) {
   app.setGlobalPrefix('api');
   // Flutter web (flutter run -d chrome) farklı porttan istek atar
-  app.enableCors();
+  app.enableCors({ origin: corsKokenleri() });
   // Sözleşme: /api/docs (arayüz), /api/docs-json (OpenAPI JSON)
   SwaggerModule.setup('api/docs', app, openApiBelgesi(app), {
     customSiteTitle: 'GünSonu API',
