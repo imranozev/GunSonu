@@ -72,6 +72,7 @@ POST /api/auth/sms           { "telefon": "0532 123 45 67" }        → 204
 POST /api/auth/sms/dogrula   { "telefon": "...", "kod": "123456" }   → { token, kullanici }
 GET  /api/kullanicilar/ben                                          → kullanici
 PATCH /api/kullanicilar/ben  { "ad_soyad": "Ayşe Yılmaz" }          → kullanici (telefon/rol değiştirilemez)
+POST /api/kullanicilar/ben/basvuru { "ad_soyad", "kurum", "ilce", "referans_no"? } → kullanici (ihtiyaç sahibi başvurusu; belge istenmez, onay panelden)
 GET  /api/kullanicilar/ben/rezervasyonlar?sayfa=1&adet=20&durum=     → { toplam, sayfa, adet, kayitlar }
 ```
 - Roller: `alici` (ihtiyaç sahibi), `isletme`, `yonetici`. İlk girişte `alici` hesabı açılır, kurum onaylayana kadar (`dogrulama_durumu: beklemede`) rezervasyon yapamaz.

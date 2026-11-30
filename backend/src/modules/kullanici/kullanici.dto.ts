@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { DogrulamaDurumu, KullaniciRol, RezervasyonDurumu } from '../../common/enums';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { BasvuruKurumu, DogrulamaDurumu, KullaniciRol, RezervasyonDurumu } from '../../common/enums';
 
 export class KullaniciYaniti {
   @ApiProperty({ format: 'uuid' }) id: string;
@@ -15,6 +15,24 @@ export class KullaniciYaniti {
   ihlal_sayisi: number;
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   askiya_alinma_bitis: Date | null;
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'İhtiyaç sahibi başvurusu zamanı; beklemede + dolu = inceleniyor',
+  })
+  basvuru_zamani: Date | null;
+}
+
+export class BasvuruIstegi {
+  @ApiProperty({ example: 'Ayşe Yılmaz', description: '2–120 karakter, yalnızca harf' })
+  ad_soyad: string;
+  @ApiProperty({ enum: BasvuruKurumu, description: 'Başvuranı yönlendiren kurum' })
+  kurum: BasvuruKurumu;
+  @ApiProperty({ example: 'Bağcılar' })
+  ilce: string;
+  @ApiPropertyOptional({ example: 'GB-2026/114', description: 'Kurumun verdiği referans (isteğe bağlı)' })
+  referans_no?: string;
 }
 
 export class KullaniciGuncelleIstegi {

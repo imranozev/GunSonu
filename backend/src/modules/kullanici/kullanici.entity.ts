@@ -5,7 +5,7 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { DogrulamaDurumu, KullaniciRol } from '../../common/enums';
+import { BasvuruKurumu, DogrulamaDurumu, KullaniciRol } from '../../common/enums';
 import { Isletme } from '../isletme/isletme.entity';
 import { Rezervasyon } from '../rezervasyon/rezervasyon.entity';
 
@@ -36,6 +36,19 @@ export class Kullanici {
 
   @Column({ type: 'timestamptz', nullable: true })
   askiya_alinma_bitis: Date | null;
+
+  // İhtiyaç sahibi başvurusu (POST /kullanicilar/ben/basvuru). Boşsa başvuru yapılmamış.
+  @Column({ type: 'enum', enum: BasvuruKurumu, nullable: true })
+  basvuru_kurumu: BasvuruKurumu | null;
+
+  @Column({ type: 'varchar', length: 60, nullable: true })
+  basvuru_ilce: string | null;
+
+  @Column({ type: 'varchar', length: 40, nullable: true })
+  basvuru_referans_no: string | null;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  basvuru_zamani: Date | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   olusturulma_zamani: Date;
