@@ -9,6 +9,10 @@ final String apiTabanUrl = const String.fromEnvironment('API_URL').isNotEmpty
         ? 'http://10.0.2.2:3000/api'
         : 'http://localhost:3000/api';
 
+/// Sunucu kökü (fotoğraflar /yuklemeler altında, /api dışında sunulur).
+String sunucuAdresi(String yol) =>
+    apiTabanUrl.replaceFirst(RegExp(r'/api/?$'), '') + yol;
+
 // Giriş sistemi gelene kadar geliştirme hesapları (backend seed'indeki sabit kimlikler).
 // TODO: SMS ile giriş + JWT gelince kaldırılacak.
 const aliciKimligi = String.fromEnvironment('ALICI_ID',

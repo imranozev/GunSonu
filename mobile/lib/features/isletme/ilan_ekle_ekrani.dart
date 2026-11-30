@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/tema.dart';
 import '../../data/ilan_api.dart';
@@ -36,6 +39,8 @@ class _IlanEkleEkraniState extends State<IlanEkleEkrani> {
   bool _beyan = false;
   bool _gonderiliyor = false;
   List<String> _hatalar = const [];
+  Uint8List? _foto;
+  String _fotoAdi = 'foto.jpg';
 
   @override
   void initState() {
@@ -68,6 +73,23 @@ class _IlanEkleEkraniState extends State<IlanEkleEkrani> {
     setState(() => baslangicMi ? _baslangic = secilen : _bitis = secilen);
   }
 
+  Future<void> _fotoSec(ImageSource kaynak) async {
+    try {
+      final secilen = await ImagePicker()
+          .pickImage(source: kaynak, maxWidth: 1600, imageQuality: 80);
+      if (secilen == null) return;
+      final bayt = await secilen.readAsBytes();
+      setState(() {
+        _foto = bayt;
+        _fotoAdi = secilen.name;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Fotoğraf seçilemedi')));
+    }
+  }
+
   Future<void> _yayinla() async {
     setState(() {
       _gonderiliyor = true;
@@ -75,7 +97,7 @@ class _IlanEkleEkraniState extends State<IlanEkleEkrani> {
     });
     final sonTarih = DateTime.now().add(Duration(days: _yarin ? 1 : 0));
     try {
-      await _api.ilanEkle({
+      final ilanId = await _api.ilanEkle({
         'urun_adi': _urunAdi.text,
         'kategori': _kategori,
         'toplam_adet': int.tryParse(_adet.text) ?? 0,
@@ -85,9 +107,17 @@ class _IlanEkleEkraniState extends State<IlanEkleEkrani> {
         'teslim_bitis': _bugunSaat(_bitis).toUtc().toIso8601String(),
         'uygunluk_beyani': _beyan,
       });
+      // İlan yayında; fotoğraf yüklenemezse ilan yine de geçerli kalır.
+      var mesaj = 'Yayınlandı! Yakındaki ihtiyaç sahipleri haritada görüyor.';
+      if (_foto != null) {
+        try {
+          await _api.fotografYukle(ilanId, _foto!, _fotoAdi);
+        } on ApiHatasi catch (h) {
+          mesaj = 'Yayınlandı, ancak fotoğraf yüklenemedi: ${h.mesaj}';
+        }
+      }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Yayınlandı! Yakındaki ihtiyaç sahipleri haritada görüyor.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mesaj)));
       Navigator.of(context).pop();
     } on ApiHatasi catch (hata) {
       if (mounted) setState(() => _hatalar = hata.mesaj.split('\n'));
@@ -168,6 +198,28 @@ class _IlanEkleEkraniState extends State<IlanEkleEkrani> {
             TextButton(
               onPressed: () => _saatSec(false),
               child: Text(saatMetni(_bugunSaat(_bitis))),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          Row(children: [
+            if (_foto != null)
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.memory(_foto!, width: 64, height: 64, fit: BoxFit.cover),
+                ),
+              ),
+            OutlinedButton.icon(
+              onPressed: () => _fotoSec(ImageSource.camera),
+              icon: const Icon(Icons.photo_camera_outlined),
+              label: const Text('Çek'),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
+              onPressed: () => _fotoSec(ImageSource.gallery),
+              icon: const Icon(Icons.photo_library_outlined),
+              label: Text(_foto == null ? 'Fotoğraf (isteğe bağlı)' : 'Değiştir'),
             ),
           ]),
           CheckboxListTile(

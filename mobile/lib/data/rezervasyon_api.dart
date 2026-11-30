@@ -63,4 +63,19 @@ class RezervasyonApi {
         headers: _basliklar));
     if (yanit.statusCode != 204) throw yanittanHata(yanit);
   }
+
+  /// POST /rezervasyonlar/:id/degerlendirme — teslimde puan, süresi dolanda şikâyet.
+  Future<void> degerlendir(String id,
+      {required int puan, String? yorum, bool sikayet = false}) async {
+    final yanit = await _istek(() => _istemci.post(
+          Uri.parse('$_tabanUrl/rezervasyonlar/$id/degerlendirme'),
+          headers: _basliklar,
+          body: jsonEncode({
+            'puan': puan,
+            if (yorum != null && yorum.trim().isNotEmpty) 'yorum': yorum.trim(),
+            'sikayet_mi': sikayet,
+          }),
+        ));
+    if (yanit.statusCode != 201) throw yanittanHata(yanit);
+  }
 }

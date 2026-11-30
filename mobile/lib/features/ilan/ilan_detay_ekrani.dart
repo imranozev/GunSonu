@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/ayarlar.dart';
 import '../../core/tema.dart';
 import '../../data/ilan_api.dart';
 import '../../data/rezervasyon_api.dart';
@@ -54,7 +55,16 @@ class _IlanDetayEkraniState extends State<IlanDetayEkrani> {
             height: 180,
             color: Renkler.turuncuAcik,
             alignment: Alignment.center,
-            child: Text(ilan.kategoriEmoji, style: const TextStyle(fontSize: 80)),
+            child: ilan.fotoUrl == null
+                ? Text(ilan.kategoriEmoji, style: const TextStyle(fontSize: 80))
+                : Image.network(
+                    sunucuAdresi(ilan.fotoUrl!),
+                    height: 180,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Text(ilan.kategoriEmoji,
+                        style: const TextStyle(fontSize: 80)),
+                  ),
           ),
           Padding(
             padding: const EdgeInsets.all(20),

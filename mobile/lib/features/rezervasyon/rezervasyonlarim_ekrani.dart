@@ -4,6 +4,7 @@ import '../../core/tema.dart';
 import '../../data/ilan_api.dart';
 import '../../data/rezervasyon_api.dart';
 import '../../models/rezervasyon.dart';
+import '../degerlendirme/degerlendirme_ekrani.dart';
 import 'qr_ekrani.dart';
 
 class RezervasyonlarimEkrani extends StatefulWidget {
@@ -49,6 +50,11 @@ class _RezervasyonlarimEkraniState extends State<RezervasyonlarimEkrani> {
     _yukle(); // iptal edilmiş olabilir
   }
 
+  Future<void> _degerlendir(Rezervasyon r) async {
+    await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => DegerlendirmeEkrani(rezervasyon: r, api: widget.api)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -92,7 +98,17 @@ class _RezervasyonlarimEkraniState extends State<RezervasyonlarimEkrani> {
           title: Text('${r.adet} × ${r.urunAdi}',
               style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text('${r.isletmeAdi} · ${r.durumMetni}'),
-          trailing: r.aktif ? const Icon(Icons.chevron_right) : null,
+          trailing: r.aktif
+              ? const Icon(Icons.chevron_right)
+              : r.durum == 'teslim'
+                  ? TextButton(
+                      onPressed: () => _degerlendir(r),
+                      child: const Text('Değerlendir'))
+                  : r.durum == 'suresi_doldu'
+                      ? TextButton(
+                          onPressed: () => _degerlendir(r),
+                          child: const Text('Şikâyet'))
+                      : null,
         );
       },
     );

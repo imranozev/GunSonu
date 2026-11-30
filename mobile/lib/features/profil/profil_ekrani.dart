@@ -6,6 +6,7 @@ import '../../data/kimlik_api.dart';
 import '../../data/oturum.dart';
 import '../../models/kullanici.dart';
 import '../isletme/ilan_ekle_ekrani.dart';
+import '../isletme/isletme_paneli_ekrani.dart';
 import 'basvuru_ekrani.dart';
 import 'giris_ekrani.dart';
 
@@ -94,7 +95,18 @@ class _ProfilEkraniState extends State<ProfilEkrani> {
                     )),
                   ),
                 ],
-                if (kullanici == null || kullanici.rol == 'isletme') ...[
+                if (kullanici != null && kullanici.rol == 'isletme') ...[
+                  const Divider(height: 40),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(backgroundColor: Renkler.turuncu),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const IsletmePaneliEkrani()),
+                    ),
+                    icon: const Icon(Icons.storefront),
+                    label: const Text('İşletme paneli'),
+                  ),
+                ],
+                if (kullanici == null) ...[
                   const Divider(height: 40),
                   const Text('İşletme misiniz?',
                       style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
