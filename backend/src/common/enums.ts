@@ -33,3 +33,12 @@ export enum RezervasyonDurumu {
   IPTAL = 'iptal', // kullanıcı vazgeçti
   SURESI_DOLDU = 'suresi_doldu', // 60 dk içinde gelinmedi → ihlal sayılır
 }
+
+// İhtiyaç sahibini yönlendiren kurum (mobil: lib/data/kimlik_api.dart → kurumlar).
+// Onayı bu kurum verir; uygulama kimlik ya da gelir belgesi istemez (KVKK: asgari veri).
+export enum BasvuruKurumu {
+  GIDA_BANKASI = 'gida_bankasi',
+  BELEDIYE = 'belediye',
+  SYDV = 'sydv',
+  MUHTARLIK = 'muhtarlik',
+}

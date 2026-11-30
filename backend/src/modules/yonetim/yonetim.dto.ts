@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { DogrulamaDurumu, KullaniciRol } from '../../common/enums';
 
 export class YonetimOzeti {
-  @ApiProperty({ description: 'Kurum onayı bekleyen alıcı' }) bekleyen_kullanici: number;
+  @ApiProperty({ description: 'Başvurusu kurum onayı bekleyen alıcı' }) bekleyen_kullanici: number;
   @ApiProperty({ description: 'Onay bekleyen işletme başvurusu' }) bekleyen_isletme: number;
   @ApiProperty({ description: 'Yayında: kaldırılmamış, teslim süresi bitmemiş (stoğu biten dahil)' })
   aktif_ilan: number;

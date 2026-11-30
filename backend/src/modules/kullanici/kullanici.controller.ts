@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Query } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -11,7 +11,7 @@ import {
 import { RezervasyonDurumu } from '../../common/enums';
 import { HataYaniti } from '../../common/hata.dto';
 import { KullaniciId } from '../../common/kullanici-id.decorator';
-import { KullaniciGuncelleIstegi, KullaniciYaniti, RezervasyonGecmisiYaniti } from './kullanici.dto';
+import { BasvuruIstegi, KullaniciGuncelleIstegi, KullaniciYaniti, RezervasyonGecmisiYaniti } from './kullanici.dto';
 import { KullaniciService } from './kullanici.service';
 
 @ApiTags('Kullanıcı')
@@ -36,6 +36,18 @@ export class KullaniciController {
   @ApiResponse({ status: 400, type: HataYaniti })
   guncelle(@KullaniciId() id: string, @Body() govde: Record<string, unknown>) {
     return this.kullaniciService.guncelle(id, govde ?? {});
+  }
+
+  // POST /api/kullanicilar/ben/basvuru { "ad_soyad", "kurum", "ilce", "referans_no"? }
+  @Post('ben/basvuru')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'İhtiyaç sahibi başvurusu (belge istenmez; onayı yönlendiren kurum verir)' })
+  @ApiBody({ type: BasvuruIstegi })
+  @ApiOkResponse({ type: KullaniciYaniti, description: 'dogrulama_durumu = beklemede, basvuru_zamani dolu' })
+  @ApiResponse({ status: 400, type: HataYaniti, description: 'Geçersiz alan' })
+  @ApiResponse({ status: 409, type: HataYaniti, description: 'Onaylı, inceleniyor ya da alıcı değil' })
+  basvur(@KullaniciId() id: string, @Body() govde: Record<string, unknown>) {
+    return this.kullaniciService.basvur(id, govde ?? {});
   }
 
   // GET /api/kullanicilar/ben/rezervasyonlar?sayfa=1&adet=20&durum=teslim

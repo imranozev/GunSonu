@@ -156,6 +156,23 @@ const kullaniciDurumu = (k) =>
     ? etiket(`askıda (${tarih(k.askiya_alinma_bitis)})`, 'askida')
     : etiket(k.dogrulama_durumu);
 
+const KURUMLAR = {
+  gida_bankasi: 'Gıda bankası',
+  belediye: 'Belediye',
+  sydv: 'SYDV',
+  muhtarlik: 'Muhtarlık',
+};
+
+// İhtiyaç sahibi başvurusu: onay kararı için kurum, ilçe ve referans
+function basvuruBilgisi(k) {
+  if (k.basvuru_zamani) {
+    const parcalar = [KURUMLAR[k.basvuru_kurumu] || k.basvuru_kurumu, k.basvuru_ilce];
+    if (k.basvuru_referans_no) parcalar.push(`ref. ${k.basvuru_referans_no}`);
+    return `<br><small>Başvuru: ${parcalar.map(kac).join(' · ')} · ${tarih(k.basvuru_zamani)}</small>`;
+  }
+  return k.rol === 'alici' && k.dogrulama_durumu === 'beklemede' ? '<br><small>Başvuru yapılmadı</small>' : '';
+}
+
 function kullaniciSatiri(k) {
   const askida = k.askiya_alinma_bitis && new Date(k.askiya_alinma_bitis) > new Date();
   const islemler = [
@@ -167,7 +184,7 @@ function kullaniciSatiri(k) {
   return `<tr>
     <td>${kac(k.ad_soyad || '(ad girilmemiş)')}<br><small>${kac(k.telefon)}</small></td>
     <td>${etiket(k.rol)}</td>
-    <td>${kullaniciDurumu(k)}</td>
+    <td>${kullaniciDurumu(k)}${basvuruBilgisi(k)}</td>
     <td>${kac(k.ihlal_sayisi)}/3</td>
     <td>${tarih(k.olusturulma_zamani)}</td>
     <td><div class="islemler">${islemler.join('')}</div></td>

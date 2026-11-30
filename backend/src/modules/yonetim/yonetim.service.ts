@@ -11,7 +11,7 @@ import { SQL_GUN_BASI } from '../../common/zaman';
 import { Isletme } from '../isletme/isletme.entity';
 import { isletmeGorunumu } from '../isletme/isletme-gorunumu';
 import { Kullanici } from '../kullanici/kullanici.entity';
-import { kullaniciGorunumu } from '../kullanici/kullanici-gorunumu';
+import { kullaniciGorunumu, kullaniciYonetimGorunumu } from '../kullanici/kullanici-gorunumu';
 
 type Sorgu = Record<string, string | undefined>;
 
@@ -30,7 +30,7 @@ export class YonetimService {
   async ozet() {
     const [satir] = await this.ds.query(`
       SELECT
-        (SELECT count(*) FROM kullanici WHERE rol = 'alici' AND dogrulama_durumu = 'beklemede')::int AS bekleyen_kullanici,
+        (SELECT count(*) FROM kullanici WHERE rol = 'alici' AND dogrulama_durumu = 'beklemede' AND basvuru_zamani IS NOT NULL)::int AS bekleyen_kullanici,
         (SELECT count(*) FROM isletme WHERE NOT onayli_mi)::int AS bekleyen_isletme,
         (SELECT count(*) FROM ilan WHERE kaldirilma_zamani IS NULL AND teslim_bitis > now())::int AS aktif_ilan,
         (SELECT count(*) FROM rezervasyon WHERE olusma_zamani >= ${SQL_GUN_BASI})::int AS bugunku_rezervasyon,
@@ -60,7 +60,7 @@ export class YonetimService {
       toplam,
       sayfa,
       adet,
-      kayitlar: liste.map((k) => ({ ...kullaniciGorunumu(k), olusturulma_zamani: k.olusturulma_zamani })),
+      kayitlar: liste.map(kullaniciYonetimGorunumu),
     };
   }
 

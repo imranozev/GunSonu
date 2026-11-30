@@ -1,7 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { RezervasyonDurumu } from '../../common/enums';
+import { DogrulamaDurumu, RezervasyonDurumu } from '../../common/enums';
+import { basvuruEngeli, basvuruyuDenetle } from './basvuru.kurallari';
 import { Kullanici } from './kullanici.entity';
 import { kullaniciGorunumu } from './kullanici-gorunumu';
 import { sayfalama } from '../../common/sayfalama';
@@ -46,6 +47,32 @@ export class KullaniciService {
       throw new BadRequestException('Ad soyad 2-120 karakter olmalı ve yalnızca harf içermeli');
     }
     await this.kullanicilar.update(id, { ad_soyad: adSoyad });
+    return this.ben(id);
+  }
+
+  /**
+   * İhtiyaç sahibi başvurusu: kurum ve ilçe kaydedilir, durum "beklemede" olur,
+   * onayı yönetim panelinden kurum adına yönetici verir. Reddedilen yeniden başvurabilir.
+   */
+  async basvur(id: string, govde: Record<string, unknown>) {
+    const kullanici = await this.kullanicilar.findOne({ where: { id } });
+    if (!kullanici) throw new NotFoundException('Kullanıcı bulunamadı');
+
+    const engel = basvuruEngeli(kullanici);
+    if (engel) throw new ConflictException(engel);
+
+    const denetim = basvuruyuDenetle(govde);
+    if (!denetim.gecerli) throw new BadRequestException(denetim.hatalar.join('; '));
+
+    const { ad_soyad, kurum, ilce, referans_no } = denetim.basvuru;
+    await this.kullanicilar.update(id, {
+      ad_soyad,
+      basvuru_kurumu: kurum,
+      basvuru_ilce: ilce,
+      basvuru_referans_no: referans_no,
+      basvuru_zamani: new Date(),
+      dogrulama_durumu: DogrulamaDurumu.BEKLEMEDE,
+    });
     return this.ben(id);
   }
 
