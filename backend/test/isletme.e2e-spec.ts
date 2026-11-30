@@ -56,6 +56,8 @@ describe('İşletme araçları', () => {
         gelinmeyen_urun: 0,
         kalan_urun: 0,
         kurtarma_orani: 20,
+        ortalama_puan: null,
+        sikayet_sayisi: 0,
       });
     });
 

@@ -115,6 +115,7 @@ async function ozetCiz() {
     ['Aktif ilan', o.aktif_ilan],
     ['Bugünkü rezervasyon', o.bugunku_rezervasyon],
     ['Kurtarılan ürün', o.kurtarilan_urun],
+    ['Açık şikâyet', o.acik_sikayet, o.acik_sikayet > 0],
   ]
     .map(([ad, sayi, dikkat]) => `<div class="${dikkat ? 'dikkat' : ''}"><b>${kac(sayi)}</b>${kac(ad)}</div>`)
     .join('');
@@ -132,7 +133,13 @@ const sorgu = (nesne) =>
   new URLSearchParams(Object.entries(nesne).filter(([, d]) => d !== '' && d != null)).toString();
 
 async function sekmeCiz() {
-  const ciz = { bekleyenler: bekleyenlerCiz, kullanicilar: kullanicilarCiz, isletmeler: isletmelerCiz, ilanlar: ilanlarCiz };
+  const ciz = {
+    bekleyenler: bekleyenlerCiz,
+    kullanicilar: kullanicilarCiz,
+    isletmeler: isletmelerCiz,
+    ilanlar: ilanlarCiz,
+    sikayetler: sikayetlerCiz,
+  };
   await ciz[durum.sekme]();
 }
 
@@ -261,6 +268,31 @@ async function ilanlarCiz() {
     ${sayfaGezgini(veri)}`;
 }
 
+async function sikayetlerCiz() {
+  const f = { durum: 'acik', ...durum.filtre };
+  const veri = await istek(`/yonetim/sikayetler?${sorgu({ ...f, sayfa: durum.sayfa })}`);
+  const satirlar = veri.kayitlar.map(
+    (s) => `<tr>
+      <td>${tarih(s.olusturulma_zamani)}<br><small>${kac(s.alici_telefon)}</small></td>
+      <td><b>${kac(s.isletme_adi)}</b><br><small>${kac(s.adet)} × ${kac(s.urun_adi)} · ${kac(s.rezervasyon_durumu)}</small></td>
+      <td>${kac(s.yorum)}<br><small>puan ${kac(s.puan)}/5</small></td>
+      <td>${kac(s.isletme_sikayet_sayisi)}</td>
+      <td>${s.inceleme_zamani ? etiket('incelendi', 'onayli') : etiket('açık', 'beklemede')}</td>
+      <td><div class="islemler">${[
+        !s.inceleme_zamani && `<button class="kucuk" data-islem="sikayet-incelendi" data-id="${kac(s.id)}">İncelendi</button>`,
+        s.isletme_onayli_mi && `<button class="kucuk tehlike" data-islem="isletme-onay-kaldir" data-id="${kac(s.isletme_id)}">İşletme onayını kaldır</button>`,
+      ].filter(Boolean).join('')}</div></td>
+    </tr>`,
+  );
+  $('#icerik').innerHTML = `
+    <form class="filtre" id="filtre">
+      <select name="durum">${[['acik', 'Açık'], ['incelendi', 'İncelenen'], ['tumu', 'Tümü']].map(([d, ad]) => `<option value="${d}" ${f.durum === d ? 'selected' : ''}>${ad}</option>`).join('')}</select>
+      <button>Göster</button>
+    </form>
+    ${tablo(['Tarih', 'İşletme', 'Şikâyet', 'İşletmenin şikâyetleri', 'Durum', 'İşlem'], satirlar, 'Şikâyet yok')}
+    ${sayfaGezgini(veri)}`;
+}
+
 // Filtre, sayfalama ve satır işlemleri (olay delegasyonu: tablo her çizimde yenilenir)
 $('#icerik').addEventListener('submit', (e) => {
   if (e.target.id !== 'filtre') return;
@@ -287,7 +319,9 @@ $('#icerik').addEventListener('click', async (e) => {
     'isletme-onayla': () => istek(`/yonetim/isletmeler/${id}`, { yontem: 'PATCH', govde: { onayli_mi: true } }),
     'isletme-onay-kaldir': () => istek(`/yonetim/isletmeler/${id}`, { yontem: 'PATCH', govde: { onayli_mi: false } }),
     'ilan-kaldir': () => istek(`/yonetim/ilanlar/${id}/kaldir`, { yontem: 'POST' }),
+    'sikayet-incelendi': () => istek(`/yonetim/sikayetler/${id}/incelendi`, { yontem: 'POST' }),
   };
+  if (islem === 'isletme-onay-kaldir' && !confirm('İşletmenin onayı kaldırılsın mı? Yeni ilan veremez.')) return;
   if (islem === 'ilan-kaldir') {
     const bekleyen = Number(dugme.dataset.bekleyen);
     const uyari = bekleyen ? ` ${bekleyen} bekleyen rezervasyon iptal edilecek.` : '';

@@ -90,4 +90,23 @@ export class YonetimController {
   ilanKaldir(@Param('id', ParseUUIDPipe) id: string) {
     return this.yonetim.ilanKaldir(id);
   }
+
+  @Get('sikayetler')
+  @ApiOperation({
+    summary: 'Şikâyetler (önce yeni) → { toplam, sayfa, adet, kayitlar }',
+    description: 'Her kayıtta işletmenin toplam şikâyet sayısı da var; gerekirse işletme onayı kaldırılır.',
+  })
+  @ApiQuery({ name: 'durum', required: false, enum: ['acik', 'incelendi', 'tumu'] })
+  @ApiQuery({ name: 'sayfa', required: false })
+  @ApiQuery({ name: 'adet', required: false })
+  sikayetler(@Query() sorgu: Sorgu) {
+    return this.yonetim.sikayetler(sorgu);
+  }
+
+  @Post('sikayetler/:id/incelendi')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Şikâyeti incelendi olarak kapatır' })
+  sikayetIncelendi(@Param('id', ParseUUIDPipe) id: string) {
+    return this.yonetim.sikayetIncelendi(id);
+  }
 }

@@ -39,7 +39,9 @@ const AYLIK_RAPOR_SQL = `
     (SELECT coalesce(sum(toplam_adet), 0) FROM ilanlar)::int AS paylasilan_urun,
     (SELECT coalesce(sum(adet), 0) FROM rez WHERE durum = 'teslim')::int AS teslim_edilen_urun,
     (SELECT coalesce(sum(adet), 0) FROM rez WHERE durum = 'suresi_doldu')::int AS gelinmeyen_urun,
-    (SELECT coalesce(sum(kalan_adet), 0) FROM ilanlar WHERE teslim_bitis <= now() OR kaldirilma_zamani IS NOT NULL)::int AS kalan_urun
+    (SELECT coalesce(sum(kalan_adet), 0) FROM ilanlar WHERE teslim_bitis <= now() OR kaldirilma_zamani IS NOT NULL)::int AS kalan_urun,
+    (SELECT round(avg(d.puan)::numeric, 1)::float FROM degerlendirme d JOIN rez ON rez.id = d.rezervasyon_id WHERE NOT d.sikayet_mi) AS ortalama_puan,
+    (SELECT count(*) FROM degerlendirme d JOIN rez ON rez.id = d.rezervasyon_id WHERE d.sikayet_mi)::int AS sikayet_sayisi
 `;
 
 @ApiTags('İşletme')

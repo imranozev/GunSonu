@@ -33,6 +33,10 @@ export class Degerlendirme {
   @Column({ default: false })
   sikayet_mi: boolean;
 
+  // Şikâyeti yönetici inceleyip kapattıysa dolu
+  @Column({ type: 'timestamptz', nullable: true })
+  inceleme_zamani: Date | null;
+
   @CreateDateColumn({ type: 'timestamptz' })
   olusturulma_zamani: Date;
 }

@@ -35,6 +35,7 @@ describe('Yönetim', () => {
       aktif_ilan: expect.any(Number),
       bugunku_rezervasyon: expect.any(Number),
       kurtarilan_urun: expect.any(Number),
+      acik_sikayet: expect.any(Number),
     });
   });
 

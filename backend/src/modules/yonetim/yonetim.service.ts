@@ -35,7 +35,8 @@ export class YonetimService {
         (SELECT count(*) FROM isletme WHERE NOT onayli_mi)::int AS bekleyen_isletme,
         (SELECT count(*) FROM ilan WHERE kaldirilma_zamani IS NULL AND teslim_bitis > now())::int AS aktif_ilan,
         (SELECT count(*) FROM rezervasyon WHERE olusma_zamani >= ${SQL_GUN_BASI})::int AS bugunku_rezervasyon,
-        (SELECT coalesce(sum(adet), 0) FROM rezervasyon WHERE durum = 'teslim')::int AS kurtarilan_urun
+        (SELECT coalesce(sum(adet), 0) FROM rezervasyon WHERE durum = 'teslim')::int AS kurtarilan_urun,
+        (SELECT count(*) FROM degerlendirme WHERE sikayet_mi AND inceleme_zamani IS NULL)::int AS acik_sikayet
     `);
     return satir;
   }
@@ -206,5 +207,41 @@ export class YonetimService {
       );
       return { id, iptal_edilen_rezervasyon: iptaller.length };
     });
+  }
+
+  // ---- Şikâyetler ----
+
+  async sikayetler(sorgu: Sorgu) {
+    const { sayfa, adet, atla } = sayfalama(sorgu);
+    const kosul = { acik: 'd.inceleme_zamani IS NULL', incelendi: 'd.inceleme_zamani IS NOT NULL', tumu: 'true' }[
+      sorgu.durum ?? 'acik'
+    ];
+    if (!kosul) throw new BadRequestException('durum acik, incelendi ya da tumu olmalı');
+    const sql = `
+      SELECT d.id, d.puan, d.yorum, d.olusturulma_zamani, d.inceleme_zamani,
+             r.id AS rezervasyon_id, r.durum AS rezervasyon_durumu, r.adet,
+             i.urun_adi, s.id AS isletme_id, s.ad AS isletme_adi, s.onayli_mi AS isletme_onayli_mi,
+             k.telefon AS alici_telefon,
+             (SELECT count(*) FROM degerlendirme d2 JOIN rezervasyon r2 ON r2.id = d2.rezervasyon_id
+              JOIN ilan i2 ON i2.id = r2.ilan_id WHERE i2.isletme_id = s.id AND d2.sikayet_mi)::int AS isletme_sikayet_sayisi
+      FROM degerlendirme d
+      JOIN rezervasyon r ON r.id = d.rezervasyon_id
+      JOIN ilan i ON i.id = r.ilan_id
+      JOIN isletme s ON s.id = i.isletme_id
+      JOIN kullanici k ON k.id = r.kullanici_id
+      WHERE d.sikayet_mi AND ${kosul}`;
+    const [{ toplam }] = await this.ds.query(`SELECT count(*)::int AS toplam FROM (${sql}) t`);
+    const kayitlar = await this.ds.query(`${sql} ORDER BY d.olusturulma_zamani DESC LIMIT $1 OFFSET $2`, [adet, atla]);
+    return { toplam, sayfa, adet, kayitlar };
+  }
+
+  async sikayetIncelendi(id: string) {
+    const [satirlar] = await this.ds.query(
+      `UPDATE degerlendirme SET inceleme_zamani = now()
+       WHERE id = $1 AND sikayet_mi AND inceleme_zamani IS NULL RETURNING id, inceleme_zamani`,
+      [id],
+    );
+    if (!satirlar.length) throw new NotFoundException('Açık şikâyet bulunamadı');
+    return satirlar[0];
   }
 }
