@@ -22,6 +22,8 @@ export class KullaniciYaniti {
     description: 'İhtiyaç sahibi başvurusu zamanı; beklemede + dolu = inceleniyor',
   })
   basvuru_zamani: Date | null;
+  @ApiProperty({ description: 'Yakındaki yeni ilan bildirimi açık mı' })
+  bildirim_acik: boolean;
 }
 
 export class BasvuruIstegi {
@@ -59,4 +61,14 @@ export class RezervasyonGecmisiYaniti {
   @ApiProperty({ example: 1 }) sayfa: number;
   @ApiProperty({ example: 20 }) adet: number;
   @ApiProperty({ type: [RezervasyonGecmisKaydi] }) kayitlar: RezervasyonGecmisKaydi[];
+}
+
+export class BildirimAyariIstegi {
+  @ApiProperty({ example: true }) acik: boolean;
+  @ApiPropertyOptional({ description: 'Firebase Cloud Messaging cihaz token\'ı (acik=true iken zorunlu)' })
+  token?: string;
+  @ApiPropertyOptional({ example: 41.039, description: 'acik=true iken zorunlu; ~1 km\'ye yuvarlanarak saklanır' })
+  enlem?: number;
+  @ApiPropertyOptional({ example: 28.857 })
+  boylam?: number;
 }

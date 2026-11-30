@@ -7,7 +7,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { KimlikGuard } from './kimlik.guard';
 import { SmsKodu } from './sms-kodu.entity';
-import { SahteSmsSaglayici, SmsSaglayici } from './sms-saglayici';
+import { NetgsmSmsSaglayici, SahteSmsSaglayici, SmsSaglayici } from './sms-saglayici';
 
 @Module({
   imports: [
@@ -30,6 +30,13 @@ import { SahteSmsSaglayici, SmsSaglayici } from './sms-saglayici';
       provide: SmsSaglayici,
       useFactory: () => {
         const saglayici = process.env.SMS_SAGLAYICI ?? 'sahte';
+        if (saglayici === 'netgsm') {
+          const { NETGSM_KULLANICI: kullanici, NETGSM_SIFRE: sifre, NETGSM_BASLIK: baslik } = process.env;
+          if (!kullanici || !sifre || !baslik) {
+            throw new Error('SMS_SAGLAYICI=netgsm için NETGSM_KULLANICI, NETGSM_SIFRE ve NETGSM_BASLIK gerekli');
+          }
+          return new NetgsmSmsSaglayici({ kullanici, sifre, baslik });
+        }
         if (saglayici !== 'sahte') throw new Error(`Bilinmeyen SMS_SAGLAYICI: ${saglayici}`);
         if (process.env.NODE_ENV === 'production') {
           throw new Error('Üretimde sahte SMS sağlayıcısı kullanılamaz');

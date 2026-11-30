@@ -8,6 +8,7 @@ import { randomBytes } from 'crypto';
 import { mkdir, unlink, writeFile } from 'fs/promises';
 import { basename, join } from 'path';
 import { FOTOGRAF_YOLU, resimUzantisi, yuklemeKlasoru } from './fotograf';
+import { BildirimService } from '../bildirim/bildirim.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { KullaniciRol } from '../../common/enums';
@@ -80,6 +81,7 @@ const ISLETME_ILANLARI_SQL = `
 export class IlanService {
   constructor(
     @InjectRepository(Ilan) private readonly ilanRepo: Repository<Ilan>,
+    private readonly bildirim: BildirimService,
   ) {}
 
   yakindakiIlanlar(
@@ -119,7 +121,7 @@ export class IlanService {
       throw new BadRequestException({ message: 'İlan kurallara uymuyor', hatalar: denetim.hatalar });
     }
 
-    return this.ilanRepo.save(
+    const ilan = await this.ilanRepo.save(
       this.ilanRepo.create({
         ...denetim.ilan,
         isletme_id: isletme.id,
@@ -127,6 +129,9 @@ export class IlanService {
         uygunluk_beyani: true,
       }),
     );
+    // Yakındaki alıcılara bildirim; ilanı veren isteği bekletmez
+    void this.bildirim.yeniIlan(ilan);
+    return ilan;
   }
 
   /** İşletme sahibinin ilanları: durum, bekleyen ve teslim edilen adetle. */

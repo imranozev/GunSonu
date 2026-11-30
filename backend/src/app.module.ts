@@ -9,6 +9,7 @@ import { DegerlendirmeModule } from './modules/degerlendirme/degerlendirme.modul
 import { RedisModule } from './redis/redis.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { YonetimModule } from './modules/yonetim/yonetim.module';
+import { BildirimModule } from './modules/bildirim/bildirim.module';
 import { veritabaniAyarlari } from './database/veritabani-ayarlari';
 
 @Module({
@@ -20,6 +21,7 @@ import { veritabaniAyarlari } from './database/veritabani-ayarlari';
     }),
     RedisModule,
     AuthModule,
+    BildirimModule,
     KullaniciModule,
     IsletmeModule,
     IlanModule,

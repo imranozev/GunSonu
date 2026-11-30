@@ -2,9 +2,11 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import type { Point } from 'geojson';
 import { BasvuruKurumu, DogrulamaDurumu, KullaniciRol } from '../../common/enums';
 import { Isletme } from '../isletme/isletme.entity';
 import { Rezervasyon } from '../rezervasyon/rezervasyon.entity';
@@ -49,6 +51,18 @@ export class Kullanici {
 
   @Column({ type: 'timestamptz', nullable: true })
   basvuru_zamani: Date | null;
+
+  // Yeni ilan bildirimi (PUT /kullanicilar/ben/bildirim). Kapatılınca token ve konum silinir.
+  @Column({ default: false })
+  bildirim_acik: boolean;
+
+  @Column({ type: 'varchar', length: 512, nullable: true })
+  bildirim_tokeni: string | null;
+
+  // KVKK: ~1 km'ye yuvarlanmış yaklaşık konum; yalnızca bildirim için
+  @Index({ spatial: true })
+  @Column({ type: 'geography', spatialFeatureType: 'Point', srid: 4326, nullable: true })
+  bildirim_konumu: Point | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   olusturulma_zamani: Date;

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Put, Query } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -11,7 +11,7 @@ import {
 import { RezervasyonDurumu } from '../../common/enums';
 import { HataYaniti } from '../../common/hata.dto';
 import { KullaniciId } from '../../common/kullanici-id.decorator';
-import { BasvuruIstegi, KullaniciGuncelleIstegi, KullaniciYaniti, RezervasyonGecmisiYaniti } from './kullanici.dto';
+import { BildirimAyariIstegi, BasvuruIstegi, KullaniciGuncelleIstegi, KullaniciYaniti, RezervasyonGecmisiYaniti } from './kullanici.dto';
 import { KullaniciService } from './kullanici.service';
 
 @ApiTags('Kullanıcı')
@@ -48,6 +48,19 @@ export class KullaniciController {
   @ApiResponse({ status: 409, type: HataYaniti, description: 'Onaylı, inceleniyor ya da alıcı değil' })
   basvur(@KullaniciId() id: string, @Body() govde: Record<string, unknown>) {
     return this.kullaniciService.basvur(id, govde ?? {});
+  }
+
+  // PUT /api/kullanicilar/ben/bildirim { acik, token?, enlem?, boylam? }
+  @Put('ben/bildirim')
+  @ApiOperation({
+    summary: 'Yakındaki yeni ilan bildirimini açar/kapatır',
+    description: 'Açıkken işletmeye 3 km içindeki yeni ilanlar bildirilir (yalnızca onaylı alıcılara). Kapatınca token ve konum silinir.',
+  })
+  @ApiBody({ type: BildirimAyariIstegi })
+  @ApiOkResponse({ type: KullaniciYaniti })
+  @ApiResponse({ status: 400, type: HataYaniti })
+  bildirim(@KullaniciId() id: string, @Body() govde: Record<string, unknown>) {
+    return this.kullaniciService.bildirimAyarla(id, govde ?? {});
   }
 
   // GET /api/kullanicilar/ben/rezervasyonlar?sayfa=1&adet=20&durum=teslim

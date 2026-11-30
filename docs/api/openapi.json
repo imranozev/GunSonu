@@ -227,6 +227,54 @@
         ]
       }
     },
+    "/api/kullanicilar/ben/bildirim": {
+      "put": {
+        "description": "Açıkken işletmeye 3 km içindeki yeni ilanlar bildirilir (yalnızca onaylı alıcılara). Kapatınca token ve konum silinir.",
+        "operationId": "KullaniciController_bildirim",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BildirimAyariIstegi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KullaniciYaniti"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HataYaniti"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yakındaki yeni ilan bildirimini açar/kapatır",
+        "tags": [
+          "Kullanıcı"
+        ]
+      }
+    },
     "/api/kullanicilar/ben/rezervasyonlar": {
       "get": {
         "operationId": "KullaniciController_rezervasyonlar",
@@ -1540,6 +1588,10 @@
             "format": "date-time",
             "nullable": true,
             "description": "İhtiyaç sahibi başvurusu zamanı; beklemede + dolu = inceleniyor"
+          },
+          "bildirim_acik": {
+            "type": "boolean",
+            "description": "Yakındaki yeni ilan bildirimi açık mı"
           }
         },
         "required": [
@@ -1550,7 +1602,8 @@
           "dogrulama_durumu",
           "ihlal_sayisi",
           "askiya_alinma_bitis",
-          "basvuru_zamani"
+          "basvuru_zamani",
+          "bildirim_acik"
         ]
       },
       "GirisYaniti": {
@@ -1614,6 +1667,31 @@
           "ad_soyad",
           "kurum",
           "ilce"
+        ]
+      },
+      "BildirimAyariIstegi": {
+        "type": "object",
+        "properties": {
+          "acik": {
+            "type": "boolean",
+            "example": true
+          },
+          "token": {
+            "type": "string",
+            "description": "Firebase Cloud Messaging cihaz token'ı (acik=true iken zorunlu)"
+          },
+          "enlem": {
+            "type": "number",
+            "example": 41.039,
+            "description": "acik=true iken zorunlu; ~1 km'ye yuvarlanarak saklanır"
+          },
+          "boylam": {
+            "type": "number",
+            "example": 28.857
+          }
+        },
+        "required": [
+          "acik"
         ]
       },
       "RezervasyonGecmisKaydi": {
