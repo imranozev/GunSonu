@@ -2,6 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import { static as statikDosyalar } from 'express';
 import { join } from 'path';
+import { FOTOGRAF_YOLU, yuklemeKlasoru } from './modules/ilan/fotograf';
 
 /**
  * Tarayıcıdan (başka bir adresten) API'ye erişebilecek kökenler. Telefondaki uygulama
@@ -24,6 +25,8 @@ export function uygulamayiYapilandir(app: INestApplication) {
   SwaggerModule.setup('api/docs', app, openApiBelgesi(app), {
     customSiteTitle: 'GünSonu API',
   });
+  // İlan fotoğrafları; nosniff: tarayıcı içeriği tür tahminiyle çalıştırmasın
+  app.use(FOTOGRAF_YOLU, statikDosyalar(yuklemeKlasoru(), { setHeaders: (yanit) => yanit.setHeader('X-Content-Type-Options', 'nosniff') }));
   // Yönetim paneli (derleme gerektirmeyen statik sayfa); API'yi aynı adresten çağırır
   app.use('/yonetim', statikDosyalar(join(__dirname, '..', 'yonetim-paneli')));
   return app;

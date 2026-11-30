@@ -20,6 +20,8 @@ export class YakinIlanYaniti {
   @ApiProperty({ format: 'uuid' }) isletme_id: string;
   @ApiProperty({ example: 'Yener Fırını' }) isletme_adi: string;
   @ApiProperty({ example: 'Bağcılar' }) adres: string;
+  @ApiProperty({ type: String, nullable: true, example: '/yuklemeler/....jpg', description: 'Sunucu adresine göre; yoksa null' })
+  foto_url: string | null;
   @ApiProperty({ type: GeoJsonNokta }) konum: GeoJsonNokta;
   @ApiProperty({ example: 312, description: 'Kullanıcıya uzaklık (metre)' }) mesafe: number;
 }
@@ -48,6 +50,8 @@ export class IlanOlusturIstegi {
 
 export class IlanYaniti {
   @ApiProperty({ format: 'uuid' }) id: string;
+  @ApiProperty({ type: String, nullable: true, example: '/yuklemeler/....jpg', description: 'Sunucu adresine göre; yoksa null' })
+  foto_url: string | null;
   @ApiProperty() urun_adi: string;
   @ApiProperty({ enum: IlanKategori }) kategori: IlanKategori;
   @ApiProperty() toplam_adet: number;
@@ -67,6 +71,8 @@ export class IsletmeIlani {
   @ApiProperty({ format: 'date-time' }) teslim_baslangic: Date;
   @ApiProperty({ format: 'date-time' }) teslim_bitis: Date;
   @ApiProperty() isletme_adi: string;
+  @ApiProperty({ type: String, nullable: true, example: '/yuklemeler/....jpg', description: 'Sunucu adresine göre; yoksa null' })
+  foto_url: string | null;
   @ApiProperty({ enum: ['yayinda', 'tukendi', 'bitti', 'kaldirildi'] }) durum: string;
   @ApiProperty({ description: 'Ayırtılmış, henüz teslim alınmamış adet' }) bekleyen_adet: number;
   @ApiProperty() teslim_edilen_adet: number;
