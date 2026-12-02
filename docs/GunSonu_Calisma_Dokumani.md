@@ -53,8 +53,8 @@
 
 **Bugünkü durum:**
 - Sunucu, mobil uygulama ve yönetim paneli çalışıyor.
-- Sunucuda 143 test, mobilde 18 test var ve hepsi geçiyor. Sunucu testleri 30.11.2026'da tekrar çalıştırıldı; mobil testlerin son sonucu PR #18'den.
-- Mobil uygulama **web derlemesinde** gerçek sunucuya bağlanarak uçtan uca denendi.
+- Sunucuda 143 test, mobilde 18 test var ve hepsi geçiyor. İkisi de 2 Aralık 2026'da Elif'in Windows bilgisayarında tekrar çalıştırıldı: sunucu testleri Docker'daki PostGIS + Redis ile, mobil testler Flutter 3.50.1 ile.
+- Mobil uygulama **web derlemesinde** gerçek sunucuya bağlanarak uçtan uca denendi. 2 Aralık'ta Elif de `flutter run -d web-server` ile açtı: harita, SMS ile giriş ve başvuru formu çalıştı. Başvuru → yönetim panelinde onay → rezervasyon (QR) akışı API ve panel üzerinden baştan sona denendi.
 - Android ya da iPhone cihazda **henüz çalıştırılmadı**.
 - Gerçek SMS, Firebase bildirimi ve bulut yayını için hesap gerekiyor. Bunlar bölüm 12'de anlatılıyor.
 
@@ -78,7 +78,7 @@ Kaynak: İlk sunum `GunSonu_Sunum_v3.pdf` (Ekim 2026, Masaüstü'nde; depoda de�
 | İşletme ilanı: fotoğraf, adet, kategori, son tarih | Yapıldı | Fotoğraf isteğe bağlı; JPEG/PNG/WebP, en fazla 5 MB, dosya içeriği kontrol ediliyor. |
 | Kural motoru: kategori ve tarih denetimi, uygun değilse ret | Yapıldı | `backend/src/modules/ilan/ilan.kurallari.ts` (bölüm 6.4). |
 | Rezervasyon, stok anında düşer | Yapıldı | Tek SQL sorgusuyla atomik düşürme. 10 eşzamanlı istekle denendi (bölüm 6.2). |
-| 60 dakikalık süre, dolunca iptal ve ürün listeye döner | Kısmen | Redis kodu yazıldı ama **Redis ile canlı denenmedi**, çünkü bilgisayarda Redis/Docker yok. Dakikada bir çalışan **yedek veritabanı taraması** aynı işi yapıyor ve çalışıyor. |
+| 60 dakikalık süre, dolunca iptal ve ürün listeye döner | Yapıldı | Redis yolu 2 Aralık 2026'da Elif'in bilgisayarında (Redis Docker'da) **canlı denendi ve çalıştı** (bölüm 6.3). Redis yokken dakikada bir çalışan **yedek veritabanı taraması** aynı işi yapıyor; İmran'ın Mac'inde Redis olmadığı için orada bu yol çalışıyor. |
 | QR kodu ile teslim | Yapıldı | Alıcıda QR gösterimi ve işletmede okutma ekranı var. Kamerayla okutma **gerçek cihazda denenmedi**; web'de kod elle girilerek denendi. |
 | Kapanış saatinden sonra ilan otomatik kalkar | Yapıldı | Teslim bitişi kapanış saatinden sonra olamaz, bu yüzden ilan en geç kapanışta haritadan düşer. |
 | Teslim sonrası iki taraf da değerlendirme yapar | Kısmen | Yalnızca **alıcı** değerlendiriyor (1–5 puan ya da şikâyet). İşletmenin alıcıyı değerlendirmesi yok; damgalanmayı önlemek için alıcının adı işletmeye hiç gösterilmiyor. |
@@ -95,10 +95,10 @@ Kaynak: İlk sunum `GunSonu_Sunum_v3.pdf` (Ekim 2026, Masaüstü'nde; depoda de�
 | İşletmenin aylık israf ve bağış raporu | Yapıldı | `GET /isletmeler/benim/rapor`; mobil işletme panelinde gösteriliyor. |
 | İşletme başvurusu ve doğrulama | Kısmen | API var (`POST /isletmeler`) ve panelde onaylanıyor. **Mobilde işletme başvuru ekranı yok**; başvuru şimdilik API veya Swagger üzerinden yapılıyor. |
 | "İsrafı azaltan işletme" rozeti | Yapılmadı | — |
-| Docker ile kurulum | Kısmen | `docker-compose.yml` var (PostgreSQL+PostGIS ve Redis), ama bilgisayarımızda Docker kurulu olmadığı için **çalıştırılmadı**. Geliştirmede Postgres.app kullandık. |
+| Docker ile kurulum | Kısmen | PostGIS ve Redis, Elif'in Windows bilgisayarında Docker konteynerlerinde (`docker run` ile) çalıştırıldı ve sunucu bunlarla denendi. `docker-compose.yml` dosyasının kendisi denenmedi. İmran'ın Mac'inde Docker yok; orada Postgres.app kullanıldı. |
 | Bulutta 7/24 yayın | Yapılmadı | Sunucu yalnızca yerel bilgisayarda çalışıyor. |
 | Pilot uygulama (Nisan, 1 mahalle, 5–10 işletme) | Yapılmadı | Takvimde Nisan'da. [DOLDURULACAK: pilot hâlâ planlanıyor mu?] |
-| Kullanıcı testleri (Elif'in görevi) | [DOLDURULACAK] | Depoda kullanıcı testi kaydı yok. [DOLDURULACAK: yapıldıysa kimle, ne zaman, ne öğrenildi?] |
+| Kullanıcı testleri (Elif'in görevi) | Yapılmadı | Pilot uygulamada yapılacak. |
 | İşletmelerle görüşme (Notion'da "Yapılacak") | [DOLDURULACAK] | Depoda kaydı yok. |
 | Pişmiş hazır yemek | Kapsam dışı | İlk sunumda da "ilk sürümde kapsam dışı" denmişti; kategori listesinde yok. |
 | Çiğ et, kremalı tatlı, açılmış ambalaj | Kapsam dışı | Gıda güvenliği nedeniyle kategori listesinde bilinçli olarak yok. |
@@ -232,7 +232,7 @@ flowchart LR
 | **TypeORM** | Veritabanı tablolarını TypeScript sınıflarıyla tanımlar | Migration desteği. Kritik sorgularda ham SQL de yazabiliyoruz. |
 | **Redis** | Bellekte çalışan anahtar–değer deposu | Bir anahtara süre (TTL) verilebiliyor; süre dolunca Redis bir olay yayınlıyor ve rezervasyon otomatik düşüyor. |
 | **JWT** | Giriş yapan kullanıcıyı tanıyan imzalı anahtar | Sunucu, her istekte veritabanına oturum tablosu sormadan kimliği doğrulayabiliyor. |
-| **Docker / docker-compose** | Veritabanı ve Redis'i tek komutla kurmak | Herkesin aynı sürümü kullanması için. **Not:** dosya hazır ama bizim bilgisayarımızda çalıştırılmadı. |
+| **Docker / docker-compose** | Veritabanı ve Redis'i tek komutla kurmak | Herkesin aynı sürümü kullanması için. **Not:** Elif'in bilgisayarında PostGIS ve Redis Docker konteynerlerinde (`docker run`) çalıştırıldı; `docker-compose.yml` dosyasının kendisi denenmedi. İmran'ın Mac'inde Docker yok. |
 | **Swagger / OpenAPI** | API'nin otomatik belgesi | Mobil ve sunucu tarafı aynı "sözleşmeye" bakıyor; testler gerçek yanıtların belgeye uyduğunu kontrol ediyor. |
 | **OpenStreetMap** (`flutter_map`) | Harita görüntüsü | Ücretsiz, API anahtarı gerekmiyor. |
 
@@ -496,7 +496,14 @@ setInterval(() => this.tara(), 60_000);   // durum='bekliyor' AND son_gecerlilik
   - Stok geri eklenir ve kullanıcıya ihlal yazılır (`IHLAL_SQL`).
   - 3. ihlalde 7 gün askı başlar ve sayaç sıfırlanır.
 
-**Dürüst durum:** Bizim bilgisayarda Redis yok. Sunucu açılınca "Redis'e bağlanılamıyor; yedek tarama devrede" uyarısı çıkar. Yedek tarama çalışıyor ve denendi; **Redis olay yolu canlı denenmedi.**
+**Canlı deneme (2 Aralık 2026, Elif'in bilgisayarı, PostGIS ve Redis Docker'da):**
+1. Onaylı bir alıcı ürün ayırttı; stok 12'den 11'e düştü.
+2. Redis'te `rezervasyon:<id>` anahtarı ~60 dk TTL ile oluştu (`PTTL` 3596227 ms).
+3. Anahtarın süresi `PEXPIRE` ile 3 saniyeye kısaltıldı.
+4. Redis `expired` olayı geldi; sunucu günlüğü: "Süresi doldu (redis): <id>, stok iade edildi".
+5. Rezervasyon `suresi_doldu` oldu, stok 12'ye döndü, alıcıya 1 ihlal yazıldı.
+
+Günlükteki "(redis)" ifadesi, işi yedek taramanın değil Redis yolunun yaptığını gösteriyor. İmran'ın Mac'inde Redis yok; orada sunucu açılınca "Redis'e bağlanılamıyor; yedek tarama devrede" uyarısı çıkar ve yedek tarama çalışır.
 
 ### 6.4 Gıda güvenliği kuralları (kural motoru)
 
@@ -656,7 +663,7 @@ Not: `uygulama-6/7/8` görselleri, ilan fotoğrafı özelliği eklenmeden **önc
 
 ## 9. Testler
 
-### 9.1 Sunucu: 143 test, 14 dosya, hepsi geçiyor (30.11.2026'da çalıştırıldı)
+### 9.1 Sunucu: 143 test, 14 dosya, hepsi geçiyor (son çalıştırma: 2 Aralık 2026, Docker'daki PostGIS + Redis ile)
 
 **Test türleri:**
 - **Birim testi:** tek bir fonksiyonu veritabanı olmadan dener.
@@ -681,7 +688,7 @@ Not: `uygulama-6/7/8` görselleri, ilan fotoğrafı özelliği eklenmeden **önc
 
 **Test paketinde olmayanlar:**
 - Atomik stok düşürme otomatik testte değil; ayrı betikle (`backend/scripts/yaris-testi.mjs`) gösteriliyor.
-- Redis süre olayı yolu test edilmedi.
+- Redis süre olayı yolu otomatik test paketinde yok; 2 Aralık 2026'da elle canlı denendi ve çalıştı (bölüm 6.3).
 
 **Çalıştırma** (PostgreSQL açık olmalı):
 
@@ -695,7 +702,7 @@ npm test
 
 Yarış testi için sunucu açıkken: `node scripts/yaris-testi.mjs`
 
-### 9.2 Mobil: 18 test, 5 dosya, hepsi geçiyor (son çalıştırma: PR #18)
+### 9.2 Mobil: 18 test, 5 dosya, hepsi geçiyor (son çalıştırma: 2 Aralık 2026, Flutter 3.50.1)
 
 | Dosya | Test | Neyi kontrol ediyor? |
 |---|---|---|
@@ -722,7 +729,7 @@ cd mobile
 
 - **GitHub deposu:** `github.com/imranozev/GunSonu`.
   - `main` dalı korumalı: doğrudan gönderim yapılamaz, her değişiklik bir **çekme isteğiyle (PR)** girer. Onay sayısı 0; zorla gönderim ve dal silme kapalı.
-  - Toplam **19 PR** birleştirildi (#1–#19).
+  - Toplam **22 PR** birleştirildi (#1–#22).
 - **Notion görev panosu:** İlk sunumun 16. slaytında anlatıldı. Pano "Proje 2 – Ders Uygulaması" sayfasında; sütunlar Yapılacak / Devam ediyor / Tamamlandı; roller İş Analisti, Yazılım Mimarı, Arayüz Tasarımcısı, Backend, Proje Yöneticisi. [DOLDURULACAK: panonun güncel durumu, son güncelleme tarihi, ekran görüntüsü]
 - **Yapay zekâ asistanı (Claude Code):**
   - Geliştirmede Claude Code'u kullandık. Kodun, testlerin ve dokümanların büyük kısmı bu asistanla birlikte yazıldı; biz yönlendirdik, gözden geçirdik ve çalıştırarak denedik.
@@ -744,7 +751,7 @@ cd mobile
   - Sunucuda başvuru uç noktası (`POST /kullanicilar/ben/basvuru`).
 - İmran'ın adıyla **25 commit** var (birleştirme commit'leri hariç).
 - Projenin sonuna doğru zaman kısıtı nedeniyle, Elif'e ait kalan mobil işler de İmran'ın hesabından Claude Code ile tamamlandı: işletme paneli, QR okutma, fotoğraf, değerlendirme (PR #18).
-- [DOLDURULACAK: Elif'in git dışındaki katkıları: ekran tasarımları, Figma vb., kullanıcı görüşmeleri, sunum hazırlığı]
+- Elif'in git dışındaki katkıları: ekran tasarımları, ilk sunumun hazırlığı ve Notion görev panosu.
 
 ### 10.3 Zaman çizelgesi (commit tarihlerinden)
 
@@ -767,7 +774,7 @@ cd mobile
 - **PostgreSQL 16 + PostGIS.** Biz macOS'ta Postgres.app kullandık; veritabanı `gunsonu_dev`.
 - **Flutter 3.35.7:** `~/development/flutter-3.35/bin/flutter`. Not: macOS 13'te daha yeni Flutter sürümleri çalışmıyor.
 - **Redis isteğe bağlı.** Yoksa yedek tarama çalışır.
-- **Alternatif:** Docker kuruluysa `docker compose up -d` ile PostgreSQL ve Redis birlikte açılır. **Bu yol bizim bilgisayarda denenmedi.**
+- **Alternatif:** Docker kuruluysa PostGIS ve Redis konteynerlerde açılabilir. Elif'in Windows bilgisayarında `docker run` ile böyle çalıştırıldı ve denendi. `docker compose up -d` (`docker-compose.yml`) yolunun kendisi denenmedi. İmran'ın Mac'inde Docker yok.
 
 ### 11.2 İlk kurulum (bir kez)
 
@@ -847,7 +854,7 @@ Seed'in oluşturduğu ilanlar:
 
 ### 12.2 Bilinen sorunlar ve sınırlar
 
-- **Redis olay yolu canlı denenmedi.** Yedek tarama dakikada bir çalıştığı için süresi dolan rezervasyon en fazla ~1 dakika gecikmeyle düşer.
+- **Redis olay yolu** Elif'in bilgisayarında Docker ile canlı denendi ve çalıştı. İmran'ın Mac'inde Redis yok; orada yedek tarama dakikada bir çalıştığı için süresi dolan rezervasyon en fazla ~1 dakika gecikmeyle düşer.
 - **Web'de kamera:** QR okut ekranında tarayıcıda kamera açılmayabilir. Bu durumda "Kamera açılamadı" yazar ve kod elle girilir.
 - **Gerçek QR okutma** (telefon kamerasıyla) denenmedi.
 - **Fotoğraflar sunucunun diskinde** saklanıyor (`backend/yuklemeler/`); birden çok sunucuya ölçeklenirse ortak depolama gerekir.
@@ -903,11 +910,11 @@ Slaytların sol üstünde konuşmacının adı yazıyor. Aşağıdaki dağılım
 - Ekranda iki sekme açık:
   - **Sekme A:** mobil uygulama (`flutter run -d chrome`), telefon görünümü için pencere daraltılmış.
   - **Sekme B:** yönetim paneli (`/yonetim`), yönetici girişi yapılmış.
-- İmran klavyede, Elif anlatıyor (ya da tersi) [DOLDURULACAK].
+- Sunumu ikimiz bölüşerek anlatıyoruz. Demoda klavyede kimin olacağına birlikte karar vereceğiz.
 
 | Adım | Kim tıklar? | Ne yapılır? | Ne söylenir? |
 |---|---|---|---|
-| 0 | [DOLDURULACAK] | Demodan önce: Profil, **0555 000 00 01** ile giriş (kod 123456) | Onaylı ihtiyaç sahibi "Alıcı 1" olarak girilmiş olur |
+| 0 | Birlikte karar verilecek | Demodan önce: Profil, **0555 000 00 01** ile giriş (kod 123456) | Onaylı ihtiyaç sahibi "Alıcı 1" olarak girilmiş olur |
 | 1 | | Sekme A, Harita | "Konuma 3 km içindeki ürünler, yakından uzağa. Bu liste PostGIS sorgusundan geliyor." |
 | 2 | | "Günlük Ekmek"e tıkla, adet 2, **Ayırt** | "Stok tek sorguda düştü; QR kodu ve 60 dk geri sayım başladı." |
 | 3 | | Tekrar ayırtmayı dene (aynı ilan ya da 3. ilan) | "Aynı ilana ikinci kez ya da günde 2'den fazla ayırtılamaz." |
@@ -942,7 +949,7 @@ Slaytların sol üstünde konuşmacının adı yazıyor. Aşağıdaki dağılım
    Hayır. PostGIS'in `ST_DWithin` fonksiyonu `geography` türündeki konum alanında GiST uzamsal indeksini kullanıyor. Mesafe `ST_Distance` ile metre cinsinden hesaplanıp yakından uzağa sıralanıyor. En fazla 50 sonuç dönüyor.
 
 3. **Redis neden var? Redis çökerse ne olur?**
-   Redis, rezervasyonun 60 dakikalık süresini anahtar TTL'i ile tutuyor; süre dolunca Redis'in yayınladığı olayla rezervasyon düşüyor. Redis olayları kaybolabileceği için dakikada bir veritabanını tarayan yedek bir mekanizma da var. Redis kapalıyken sistem çalışmaya devam ediyor. Dürüst olmak gerekirse Redis'li yolu canlı denemedik; bizim ortamda yedek tarama çalışıyor.
+   Redis, rezervasyonun 60 dakikalık süresini anahtar TTL'i ile tutuyor; süre dolunca Redis'in yayınladığı olayla rezervasyon düşüyor. Redis olayları kaybolabileceği için dakikada bir veritabanını tarayan yedek bir mekanizma da var. Redis kapalıyken sistem çalışmaya devam ediyor. Redis yolunu 2 Aralık'ta Docker'daki Redis ile canlı denedik: anahtarın süresi dolunca rezervasyon düştü, stok geri geldi, alıcıya ihlal yazıldı.
 
 4. **Bir rezervasyon hem süresi dolarken hem teslim edilirse stok iki kez iade olur mu?**
    Hayır. Tüm kapatma işlemleri yalnızca `durum = 'bekliyor'` olan kaydı değiştiriyor. İlk gelen kazanıyor, diğerleri 0 satır etkiliyor.

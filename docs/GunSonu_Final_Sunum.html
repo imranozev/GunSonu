@@ -213,7 +213,7 @@
     <tr><th style="width:36%">Plan</th><th style="width:15%">Durum</th><th>Neden</th></tr>
     <tr><td>SMS ile telefon doğrulama</td><td><span class="etiket rozet-k">Kısmen</span></td><td>Giriş çalışıyor ama sahte SMS ile; gerçek SMS kodu (Netgsm) yazıldı, hesap açılmadı</td></tr>
     <tr><td>Yeni ilanda anlık bildirim</td><td><span class="etiket rozet-k">Kısmen</span></td><td>Sunucu tarafı hazır; Firebase projesi ve telefondaki bildirim kısmı yok</td></tr>
-    <tr><td>60 dk süre (Redis)</td><td><span class="etiket rozet-k">Kısmen</span></td><td>Redis ile canlı denenmedi; dakikada bir çalışan yedek kontrol aynı işi yapıyor</td></tr>
+    <tr><td>60 dk süre (Redis)</td><td><span class="etiket rozet-y">Yapıldı</span></td><td>Redis ile canlı denendi; yedek tarama da var</td></tr>
     <tr><td>Teslimden sonra iki taraf da değerlendirir</td><td><span class="etiket rozet-k">Kısmen</span></td><td>Yalnızca alıcı puan veriyor; alıcının adı işletmeye hiç gösterilmiyor</td></tr>
     <tr><td>Android ve iPhone'da çalıştırmak</td><td><span class="etiket rozet-k">Kısmen</span></td><td>Uygulama tarayıcıda gerçek sunucuyla denendi; telefona kurulmadı</td></tr>
     <tr><td>Bulutta 7/24 yayın, pilot uygulama</td><td><span class="etiket rozet-n">Yapılmadı</span></td><td>Sunucu yalnızca bilgisayarımızda çalışıyor</td></tr>
@@ -369,7 +369,7 @@
     <div class="kart"><div class="serit" style="background:var(--turuncu)"></div><h3>Yedek yol: dakikada bir kontrol</h3>
       <ul class="duz"><li>Redis'in haberi kaybolabilir ya da Redis kapalı olabilir.</li><li>Sunucu dakikada bir veritabanında süresi geçenlere bakar.</li><li>İkisi aynı anda çalışsa bile stok yalnızca bir kez iade edilir.</li></ul></div>
   </div>
-  <p class="not">Dürüst durum: bilgisayarımızda Redis kurulu değil. Denemelerde yedek yol çalıştı; Redis'li yol canlı denenmedi.</p>
+  <p class="not">Redis yolu Docker'da canlı denendi: süre dolunca rezervasyon düştü, stok geri geldi.</p>
   <div class="alt-bilgi"><span><b>GünSonu</b> · Elif Selay Yener &amp; İmran Özev</span><span>12</span></div>
 </section>
 
@@ -461,7 +461,7 @@
   <h1>Çalıştığını nasıl biliyoruz?</h1>
   <div class="izgara k3">
     <div class="kart" style="text-align:center"><div class="sayi">143</div><p>sunucu testi, hepsi geçiyor</p><p class="kaynak">Kurallar, giriş, yetki, profil, yönetim, değerlendirme, fotoğraf, bildirim</p></div>
-    <div class="kart" style="text-align:center"><div class="sayi">18</div><p>mobil test, hepsi geçiyor</p><p class="kaynak">Giriş, başvuru, işletme paneli, QR, şikâyet ekranı</p></div>
+    <div class="kart" style="text-align:center"><div class="sayi">18</div><p>mobil test, hepsi geçiyor</p><p class="kaynak">Giriş, başvuru, işletme paneli, QR, şikâyet ekranı · 2 Ara 2026'da tekrar çalıştırıldı</p></div>
     <div class="kart" style="text-align:center"><div class="sayi">10</div><p>eşzamanlı istekle yarış testi</p><p class="kaynak">Stok 3 → 3 alındı, 7 reddedildi, stok 0</p></div>
   </div>
   <ul class="duz" style="margin-top:7mm">
@@ -501,7 +501,7 @@
   <h1>Sırada ne var?</h1>
   <div class="izgara k2">
     <div class="kart"><div class="serit" style="background:var(--turuncu)"></div><h3>Hesap bekleyenler</h3>
-      <ul class="duz"><li>Gerçek SMS: Netgsm hesabı</li><li>Anlık bildirim: Firebase projesi</li><li>Redis ile süre sayacının canlı denemesi</li><li>Bulutta 7/24 yayın</li></ul></div>
+      <ul class="duz"><li>Gerçek SMS: Netgsm hesabı</li><li>Anlık bildirim: Firebase projesi</li><li>Bulutta 7/24 yayın</li></ul></div>
     <div class="kart"><div class="serit" style="background:var(--yesil)"></div><h3>Sonraki adımlar</h3>
       <ul class="duz"><li>Android telefonda deneme</li><li>Mobilde işletme başvurusu ve bildirim ayarı ekranı</li><li>Kuralların panelden değiştirilebilmesi</li><li>Bir mahallede pilot; gıda bankası ya da belediye ile ortaklık</li></ul></div>
   </div>
