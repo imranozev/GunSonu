@@ -190,7 +190,7 @@
   <div class="alt">
     <div>
       <div class="isimler">Elif Selay Yener · İmran Özev</div>
-      <div class="meta">Ekim 2026<br>github.com/imranozev/GunSonu</div>
+      <div class="meta">Aralık 2026 (son durum)<br>github.com/imranozev/GunSonu</div>
     </div>
   </div>
 </section>
@@ -208,18 +208,18 @@
     <div class="alt">Roller · Kişi bazında görevler ve güncel durumları</div>
     <div><span class="n">3</span>Kod Yapısı ve Ne İşe Yaradıkları (Hocaya Gösterim Rehberi)</div>
     <div class="alt">Depo yapısı · backend · mobile · docker-compose ve .env · API · Test sonuçları · Canlı gösterim adımları</div>
-    <div><span class="n">4</span>Sunum Konuşma Akışı</div>
-    <div class="alt">Slayt slayt konuşmacı, süre ve anlatım metni · Canlı kod gösterimi · Olası sorular ve cevaplar</div>
+    <div><span class="n">4</span>Final Sunumu Konuşma Akışı</div>
+    <div class="alt">Final sunumu (22 slayt): slayt slayt konuşmacı ve anlatım metni · Canlı demo · Olası sorular ve cevaplar</div>
     <div><span class="n">Ek</span>Kaynakça</div>
   </div>
 
   <h3>Bu raporun kapsamı</h3>
-  <p>Rapor, 30 Ekim 2026 itibarıyla GitHub deposundaki (<code>main</code> dalı) kodu anlatır. Proje geliştirme aşamasında olduğu için her bileşenin yanında güncel durumu belirtilmiştir:</p>
+  <p>Rapor, <strong>2 Aralık 2026</strong> itibarıyla GitHub deposundaki (<code>main</code> dalı) kodu anlatır. İlk sürümü 30 Ekim 2026'da yazıldı; bu sürümde her bileşenin son durumu işlendi. Toplam 23 çekme isteği (PR) birleştirildi.</p>
   <table>
     <tr><th style="width:42mm">Etiket</th><th>Anlamı</th></tr>
-    <tr><td><span class="etiket e-tamam">Tamamlandı</span></td><td>Kod yazıldı ve gerçek PostgreSQL + PostGIS veritabanı üzerinde çalıştırılarak test edildi.</td></tr>
-    <tr><td><span class="etiket e-bekliyor">Doğrulama bekliyor</span></td><td>Kod yazıldı ancak henüz çalıştırılarak doğrulanmadı (ör. Flutter ortamı veya Redis henüz kurulu değil).</td></tr>
-    <tr><td><span class="etiket e-plan">Planlandı</span></td><td>Tasarımı yapıldı, kodlanması proje takviminin sonraki aşamalarında.</td></tr>
+    <tr><td><span class="etiket e-tamam">Tamamlandı</span></td><td>Kod yazıldı, çalıştırıldı ve test edildi.</td></tr>
+    <tr><td><span class="etiket e-bekliyor">Kısmen</span></td><td>Kod yazıldı ama gerçek kullanım için bir dış hesap (Netgsm, Firebase) ya da bir deneme eksik.</td></tr>
+    <tr><td><span class="etiket e-plan">Yapılmadı</span></td><td>Sonraki adımlara bırakıldı.</td></tr>
   </table>
 </section>
 
@@ -243,7 +243,7 @@
   <div class="akis">
     <div><span class="no">1</span><b>İlan</b>İşletme ürünü fotoğraf, adet ve son tüketim tarihiyle ekler.</div>
     <div><span class="no">2</span><b>Kontrol</b>Sistem kategori ve tarih kurallarını denetler.</div>
-    <div><span class="no">3</span><b>Yayın</b>İlan haritada görünür, yakındakilere bildirim gider.</div>
+    <div><span class="no">3</span><b>Yayın</b>İlan haritada görünür (yakındakilere bildirim kodu hazır, Firebase hesabı bekliyor).</div>
     <div><span class="no">4</span><b>Rezervasyon</b>Stok anında düşer, 60 dakikalık süre başlar.</div>
     <div><span class="no">5</span><b>Teslim</b>QR kod okutulur, teslim kaydedilir.</div>
   </div>
@@ -270,6 +270,7 @@
       <p><strong>Kabul:</strong> unlu mamuller (aynı gün), kremasız kuru pasta/kurabiye, son tüketim tarihi bugün/yarın olan açılmamış paketli ürünler, kusurlu ama bozulmamış meyve-sebze, soğuk zinciri korunmuş süt ürünleri.</p>
       <p><strong>Ret:</strong> tarihi geçmiş, ambalajı hasarlı ürünler; çiğ et, tavuk, balık; kremalı tatlılar; pişmiş hazır yemekler.</p>
       <p class="not">Kodda kabul edilen kategoriler <code>IlanKategori</code> enum'u ile sınırlıdır; reddedilen kategoriler bilinçli olarak tanımlanmamıştır.</p>
+      <p class="not"><strong>Kural motoru</strong> (<code>ilan.kurallari.ts</code>) ilan eklenirken ayrıca denetler: süt ürünü aynı gün ve en geç 2 saatte teslim; teslim bitişine en az 15 dk, en fazla 12 saat; işletmenin kapanış saatinden sonra bitemez; "tüketime uygundur" beyanı zorunlu. Uymayan ilan nedenleriyle reddedilir.</p>
     </div>
     <div class="kutu">
       <h4 style="margin-top:0; color:var(--yesil)">Adil dağıtım</h4>
@@ -279,8 +280,9 @@
         <tr><td>Teslim alma süresi</td><td><strong>60 dakika</strong></td></tr>
         <tr><td>Gelinmeyen rezervasyon</td><td>3 kez → <strong>7 gün askı</strong></td></tr>
         <tr><td>Aynı ilana tekrar başvuru</td><td><strong>Engelli</strong></td></tr>
+        <tr><td>Teslimine 15 dk'dan az kalan ilan</td><td><strong>Ayırtılamaz</strong></td></tr>
       </table>
-      <p class="not" style="margin-top:2mm">Bu kuralların hepsi backend'de uygulanmış ve test edilmiştir (Bölüm 3.10).</p>
+      <p class="not" style="margin-top:2mm">Bu kuralların hepsi sunucuda uygulanmış ve otomatik testlerle denenmiştir (Bölüm 3.10). Saatler İstanbul saatine göre hesaplanır.</p>
     </div>
   </div>
 </section>
@@ -303,40 +305,42 @@
       <div class="rol">Mobil uygulama · Arayüz · İş analizi</div>
       <div class="gorev"><span>Problem ve israf araştırması, gıda güvenliği kuralları, benzer uygulama incelemesi</span><span class="etiket e-tamam">Tamamlandı</span></div>
       <div class="gorev"><span>İlk ekran taslakları (harita, ilan detayı, QR teslim, işletme ilan ekranı)</span><span class="etiket e-tamam">Tamamlandı</span></div>
-      <div class="gorev"><span>Flutter mobil arayüzleri: tema, alt gezinme, ilan kartı, ilan detayı ve adet seçici</span><span class="etiket e-bekliyor">Doğrulama bekliyor</span></div>
-      <div class="gorev"><span>Harita görünümü: kullanıcı konumu, 3 km arama dairesi, "Bu bölgede ara", API bağlantısı</span><span class="etiket e-bekliyor">Doğrulama bekliyor</span></div>
-      <div class="gorev"><span>Kullanıcı ve işletme kayıt ekranları (SMS doğrulama, ihtiyaç sahibi başvurusu)</span><span class="etiket e-plan">Planlandı</span></div>
-      <div class="gorev"><span>QR kod ile teslim alma akışı (alıcıda QR gösterimi, işletmede QR okutma)</span><span class="etiket e-plan">Planlandı</span></div>
-      <p class="not" style="margin:2mm 0 0">Mobil kod yazıldı ancak geliştirme makinesinde Flutter henüz kurulu olmadığından derlenip çalıştırılmadı. QR akışının sunucu tarafı (teslim uç noktası) hazırdır.</p>
+      <div class="gorev"><span>Flutter mobil arayüzleri: tema, alt gezinme, ilan kartı, ilan detayı ve adet seçici</span><span class="etiket e-tamam">Tamamlandı</span></div>
+      <div class="gorev"><span>Harita görünümü: kullanıcı konumu, 3 km arama dairesi, "Bu bölgede ara", API bağlantısı</span><span class="etiket e-tamam">Tamamlandı</span></div>
+      <div class="gorev"><span>SMS ile giriş ve ihtiyaç sahibi başvuru formu (mobil + sunucu uç noktası)</span><span class="etiket e-tamam">Tamamlandı</span></div>
+      <div class="gorev"><span>QR kod ile teslim alma akışı (alıcıda QR gösterimi, işletmede QR okutma)</span><span class="etiket e-tamam">Tamamlandı</span></div>
+      <div class="gorev"><span>Redis'li 60 dk sayacının Docker'da canlı denemesi, testlerin tekrar çalıştırılması (2 Aralık)</span><span class="etiket e-tamam">Tamamlandı</span></div>
+      <p class="not" style="margin:2mm 0 0">Mobil uygulama Chrome'da (Flutter web) sunucuya bağlı çalıştırıldı; 18 mobil testin hepsi geçiyor. Gerçek Android/iPhone cihazda henüz denenmedi. İşletme paneli, QR okutma, fotoğraf ve değerlendirme ekranları PR #18 ile İmran'ın hesabından eklendi.</p>
     </div>
     <div class="kutu kisi imran">
       <h4>İmran Özev</h4>
       <div class="rol">Sunucu · Veritabanı · Altyapı · Proje yönetimi</div>
-      <div class="gorev"><span>NestJS backend mimarisi: 5 modül, 5 entity, modüler yapı</span><span class="etiket e-tamam">Tamamlandı</span></div>
+      <div class="gorev"><span>NestJS backend mimarisi: 8 modül, 6 entity, migration'lar, 28 uç nokta</span><span class="etiket e-tamam">Tamamlandı</span></div>
       <div class="gorev"><span>PostGIS konum sorgusu (<code>ST_DWithin</code> + GiST indeks)</span><span class="etiket e-tamam">Tamamlandı</span></div>
       <div class="gorev"><span>Atomik stok düşürme (yarış durumu engelleme) ve adil dağıtım kuralları</span><span class="etiket e-tamam">Tamamlandı</span></div>
       <div class="gorev"><span>60 dk süre: veritabanı taraması (yedek yol)</span><span class="etiket e-tamam">Tamamlandı</span></div>
-      <div class="gorev"><span>60 dk süre: Redis TTL ve süre dolma olayı (birincil yol)</span><span class="etiket e-bekliyor">Doğrulama bekliyor</span></div>
+      <div class="gorev"><span>60 dk süre: Redis TTL ve süre dolma olayı (birincil yol, 2 Aralık'ta canlı denendi)</span><span class="etiket e-tamam">Tamamlandı</span></div>
       <div class="gorev"><span>GitHub deposu ve konu bazlı commit geçmişi</span><span class="etiket e-tamam">Tamamlandı</span></div>
-      <div class="gorev"><span>Docker: <code>docker-compose.yml</code> (PostGIS + Redis) hazır</span><span class="etiket e-bekliyor">Doğrulama bekliyor</span></div>
-      <div class="gorev"><span>JWT kimlik doğrulama, ilan oluşturma API'si, kural motoru, yönetim paneli</span><span class="etiket e-plan">Planlandı</span></div>
-      <p class="not" style="margin:2mm 0 0">Testler yerel PostgreSQL 16 + PostGIS 3.4 üzerinde yapıldı. Redis ve Docker geliştirme makinesine henüz kurulamadı.</p>
+      <div class="gorev"><span>Docker: PostGIS + Redis kapsayıcıları <code>docker run</code> ile denendi; <code>docker-compose.yml</code> dosyasının kendisi denenmedi</span><span class="etiket e-bekliyor">Kısmen</span></div>
+      <div class="gorev"><span>SMS + JWT girişi, ilan ekleme ve kural motoru, fotoğraf, değerlendirme, yönetim paneli, Swagger</span><span class="etiket e-tamam">Tamamlandı</span></div>
+      <div class="gorev"><span>Gerçek SMS (Netgsm) ve anlık bildirim (Firebase): kodu hazır, hesap açılmadı</span><span class="etiket e-bekliyor">Kısmen</span></div>
+      <p class="not" style="margin:2mm 0 0">143 sunucu testi 2 Aralık 2026'da Elif'in bilgisayarında Docker'daki PostGIS + Redis ile tekrar çalıştırıldı, hepsi geçti. İmran'ın Mac'inde Postgres.app kullanılıyor; Redis orada çalışmadığı için dakikalık yedek tarama devrede.</p>
     </div>
   </div>
 
-  <h3>Proje takvimi</h3>
+  <h3 style="break-before: page">Proje takvimi: plan ve gerçekleşen</h3>
   <table>
-    <tr><th>Aşama</th><th style="width:30mm">Dönem</th><th style="width:44mm">Sorumlu</th></tr>
-    <tr><td>Analiz ve gereksinimler</td><td>Ekim</td><td>Elif</td></tr>
-    <tr><td>Arayüz ve veritabanı tasarımı</td><td>Kasım</td><td>Elif · İmran</td></tr>
-    <tr><td>Sunucu (API, PostGIS)</td><td>Aralık – Ocak</td><td>İmran</td></tr>
-    <tr><td>Mobil uygulama (Flutter)</td><td>Aralık – Şubat</td><td>Elif</td></tr>
-    <tr><td>Yönetim paneli</td><td>Şubat</td><td>İmran</td></tr>
-    <tr><td>Test ve iyileştirme</td><td>Mart</td><td>İmran</td></tr>
-    <tr><td>Pilot (1 mahalle, 5–10 işletme)</td><td>Nisan</td><td>İmran · Elif</td></tr>
-    <tr><td>Rapor ve final sunumu</td><td>Nisan – Mayıs</td><td>Tüm ekip</td></tr>
+    <tr><th>Aşama</th><th style="width:26mm">Plan</th><th style="width:30mm">Sorumlu</th><th style="width:44mm">Gerçekleşen</th></tr>
+    <tr><td>Analiz ve gereksinimler</td><td>Ekim</td><td>Elif</td><td>Ekim (ilk sunum)</td></tr>
+    <tr><td>Arayüz ve veritabanı tasarımı</td><td>Kasım</td><td>Elif · İmran</td><td>Ekim</td></tr>
+    <tr><td>Sunucu (API, PostGIS)</td><td>Aralık – Ocak</td><td>İmran</td><td>Yapıldı (30 Ekim, 29–30 Kasım)</td></tr>
+    <tr><td>Mobil uygulama (Flutter)</td><td>Aralık – Şubat</td><td>Elif</td><td>Yapıldı (web'de çalışıyor)</td></tr>
+    <tr><td>Yönetim paneli</td><td>Şubat</td><td>İmran</td><td>Yapıldı (29 Kasım)</td></tr>
+    <tr><td>Test ve iyileştirme</td><td>Mart</td><td>İmran</td><td>143 + 18 test (2 Aralık)</td></tr>
+    <tr><td>Pilot (1 mahalle, 5–10 işletme)</td><td>Nisan</td><td>İmran · Elif</td><td>Yapılmadı</td></tr>
+    <tr><td>Rapor ve final sunumu</td><td>Nisan – Mayıs</td><td>Tüm ekip</td><td>3 Aralık 2026</td></tr>
   </table>
-  <p class="not">Sunucu tarafındaki konum sorgusu ve rezervasyon çekirdeği, takvimin önünde geliştirilmeye başlandı; çünkü bunlar projenin teknik riskini taşıyan iki kritik problemdir.</p>
+  <p class="not">Geliştirme ilk takvimden önce tamamlandı; final sunumu 3 Aralık 2026. Commit tarihleri 30 Ekim ve 29–30 Kasım'da yoğunlaşıyor.</p>
 </section>
 
 <!-- ============ 3. KOD YAPISI ============ -->
@@ -348,30 +352,33 @@
   <h3>3.1 Depo yapısı</h3>
 <div class="agac">GunSonu/
 ├── <b>docker-compose.yml</b>              <span class="y">PostgreSQL+PostGIS ve Redis servisleri</span>
-├── README.md                       <span class="y">kurulum, API ve çalıştırma adımları</span>
+├── README.md, docs/                <span class="y">kurulum, raporlar, sunumlar, ekran görüntüleri</span>
 ├── <b>backend/</b>                        <span class="y">NestJS 11 + TypeORM + ioredis</span>
-│   ├── .env.example                <span class="y">ortam değişkenleri şablonu</span>
+│   ├── .env.example                <span class="y">ortam değişkenleri şablonu (gerçek .env depoda yok)</span>
 │   ├── scripts/<b>yaris-testi.mjs</b>      <span class="y">eşzamanlılık (race condition) gösterimi</span>
+│   ├── yonetim-paneli/index.html   <span class="y">kurum paneli (/yonetim)</span>
+│   ├── test/                       <span class="y">uçtan uca (e2e) testler</span>
 │   └── src/
-│       ├── main.ts, app.module.ts  <span class="y">uygulama girişi, modüllerin bağlanması</span>
-│       ├── common/                 <span class="y">enum'lar, kullanıcı kimliği dekoratörü</span>
-│       ├── redis/redis.module.ts   <span class="y">Redis bağlantıları</span>
-│       ├── database/seed.ts        <span class="y">örnek veri</span>
+│       ├── main.ts, uygulama.ts    <span class="y">uygulama girişi, CORS, Swagger (/api/docs)</span>
+│       ├── common/                 <span class="y">enum'lar, yetki, telefon, İstanbul saati</span>
+│       ├── redis/                  <span class="y">Redis bağlantıları</span>
+│       ├── database/               <span class="y">migration'lar (7), seed, yönetici yapma</span>
 │       └── modules/
-│           ├── kullanici/          <span class="y">entity + modül</span>
-│           ├── isletme/            <span class="y">entity (konum: geography Point)</span>
-│           ├── <b>ilan/</b>               <span class="y">entity, controller, service (PostGIS)</span>
-│           ├── <b>rezervasyon/</b>        <span class="y">entity, controller, service, süre servisi</span>
-│           └── degerlendirme/      <span class="y">entity + modül</span>
-└── <b>mobile/</b>                         <span class="y">Flutter (Android + iOS)</span>
-    ├── pubspec.yaml                <span class="y">bağımlılıklar</span>
+│           ├── auth/               <span class="y">SMS kodu, JWT, Netgsm sağlayıcı</span>
+│           ├── kullanici/          <span class="y">profil, ihtiyaç sahibi başvurusu</span>
+│           ├── isletme/            <span class="y">konum: geography Point, aylık rapor</span>
+│           ├── <b>ilan/</b>               <span class="y">PostGIS sorgusu, kural motoru, fotoğraf</span>
+│           ├── <b>rezervasyon/</b>        <span class="y">atomik stok, QR teslim, süre servisi</span>
+│           ├── degerlendirme/      <span class="y">puan ve şikâyet</span>
+│           ├── bildirim/           <span class="y">FCM (Firebase) gönderimi</span>
+│           └── yonetim/            <span class="y">onay, askı, ilan kaldırma, şikâyetler</span>
+└── <b>mobile/</b>                         <span class="y">Flutter (Android, iOS, web)</span>
     ├── lib/
-    │   ├── main.dart, app.dart     <span class="y">uygulama ve alt gezinme</span>
-    │   ├── core/                   <span class="y">tema, API adresi ayarı</span>
-    │   ├── models/ilan.dart        <span class="y">veri modeli (JSON dönüşümü)</span>
-    │   ├── data/                   <span class="y">API istemcisi, konum servisi, örnek veri</span>
-    │   └── features/               <span class="y">harita, ilan, rezervasyon, profil ekranları</span>
-    └── test/                       <span class="y">widget ve API testleri</span></div>
+    │   ├── core/                   <span class="y">tema, sunucu adresi</span>
+    │   ├── models/                 <span class="y">ilan, işletme, kullanıcı, rezervasyon</span>
+    │   ├── data/                   <span class="y">API istemcileri, oturum, konum servisi</span>
+    │   └── features/               <span class="y">harita, ilan, rezervasyon, profil, işletme, değerlendirme</span>
+    └── test/                       <span class="y">5 dosya, 18 test</span></div>
 
   <h3>3.2 Backend: NestJS modüler yapısı</h3>
   <p>NestJS'te her iş alanı bir <strong>modül</strong> olarak düzenlenir. Projede ayrı <code>controllers/</code> veya <code>entities/</code> klasörleri yerine her tablo kendi modül klasöründe tutulur; böylece bir özelliğe ait tüm kod tek yerde durur. Her modülde üç tür dosya vardır:</p>
@@ -382,16 +389,17 @@
     <tr><td><strong>Service</strong></td><td>İş mantığı ve SQL sorguları. Projenin kritik kodu burada.</td><td><code>rezervasyon.service.ts</code></td></tr>
   </table>
 
-  <h4>Veri modeli (5 entity)</h4>
+  <h4>Veri modeli (5 ana tablo + SMS kodu)</h4>
   <table>
     <tr><th style="width:30mm">Entity</th><th>Önemli alanlar ve kısıtlar</th></tr>
-    <tr><td><strong>Kullanici</strong></td><td><code>rol</code> (alici / isletme / yonetici), <code>dogrulama_durumu</code>, <code>ihlal_sayisi</code>, <code>askiya_alinma_bitis</code>; telefon benzersiz</td></tr>
+    <tr><td><strong>Kullanici</strong></td><td><code>rol</code> (alici / isletme / yonetici), <code>dogrulama_durumu</code>, <code>ihlal_sayisi</code>, <code>askiya_alinma_bitis</code>, başvuru bilgisi (kurum, ilçe), bildirim ayarı; telefon benzersiz</td></tr>
     <tr><td><strong>Isletme</strong></td><td><code>konum geography(Point, 4326)</code> + <strong>GiST indeksi</strong>, <code>tur</code>, <code>kapanis_saati</code>, <code>onayli_mi</code></td></tr>
-    <tr><td><strong>Ilan</strong></td><td><code>toplam_adet</code>, <code>kalan_adet</code>, <code>kisi_basi_limit</code>, <code>son_tuketim_tarihi</code>, teslim aralığı. CHECK: <code>0 ≤ kalan_adet ≤ toplam_adet</code></td></tr>
+    <tr><td><strong>Ilan</strong></td><td><code>toplam_adet</code>, <code>kalan_adet</code>, <code>kisi_basi_limit</code>, <code>son_tuketim_tarihi</code>, teslim aralığı, <code>foto_url</code>, <code>kaldirilma_zamani</code>. CHECK: <code>0 ≤ kalan_adet ≤ toplam_adet</code></td></tr>
     <tr><td><strong>Rezervasyon</strong></td><td><code>adet</code>, <code>qr_kodu</code> (benzersiz, 128 bit rastgele), <code>durum</code>, <code>son_gecerlilik</code>. UNIQUE (ilan, kullanıcı): aynı ilana tekrar başvuru engeli</td></tr>
-    <tr><td><strong>Degerlendirme</strong></td><td>Rezervasyona 1:1; <code>puan</code> (CHECK 1–5), <code>yorum</code>, <code>sikayet_mi</code></td></tr>
+    <tr><td><strong>Degerlendirme</strong></td><td>Rezervasyona 1:1; <code>puan</code> (CHECK 1–5), <code>yorum</code>, <code>sikayet_mi</code>, <code>inceleme_zamani</code></td></tr>
+    <tr><td><strong>SmsKodu</strong></td><td>Giriş kodunun HMAC özeti (kodun kendisi saklanmaz), 5 dk geçerlilik, hatalı deneme sayısı</td></tr>
   </table>
-  <p class="not">Sunumdaki veri modeline ek olarak: <code>askiya_alinma_bitis</code> (7 günlük askı), <code>uygunluk_beyani</code> (işletmenin "tüketime uygundur" beyanı), <code>teslim_zamani</code> ve <code>suresi_doldu</code> durumu (kullanıcı iptali ile gelinmemesini ayırmak için) eklendi.</p>
+  <p class="not">İlk sunumdaki veri modeline ek olarak: <code>askiya_alinma_bitis</code> (7 günlük askı), <code>uygunluk_beyani</code> (işletmenin "tüketime uygundur" beyanı), <code>teslim_zamani</code> ve <code>suresi_doldu</code> durumu (kullanıcı iptali ile gelinmemesini ayırmak için) eklendi. Tablolar artık <code>synchronize</code> ile değil, 7 TypeORM migration'ı ile oluşturuluyor.</p>
 </section>
 
 <section>
@@ -410,8 +418,9 @@
 <span class="k">WHERE</span> s.onayli_mi
   <span class="k">AND</span> ST_DWithin(s.konum, ben.nokta, $3)       <span class="c">-- yarıçap filtresi, GiST indeksi kullanır</span>
   <span class="k">AND</span> i.kalan_adet &gt; 0
-  <span class="k">AND</span> now() &lt; i.teslim_bitis
-  <span class="k">AND</span> i.son_tuketim_tarihi &gt;= CURRENT_DATE
+  <span class="k">AND</span> i.kaldirilma_zamani <span class="k">IS NULL</span>                <span class="c">-- yönetici kaldırmadıysa</span>
+  <span class="k">AND</span> i.teslim_bitis &gt; now() + make_interval(mins =&gt; $5)  <span class="c">-- en az 15 dk kalmış</span>
+  <span class="k">AND</span> i.son_tuketim_tarihi &gt;= <span class="c">/* bugün, İstanbul saati */</span>
 <span class="k">ORDER BY</span> mesafe
 <span class="k">LIMIT</span> $4                                       <span class="c">-- 50</span></div>
   <div class="kutu yesil"><p><strong>Hocaya gösterilecek nokta:</strong> <code>EXPLAIN</code> çıktısında sorgunun <em>Index Scan using …</em> satırıyla GiST indeksini kullandığı görülüyor. Yani veritabanı tüm işletmeleri tek tek hesaplamıyor; önce indeksle yakın bölgeyi daraltıyor, sonra kesin mesafeyi hesaplıyor.</p></div>
@@ -419,12 +428,15 @@
   <h3>3.4 Kritik kod 2: Aynı anda iki kişi aynı ürünü isterse</h3>
   <p>Son kalan ürüne aynı anda iki istek gelirse, klasik "önce oku, sonra yaz" yaklaşımında iki istek de stoğu 1 görür ve ikisi de düşürür; stok −1 olur. Bunu engellemek için kontrol ve düşürme <strong>tek bir atomik sorguda</strong> yapılır:</p>
   <div class="kod-baslik">backend/src/modules/rezervasyon/rezervasyon.service.ts · STOK_DUSUR_SQL</div>
-<div class="kod"><span class="k">UPDATE</span> ilan
-<span class="k">SET</span>    kalan_adet = kalan_adet - $1
-<span class="k">WHERE</span>  id = $2
-  <span class="k">AND</span>  kalan_adet &gt;= $1          <span class="c">-- yarış durumu burada engellenir</span>
-  <span class="k">AND</span>  now() &lt; teslim_bitis
-<span class="k">RETURNING</span> kalan_adet</div>
+<div class="kod"><span class="k">UPDATE</span> ilan i
+<span class="k">SET</span>    kalan_adet = i.kalan_adet - $1
+<span class="k">FROM</span>   isletme s
+<span class="k">WHERE</span>  i.id = $2 <span class="k">AND</span> s.id = i.isletme_id <span class="k">AND</span> s.onayli_mi
+  <span class="k">AND</span>  i.kalan_adet &gt;= $1          <span class="c">-- yarış durumu burada engellenir</span>
+  <span class="k">AND</span>  i.kaldirilma_zamani <span class="k">IS NULL</span>
+  <span class="k">AND</span>  i.son_tuketim_tarihi &gt;= <span class="c">/* bugün */</span>
+  <span class="k">AND</span>  i.teslim_bitis &gt; now() + make_interval(mins =&gt; $3)   <span class="c">-- 15 dk</span>
+<span class="k">RETURNING</span> i.kalan_adet</div>
   <div class="zaman">
     <div class="bas">Zaman</div><div class="bas">İstek A (Alıcı 1)</div><div class="bas">İstek B (Alıcı 2)</div>
     <div class="t">t0</div><div>UPDATE başlar, satırı <strong>kilitler</strong></div><div>UPDATE başlar, kilidi <strong>bekler</strong></div>
@@ -486,32 +498,37 @@ Başarılı: 3, reddedilen: 7, kalan stok: 0
 </section>
 
 <section>
-  <h3>3.7 API uç noktaları</h3>
+  <h3>3.7 API uç noktaları (toplam 28)</h3>
+  <p>Tüm uç noktalar <code>/api</code> altında; belgesi <code>localhost:3000/api/docs</code> adresinde (Swagger). Gruplar:</p>
   <table>
     <tr><th style="width:62mm">Uç nokta</th><th>Görevi</th><th style="width:30mm">Durum</th></tr>
+    <tr><td><code>POST /api/auth/sms</code>, <code>/sms/dogrula</code></td><td>Telefona kod gönder, kodu doğrula → JWT (7 gün)</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
     <tr><td><code>GET /api/ilanlar/yakin</code></td><td>Konuma göre en yakın ilanlar (PostGIS)</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
+    <tr><td><code>POST /api/ilanlar</code>, <code>POST /:id/fotograf</code>, <code>GET /benim</code></td><td>İlan ekleme + kural motoru, fotoğraf (en fazla 5 MB), ilanlarım</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
     <tr><td><code>POST /api/rezervasyonlar</code></td><td>Rezervasyon: kurallar, atomik stok, QR kodu, Redis sayacı</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
-    <tr><td><code>DELETE /api/rezervasyonlar/:id</code></td><td>Kullanıcı iptali, stok iadesi</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
+    <tr><td><code>DELETE /api/rezervasyonlar/:id</code>, <code>GET /benim</code></td><td>Kullanıcı iptali (stok iadesi), rezervasyonlarım</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
     <tr><td><code>POST /api/rezervasyonlar/teslim</code></td><td>İşletme QR kodu okutur; alıcı adı döndürülmez (damgalanma önlemi)</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
-    <tr><td><code>POST /api/ilanlar</code></td><td>İşletmenin ilan eklemesi + kural motoru (tarih/kategori)</td><td><span class="etiket e-plan">Planlandı</span></td></tr>
-    <tr><td><code>POST /api/auth/…</code></td><td>SMS ile giriş, JWT</td><td><span class="etiket e-plan">Planlandı</span></td></tr>
+    <tr><td><code>POST /api/rezervasyonlar/:id/degerlendirme</code></td><td>Teslimden sonra puan ya da şikâyet (7 gün içinde)</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
+    <tr><td><code>/api/kullanicilar/ben…</code> (5 uç nokta)</td><td>Profil, ihtiyaç sahibi başvurusu, bildirim ayarı, rezervasyon geçmişi</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
+    <tr><td><code>/api/isletmeler</code> (3 uç nokta)</td><td>İşletme kaydı, işletmem, aylık rapor</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
+    <tr><td><code>/api/yonetim/…</code> (9 uç nokta)</td><td>Özet, kullanıcı onay/ret/askı, işletme onayı, ilan kaldırma, şikâyetler</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
   </table>
-  <p class="not">Kimlik doğrulama tamamlanana kadar kullanıcı, geliştirme amacıyla <code>x-kullanici-id</code> HTTP başlığından okunur (<code>common/kullanici-id.decorator.ts</code>). Bu, JWT geldiğinde tek bir dosyada değiştirilecek şekilde ayrılmıştır.</p>
+  <p class="not">Kimlik artık JWT ile doğrulanıyor ve her istekte rol kontrol ediliyor. Eski geliştirme başlığı <code>x-kullanici-id</code> yalnızca geliştirmede ve ayarla açılabiliyor; üretimde her zaman kapalı. SMS şu an "sahte" sağlayıcıyla çalışıyor (kod sunucu günlüğüne yazılır); Netgsm sağlayıcısının kodu hazır, hesap açılmadı.</p>
 
   <h3>3.8 Mobile klasörü (Flutter)</h3>
   <table>
     <tr><th style="width:62mm">Dosya</th><th>Ne işe yarar</th><th style="width:30mm">Durum</th></tr>
-    <tr><td><code>lib/app.dart</code></td><td>Uygulama teması ve alt gezinme: Harita · Rezervasyonlarım · Profil</td><td><span class="etiket e-bekliyor">Doğrulama bekliyor</span></td></tr>
-    <tr><td><code>features/harita/harita_ekrani.dart</code></td><td>OpenStreetMap haritası (<code>flutter_map</code>), kullanıcı konumu, 3 km arama dairesi, işletme işaretleri, "Bu bölgede ara", "Konumuma dön", mesafeye göre sıralı liste</td><td><span class="etiket e-bekliyor">Doğrulama bekliyor</span></td></tr>
-    <tr><td><code>features/ilan/ilan_detay_ekrani.dart</code></td><td>İlan detayı; adet seçici kişi başı limit ve kalan stokla sınırlı; "Ayırt (60 dk)" butonu</td><td><span class="etiket e-bekliyor">Doğrulama bekliyor</span></td></tr>
-    <tr><td><code>data/konum_servisi.dart</code></td><td>Konum izni ve GPS (<code>geolocator</code>); izin yoksa varsayılan bölge + uyarı</td><td><span class="etiket e-bekliyor">Doğrulama bekliyor</span></td></tr>
-    <tr><td><code>data/ilan_api.dart</code></td><td>Backend'e HTTP isteği (<code>/ilanlar/yakin</code>), 8 sn zaman aşımı, hata yönetimi</td><td><span class="etiket e-bekliyor">Doğrulama bekliyor</span></td></tr>
-    <tr><td><code>models/ilan.dart</code></td><td>JSON → Dart modeli; GeoJSON [boylam, enlem] dönüşümü; UTC saatleri yerel saate çevirme</td><td><span class="etiket e-bekliyor">Doğrulama bekliyor</span></td></tr>
-    <tr><td><code>test/ilan_api_test.dart</code></td><td>Sahte HTTP istemcisiyle API isteği ve JSON çözümleme testi</td><td><span class="etiket e-bekliyor">Doğrulama bekliyor</span></td></tr>
-    <tr><td>QR gösterim ve QR okuyucu ekranları</td><td>Alıcıda QR + kalan süre sayacı (<code>qr_flutter</code>), işletmede kamera ile okutma (<code>mobile_scanner</code>)</td><td><span class="etiket e-plan">Planlandı</span></td></tr>
-    <tr><td>Kayıt ekranları</td><td>Telefon + SMS kodu ile kayıt; ihtiyaç sahibi başvurusu; işletme kaydı</td><td><span class="etiket e-plan">Planlandı</span></td></tr>
-    <tr><td>İşletme ilan ekranı</td><td>Fotoğraf, kategori, adet, son tüketim tarihi, teslim aralığı, uygunluk beyanı</td><td><span class="etiket e-plan">Planlandı</span></td></tr>
+    <tr><td><code>features/harita/harita_ekrani.dart</code></td><td>OpenStreetMap haritası (<code>flutter_map</code>), konum, 3 km arama dairesi, "Bu bölgede ara", mesafeye göre sıralı liste</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
+    <tr><td><code>features/ilan/ilan_detay_ekrani.dart</code></td><td>İlan detayı; adet seçici kişi başı limit ve kalan stokla sınırlı; "Ayırt (60 dk)"</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
+    <tr><td><code>features/rezervasyon/</code></td><td>QR kodu + 60 dk geri sayım (<code>qr_flutter</code>), Rezervasyonlarım, "Değerlendir" / "Şikâyet"</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
+    <tr><td><code>features/profil/</code></td><td>SMS ile giriş, profil, ihtiyaç sahibi başvuru formu</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
+    <tr><td><code>features/isletme/</code></td><td>İşletme paneli (aylık rapor, ilanlarım), ürün ekle (fotoğraf, kategori, adet, saat, beyan), QR okut (<code>mobile_scanner</code>)</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
+    <tr><td><code>features/degerlendirme/</code></td><td>Puan (1–5) ya da şikâyet ekranı</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
+    <tr><td><code>data/</code>, <code>models/</code></td><td>API istemcileri (ilan, işletme, kimlik, rezervasyon), oturum (JWT), konum servisi; JSON modelleri</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
+    <tr><td><code>test/</code> (5 dosya)</td><td>18 test: API, giriş, başvuru, işletme paneli, QR ve şikâyet ekranı</td><td><span class="etiket e-tamam">Tamamlandı</span></td></tr>
+    <tr><td>İşletme başvurusu ve bildirim ayarı ekranları</td><td>Sunucu uç noktaları hazır, mobil ekranları yok</td><td><span class="etiket e-plan">Yapılmadı</span></td></tr>
   </table>
+  <p class="not">Uygulama Chrome'da (Flutter web) sunucuya bağlı çalıştırıldı; Android/iPhone cihazda henüz denenmedi. Kamera ve fotoğraf izinleri Android ve iOS ayarlarına eklendi.</p>
 
   <h3>3.9 docker-compose.yml ve .env yapılandırması</h3>
   <div class="izgara iki">
@@ -529,7 +546,7 @@ Başarılı: 3, reddedilen: 7, kalan stok: 0
     ports: [<span class="s">"6379:6379"</span>]</div>
     </div>
     <div>
-      <p><code>docker compose up -d</code> ile iki servis ayağa kalkar. PostGIS imajı konum eklentisini veritabanında otomatik açar. Redis, rezervasyon süresinin dolduğunu backend'e bildirebilmesi için olay yayını açık şekilde başlatılır.</p>
+      <p><code>docker compose up -d</code> ile iki servisin ayağa kalkması amaçlanıyor (dosyanın kendisi henüz denenmedi; 2 Aralık'ta aynı imajlar <code>docker run</code> ile çalıştırıldı). PostGIS imajı konum eklentisini veritabanında otomatik açar. Redis, rezervasyon süresinin dolduğunu backend'e bildirebilmesi için olay yayını açık şekilde başlatılır.</p>
       <p><code>.env</code> dosyası depoya konmaz (gizli bilgiler içerebilir); <code>backend/.env.example</code> kopyalanarak oluşturulur: <code>cp .env.example .env</code></p>
     </div>
   </div>
@@ -537,15 +554,19 @@ Başarılı: 3, reddedilen: 7, kalan stok: 0
     <tr><th style="width:52mm">Değişken</th><th>Anlamı</th></tr>
     <tr><td><code>PORT</code></td><td>API portu (varsayılan 3000)</td></tr>
     <tr><td><code>DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME</code></td><td>PostgreSQL bağlantısı</td></tr>
-    <tr><td><code>DB_SYNC</code></td><td><code>true</code> ise tablolar entity'lerden otomatik oluşturulur (yalnızca geliştirme)</td></tr>
+    <tr><td><code>DB_MIGRATION_CALISTIR</code></td><td>Sunucu açılırken migration'ları çalıştırır (tablolar migration ile kurulur)</td></tr>
     <tr><td><code>REDIS_HOST, REDIS_PORT</code></td><td>Redis bağlantısı</td></tr>
     <tr><td><code>REZERVASYON_SURESI_SN</code></td><td>Teslim süresi; varsayılan 3600 (60 dk). Canlı demoda 30 sn verilebilir</td></tr>
+    <tr><td><code>JWT_SECRET, JWT_SURESI</code></td><td>Giriş anahtarı ve süresi (gerçek değer yalnızca .env'de)</td></tr>
+    <tr><td><code>SMS_SAGLAYICI</code></td><td><code>sahte</code> (geliştirme) ya da <code>netgsm</code></td></tr>
+    <tr><td><code>FCM_HIZMET_HESABI</code></td><td>Firebase hizmet hesabı dosyası (depoya konmaz); boşsa bildirim gönderilmez</td></tr>
   </table>
 </section>
 
 <section>
   <h3>3.10 Test sonuçları</h3>
-  <p>Backend testleri yerel PostgreSQL 16 + PostGIS 3.4 üzerinde, örnek verilerle (<code>npm run seed</code>) gerçek HTTP istekleri gönderilerek yapıldı.</p>
+  <div class="kutu yesil"><p><strong>Otomatik testler (2 Aralık 2026'da tekrar çalıştırıldı):</strong> sunucuda <strong>14 dosyada 143 test</strong> (birim + uçtan uca), mobilde <strong>5 dosyada 18 test</strong>; hepsi geçti. Sunucu testleri Elif'in bilgisayarında Docker'daki PostGIS + Redis ile, mobil testler Flutter 3.50.1 ile çalıştı.</p></div>
+  <p>Aşağıdaki tablo, ilk sürümde yerel PostgreSQL 16 + PostGIS 3.4 üzerinde örnek verilerle (<code>npm run seed</code>) elle yapılan denemeleri ve son durumlarını gösterir.</p>
   <table>
     <tr><th>Test</th><th>Beklenen</th><th style="width:30mm">Sonuç</th></tr>
     <tr><td>Bağcılar, 3 km yakın ilanlar</td><td>4 ilan, mesafeye göre: 312 m, 312 m, 554 m, 837 m</td><td><span class="etiket e-tamam">Geçti</span></td></tr>
@@ -562,10 +583,11 @@ Başarılı: 3, reddedilen: 7, kalan stok: 0
     <tr><td>İşletme hesabıyla rezervasyon, başlıksız istek</td><td>403, 401</td><td><span class="etiket e-tamam">Geçti</span></td></tr>
     <tr><td>Süre dolumu (veritabanı taraması)</td><td>3 rezervasyon <code>suresi_doldu</code>, stok 3'e döner, ihlal +1</td><td><span class="etiket e-tamam">Geçti</span></td></tr>
     <tr><td>3. ihlalde askı</td><td>7 gün askı (6 Kasım 2026'ya kadar), sayaç sıfırlanır</td><td><span class="etiket e-tamam">Geçti</span></td></tr>
-    <tr><td>Süre dolumu (Redis expired olayı)</td><td>Günlükte "Süresi doldu (redis)"</td><td><span class="etiket e-bekliyor">Çalıştırılmadı</span></td></tr>
-    <tr><td>Flutter widget ve API testleri</td><td><code>flutter test</code></td><td><span class="etiket e-bekliyor">Çalıştırılmadı</span></td></tr>
+    <tr><td>Süre dolumu (Redis expired olayı, 2 Aralık, Docker)</td><td>Günlükte "Süresi doldu (redis)", stok 11 → 12, alıcıya 1 ihlal</td><td><span class="etiket e-tamam">Geçti</span></td></tr>
+    <tr><td>Flutter testleri</td><td><code>flutter test</code>: 18/18</td><td><span class="etiket e-tamam">Geçti</span></td></tr>
+    <tr><td>Kural motoru, giriş, yetki, profil, yönetim, değerlendirme, fotoğraf, bildirim</td><td><code>npm test</code>: 143/143</td><td><span class="etiket e-tamam">Geçti</span></td></tr>
   </table>
-  <div class="kutu turuncu"><p><strong>Doğrulama bekleyenler:</strong> Geliştirme makinesine (macOS 13) Redis ve Flutter henüz kurulamadığı için Redis olay yolu ve mobil kod çalıştırılamadı. Redis için Docker kurulumu (<code>docker compose up -d</code>), mobil için Flutter SDK kurulumu sonraki adımdır. Redis olay yolu çalışmasa bile süre takibi veritabanı taramasıyla en geç 1 dakika gecikmeyle yapılır.</p></div>
+  <div class="kutu turuncu"><p><strong>Redis canlı denemesi (2 Aralık 2026):</strong> Rezervasyon oluşunca Redis'te <code>rezervasyon:&lt;id&gt;</code> anahtarı ~60 dk ömürle oluştu (PTTL 3596227 ms). Ömrü <code>PEXPIRE</code> ile 3 saniyeye indirildi; süre dolunca sunucu "Süresi doldu (redis): &lt;id&gt;, stok iade edildi" yazdı, stok 11'den 12'ye döndü, alıcıya 1 ihlal yazıldı. <strong>Henüz denenmeyenler:</strong> gerçek SMS ve Firebase bildirimi (hesap yok), Android/iPhone cihaz, <code>docker-compose.yml</code> dosyasının kendisi.</p></div>
 
   <h3>3.11 Hocaya canlı gösterim adımları</h3>
   <table>
@@ -578,6 +600,8 @@ Başarılı: 3, reddedilen: 7, kalan stok: 0
     <tr><td>6</td><td><code>rezervasyon.service.ts</code> → <code>STOK_DUSUR_SQL</code></td><td>Atomik UPDATE ve açıklama yorumu</td></tr>
     <tr><td>7</td><td><code>node scripts/yaris-testi.mjs</code></td><td>"Başarılı: 3, reddedilen: 7, kalan stok: 0"</td></tr>
     <tr><td>8</td><td><code>rezervasyon-suresi.service.ts</code></td><td>Redis abonesi + yedek tarama; durum diyagramı (Bölüm 3.5)</td></tr>
+    <tr><td>9</td><td><code>cd mobile &amp;&amp; flutter run -d chrome</code></td><td>Harita, SMS ile giriş (<code>123456</code>), ayırt → QR, işletme paneli</td></tr>
+    <tr><td>10</td><td><code>localhost:3000/yonetim</code></td><td>Yönetim paneli: onay bekleyenler, kullanıcılar, işletmeler, ilanlar, şikâyetler</td></tr>
   </table>
   <p class="not">Not: Seed betiği tüm tabloları boşaltır; yarış testi her çalıştırmadan önce seed yeniden çalıştırılmalıdır.</p>
 </section>
@@ -585,176 +609,183 @@ Başarılı: 3, reddedilen: 7, kalan stok: 0
 <!-- ============ 4. KONUŞMA AKIŞI ============ -->
 <section class="bolum">
   <div class="ust-etiket">Bölüm 4</div>
-  <h2>Sunum Konuşma Akışı</h2>
-  <p class="giris">19 slaytlık sunum için slayt slayt konuşmacı, yaklaşık süre ve anlatım metni. Toplam süre canlı gösterim dahil yaklaşık <strong>20 dakika</strong>. Metinler ezberlenmek için değil, akışı yönlendirmek için yazıldı; kendi cümlelerinizle anlatmanız daha doğal olur.</p>
+  <h2>Final Sunumu Konuşma Akışı</h2>
+  <p class="giris">3 Aralık 2026 final sunumu (<code>docs/GunSonu_Final_Sunum.pdf</code>, 22 slayt) için slayt slayt konuşmacı ve anlatım metni. Konuşmacı her slaytın sol üstünde yazıyor. Metinler ezberlenmek için değil, akışı yönlendirmek için yazıldı; kendi cümlelerinizle anlatmanız daha doğal olur.</p>
 
   <table>
-    <tr><th>Bölüm</th><th style="width:28mm">Slaytlar</th><th style="width:28mm">Konuşmacı</th><th style="width:20mm">Süre</th></tr>
-    <tr><td>Açılış</td><td>1–2</td><td><span class="etiket e-imran">İmran</span></td><td>1 dk</td></tr>
-    <tr><td>Problem, çözüm ve kurallar</td><td>3–8</td><td><span class="etiket e-elif">Elif</span></td><td>6 dk</td></tr>
-    <tr><td>Teknik mimari ve kritik problemler</td><td>9–11</td><td><span class="etiket e-imran">İmran</span></td><td>4 dk</td></tr>
-    <tr class="vurgu"><td>Canlı kod gösterimi</td><td>11'den sonra</td><td><span class="etiket e-imran">İmran</span></td><td>3 dk</td></tr>
-    <tr><td>Arayüz ve pazar</td><td>12–13</td><td><span class="etiket e-elif">Elif</span></td><td>2 dk</td></tr>
-    <tr><td>Yasal çerçeve, plan ve takip</td><td>14–16</td><td><span class="etiket e-imran">İmran</span></td><td>2,5 dk</td></tr>
-    <tr><td>Etki ve kapanış</td><td>17–18</td><td><span class="etiket e-elif">Elif</span></td><td>1,5 dk</td></tr>
-    <tr><td>Sorular</td><td>19 (yedek)</td><td><span class="etiket e-ikisi">İkisi</span></td><td>—</td></tr>
+    <tr><th>Bölüm</th><th style="width:28mm">Slaytlar</th><th style="width:32mm">Konuşmacı</th></tr>
+    <tr><td>Kapak ve kısa özet</td><td>1–2</td><td><span class="etiket e-elif">Elif</span></td></tr>
+    <tr><td>İlk sunumdan son hâle: plan ve gerçekleşen</td><td>3–4</td><td><span class="etiket e-imran">İmran</span></td></tr>
+    <tr><td>Kullanıcı rolleri ve uygulama akışı</td><td>5–6</td><td><span class="etiket e-elif">Elif</span></td></tr>
+    <tr><td>Mimari, teknolojiler, veri modeli, 3 algoritma</td><td>7–12</td><td><span class="etiket e-imran">İmran</span></td></tr>
+    <tr><td>Gıda güvenliği, adil dağıtım, ekranlar</td><td>13–16</td><td><span class="etiket e-elif">Elif</span></td></tr>
+    <tr><td>Yönetim paneli, testler, proje yönetimi, eksikler</td><td>17–20</td><td><span class="etiket e-imran">İmran</span></td></tr>
+    <tr class="vurgu"><td>Canlı demo</td><td>21</td><td><span class="etiket e-ikisi">Elif &amp; İmran</span></td></tr>
+    <tr><td>Sonuç</td><td>22</td><td><span class="etiket e-elif">Elif</span></td></tr>
   </table>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">1</span><span class="ad">Kapak: GünSonu</span><span class="etiket e-imran">İmran</span><span class="sure">30 sn</span></div>
+    <div class="slayt-bas"><span class="slayt-no">1</span><span class="ad">Kapak</span><span class="etiket e-elif">Elif</span></div>
     <div class="slayt-ic">
-      <p class="soz imran-soz">"Merhaba hocam, merhaba arkadaşlar. Ben İmran Özev, bu da proje ortağım Elif Selay Yener. Bugün size GünSonu'nu anlatacağız: market ve fırınların gün sonunda kalan, tüketimi güvenli ürünlerini konum tabanlı bir mobil uygulamayla ihtiyaç sahiplerine ulaştıran bir platform."</p>
+      <p class="soz">"Merhaba hocam, ben Elif Selay Yener, bu da proje ortağım İmran Özev. Bugün GünSonu'nun final hâlini anlatacağız. İlk sunumda planladığımız sistem artık çalışıyor: fırın ürün ekliyor, sunucu kuralları denetliyor, ihtiyaç sahibi haritadan ayırtıp QR koduyla teslim alıyor."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">2</span><span class="ad">İçindekiler</span><span class="etiket e-imran">İmran</span><span class="sure">30 sn</span></div>
+    <div class="slayt-bas"><span class="slayt-no">2</span><span class="ad">Kısa özet</span><span class="etiket e-elif">Elif</span></div>
     <div class="slayt-ic">
-      <p class="soz imran-soz">"Sunumu iki bölümde yapacağız. İlk bölümde Elif problemi, çözümümüzü ve uyguladığımız kuralları anlatacak. İkinci bölümde ben teknik mimariyi, iki kritik teknik problemi ve bunları kodda nasıl çözdüğümüzü göstereceğim; arada kısa bir canlı gösterim de yapacağız."</p>
-      <p class="gecis"><b>Geçiş:</b> "Elif, problemle başlayalım."</p>
+      <p class="soz">"Fırın ve marketlerde gün sonunda kalan ama hâlâ yenebilir ürünler çöpe gidiyor. GünSonu bu ürünleri yakındaki, kurum onaylı ihtiyaç sahiplerine ücretsiz ulaştırıyor. Sistemin üç parçası var: mobil uygulama, sunucu ve kurumun yönetim paneli."</p>
+      <p class="gecis"><b>Geçiş:</b> "Planladıklarımızdan neleri yaptığımızı İmran anlatacak."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">3</span><span class="ad">Problem: Her akşam yenebilecek gıda çöpe gidiyor</span><span class="etiket e-elif">Elif</span><span class="sure">1,5 dk</span></div>
+    <div class="slayt-bas"><span class="slayt-no">3</span><span class="ad">Planladıklarımız ve yaptıklarımız</span><span class="etiket e-imran">İmran</span></div>
     <div class="slayt-ic">
-      <p class="soz">"Fırın ve marketlerde son tüketim gününe gelen ya da ertesi gün satılamayacak ürünler, tüketimi güvenli olsa bile çoğunlukla imha ediliyor. Türkiye'de yıllık gıda kaybı ve israfının yaklaşık 18 milyon ton olduğu tahmin ediliyor ve her gün yaklaşık 4,9 milyon ekmeğin çöpe gittiği düşünülüyor. Öte yandan aynı mahallede bu gıdaya ihtiyaç duyan aileler var. Sorun şu: ikisini hızlı ve düzenli şekilde buluşturan bir kanal yok."</p>
-      <ul><li>Vurgu: UNEP'e göre israfın büyük kısmı <strong>perakende ve tüketim</strong> aşamasında, yani tam hedeflediğimiz noktada.</li></ul>
+      <p class="soz imran-soz">"İlk sunumdaki planın büyük kısmını yaptık: haritada yakındaki ürünler, fotoğraflı ilan, kural motoru, anında stok düşen rezervasyon, QR ile teslim, kurum onayı ve limitler, aylık rapor ve yönetim paneli. Yönetim panelini React yerine sade HTML ve JavaScript ile yazdık; ayrı kurulum gerektirmiyor."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">4</span><span class="ad">Çözüm önerimiz: GünSonu</span><span class="etiket e-elif">Elif</span><span class="sure">1 dk</span></div>
+    <div class="slayt-bas"><span class="slayt-no">4</span><span class="ad">Kısmen yapılanlar ve yapılmayanlar</span><span class="etiket e-imran">İmran</span></div>
     <div class="slayt-ic">
-      <p class="soz">"GünSonu'nda işletme, akşam elinde kalan ürünü birkaç dokunuşla uygulamaya ekliyor. Kurum tarafından doğrulanmış ihtiyaç sahibi, haritada kendisine yakın noktaları görüyor, ürünü ayırtıyor ve belirtilen saatte gidip ücretsiz teslim alıyor. Dört temel özelliğimiz var: konum tabanlı listeleme, gerçek zamanlı stok, yalnızca güvenli ürünler ve QR ile teslim."</p>
-      <ul><li>Üç hedef: israfı azaltmak, onurlu ve hızlı erişim, işletme için 30 saniyenin altında ilan.</li></ul>
+      <p class="soz imran-soz">"SMS ile giriş çalışıyor ama deneme SMS'iyle; gerçek SMS ve anlık bildirim için kod hazır, Netgsm ve Firebase hesapları açılmadı. 60 dakikalık Redis sayacını 2 Aralık'ta Docker'da canlı denedik. Uygulamayı tarayıcıda gerçek sunucuyla denedik ama telefona kurmadık. Bulutta yayın, pilot ve kuralların panelden değiştirilmesi yapılmadı."</p>
+      <p class="gecis"><b>Geçiş:</b> "Kullanıcı tarafını Elif anlatacak."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">5</span><span class="ad">Paydaşlar: Üç kullanıcı rolü</span><span class="etiket e-elif">Elif</span><span class="sure">1 dk</span></div>
+    <div class="slayt-bas"><span class="slayt-no">5</span><span class="ad">Kullanıcı rolleri</span><span class="etiket e-elif">Elif</span></div>
     <div class="slayt-ic">
-      <p class="soz">"Sistemde üç rol var. Bağışçı olan işletme ilan oluşturuyor ve teslimde QR kodu okutuyor. Alıcı olan ihtiyaç sahibi yakındaki ilanları görüp rezervasyon yapıyor. Denetleyici olan belediye, gıda bankası ya da STK ise ihtiyaç sahibi başvurularını onaylıyor ve kural ihlallerinde hesapları askıya alıyor. Bu son rol önemli; çünkü sistemin gerçekten ihtiyacı olana hizmet etmesini bu sağlıyor."</p>
+      <p class="soz">"Üç rol var. İhtiyaç sahibi telefonla giriş yapıyor, kurum ve ilçe bilgisiyle başvuruyor; belge istemiyoruz. Onaylanınca ayırtıyor ve teslimden sonra puan ya da şikâyet bırakabiliyor. İşletme ürün ekliyor, QR okutup teslimi kaydediyor. Kurum ise başvuruları ve işletmeleri onaylıyor, kurala aykırı ilanı kaldırıyor."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">6</span><span class="ad">Uygulama nasıl çalışır?</span><span class="etiket e-elif">Elif</span><span class="sure">1 dk</span></div>
+    <div class="slayt-bas"><span class="slayt-no">6</span><span class="ad">Uygulama akışı</span><span class="etiket e-elif">Elif</span></div>
     <div class="slayt-ic">
-      <p class="soz">"Akış beş adımdan oluşuyor: ilan, kontrol, yayın, rezervasyon ve teslim. Burada iki noktaya dikkat çekmek istiyorum. Birincisi, rezervasyon yapıldığı anda stok düşüyor ve 60 dakikalık bir süre başlıyor. Kullanıcı bu sürede gelmezse rezervasyon otomatik iptal oluyor ve ürün tekrar listeye dönüyor. İkincisi, işletmenin kapanış saatinden sonra ilan kendiliğinden yayından kalkıyor."</p>
-      <p class="gecis"><b>Not:</b> 60 dakika kuralının kodda nasıl çalıştığını İmran 11. slaytta gösterecek.</p>
+      <p class="soz">"Beş adım var: ilan, kontrol, yayın, rezervasyon ve teslim. Ayırtılınca stok hemen düşüyor ve 60 dakika başlıyor. Kişi gelmezse stok geri dönüyor ve kişiye bir ihlal yazılıyor; üç ihlalde 7 gün askı. Vazgeçerse iptal edebiliyor, ceza yok."</p>
+      <p class="gecis"><b>Geçiş:</b> "Bunun arka planını İmran anlatacak."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">7</span><span class="ad">Gıda güvenliği: Hangi ürünler paylaşılabilir?</span><span class="etiket e-elif">Elif</span><span class="sure">1 dk</span></div>
+    <div class="slayt-bas"><span class="slayt-no">7</span><span class="ad">Sistem mimarisi</span><span class="etiket e-imran">İmran</span></div>
     <div class="slayt-ic">
-      <p class="soz">"Temel ilkemiz şu: tarihi geçmiş hiçbir ürün sisteme girmez. Unlu mamuller, kremasız kuru pasta, son tüketim tarihi bugün ya da yarın olan açılmamış paketli ürünler, görünümü kusurlu ama bozulmamış meyve-sebze ve soğuk zinciri korunmuş süt ürünlerini kabul ediyoruz. Çiğ et, kremalı tatlılar ve pişmiş yemekler gibi riskli ürünler ise kapsam dışında. Bu kuralları kodda da uyguluyoruz: yalnızca kabul edilen kategoriler tanımlı ve tarihi geçen ilanlar sorgularda hiç listelenmiyor."</p>
+      <p class="soz imran-soz">"Mobil uygulama Flutter ile, yönetim paneli web ile yazıldı; ikisi de NestJS sunucusuna bağlanıyor. Sunucu girişte JWT veriyor ve her istekte yetkiyi kontrol ediyor. Veriler PostgreSQL ve PostGIS'te, 60 dakika sayacı Redis'te. Harita OpenStreetMap'ten geliyor."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">8</span><span class="ad">Adil dağıtım</span><span class="etiket e-elif">Elif</span><span class="sure">1 dk</span></div>
+    <div class="slayt-bas"><span class="slayt-no">8</span><span class="ad">Teknoloji seçimleri</span><span class="etiket e-imran">İmran</span></div>
     <div class="slayt-ic">
-      <p class="soz">"Ürünlerin gerçekten ihtiyacı olana ulaşması için kullanıcılar telefonla kayıt olup başvuru yapıyor; başvuruyu iş birliği yaptığımız kurum onaylıyor. Kötüye kullanıma karşı da kurallarımız var: günde en fazla 2 rezervasyon, işletmenin belirlediği kişi başı adet sınırı, 60 dakikalık teslim süresi ve aynı ilana tekrar başvuru yasağı. Üç kez gelinmeyen rezervasyon 7 günlük askıya yol açıyor. Bu kuralların hepsi backend'de kodlandı ve test edildi."</p>
-      <p class="gecis"><b>Geçiş:</b> "Bu kuralların teknik olarak nasıl hayata geçtiğini İmran anlatacak."</p>
+      <p class="soz imran-soz">"Flutter tek kodla Android, iPhone ve web veriyor; uygulamayı telefona kurmadan tarayıcıda deneyebildik. PostgreSQL'in satır kilidi aynı anda gelen istekleri doğru sıraya sokuyor. PostGIS konum sorusunu indeksle hızlı cevaplıyor, Redis'te bir kayda süre verilebiliyor."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">9</span><span class="ad">Sistem mimarisi</span><span class="etiket e-imran">İmran</span><span class="sure">1,5 dk</span></div>
+    <div class="slayt-bas"><span class="slayt-no">9</span><span class="ad">Veri modeli</span><span class="etiket e-imran">İmran</span></div>
     <div class="slayt-ic">
-      <p class="soz imran-soz">"Mimarimizde iki istemci var: Flutter ile yazılan mobil uygulama ve React ile yazılacak kurum paneli. İkisi de NestJS ile yazdığımız sunucuya bağlanıyor. Veri tarafında PostgreSQL ve konum eklentisi PostGIS, rezervasyon süre sayacı için Redis kullanıyoruz. Bu seçimlerin nedenleri: Flutter tek kodla iki platformu karşılıyor; PostGIS 'bana en yakın noktalar' sorusunu veritabanında indeksli olarak cevaplıyor; Redis ise anahtarlara ömür verebildiği için süresi dolan rezervasyonları düşürmek için ideal."</p>
+      <p class="soz imran-soz">"Beş ana tablomuz var: kullanıcı, işletme, ilan, rezervasyon ve değerlendirme. Aynı kişi aynı ilana bir kez başvurabiliyor. Stoğun eksiye düşmesini ve puanın 1–5 dışına çıkmasını veritabanı da kendisi engelliyor; yani kodda hata olsa bile kural korunuyor."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">10</span><span class="ad">Veritabanı tasarımı</span><span class="etiket e-imran">İmran</span><span class="sure">1 dk</span></div>
+    <div class="slayt-bas"><span class="slayt-no">10</span><span class="ad">Algoritma: konum</span><span class="etiket e-imran">İmran</span></div>
     <div class="slayt-ic">
-      <p class="soz imran-soz">"Beş tablomuz var: Kullanıcı, İşletme, İlan, Rezervasyon ve Değerlendirme. Burada en önemli alan, işletmenin konumu: bunu geography tipinde bir nokta olarak tutuyoruz ve üzerine uzamsal indeks koyuyoruz. Bazı kuralları doğrudan veritabanına da koyduk: kalan adet sıfırın altına inemez, bir kullanıcı aynı ilana iki kez rezervasyon yapamaz, puan 1 ile 5 arasında olmak zorunda. Yani kodda bir hata olsa bile veritabanı bu kuralları korur."</p>
+      <p class="soz imran-soz">"Telefon konumunu gönderiyor, PostGIS 3 km içindeki işletmeleri dünyanın eğriliğini hesaba katarak metre cinsinden buluyor ve yakından uzağa sıralıyor. Konum indeksi sayesinde tüm işletmeler tek tek taranmıyor. Listede yalnızca onaylı işletmelerin, stoğu kalmış, tarihi geçmemiş ve teslimine en az 15 dakika kalmış ilanları çıkıyor."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">11</span><span class="ad">İki kritik teknik problem</span><span class="etiket e-imran">İmran</span><span class="sure">1,5 dk</span></div>
+    <div class="slayt-bas"><span class="slayt-no">11</span><span class="ad">Algoritma: aynı anda istek</span><span class="etiket e-imran">İmran</span></div>
     <div class="slayt-ic">
-      <p class="soz imran-soz">"Projenin teknik olarak en zor iki sorusu bunlar. Birincisi: binlerce işletme arasından bana en yakın olanları hızlıca nasıl bulurum? Mesafeyi Haversine formülüyle hesaplıyoruz, ama bunu her işletme için tek tek yapmak yerine PostGIS'in ST_DWithin fonksiyonuyla indeks üzerinden yapıyoruz. İkincisi: son kalan ürünü aynı anda iki kişi isterse ne olur? Stok kontrolü ile stok düşürmeyi tek bir atomik UPDATE sorgusunda birleştirdik. Koşul sağlanmazsa güncelleme olmuyor ve kullanıcıya 'ürün tükendi' dönüyor. Sözle anlatmak yerine bunu size canlı göstermek istiyorum."</p>
-    </div>
-  </div>
-
-  <div class="slayt demo">
-    <div class="slayt-bas"><span class="slayt-no">▶</span><span class="ad">Canlı kod gösterimi</span><span class="etiket e-imran" style="background:#fff">İmran</span><span class="sure">3 dk</span></div>
-    <div class="slayt-ic">
-      <p><strong>Hazırlık (sunumdan önce):</strong> veritabanı ve sunucu çalışır durumda, <code>npm run seed</code> çalıştırılmış, editörde <code>ilan.service.ts</code> ve <code>rezervasyon.service.ts</code> açık, terminal hazır.</p>
-      <ol>
-        <li><strong>Konum sorgusu:</strong> tarayıcıda <code>/api/ilanlar/yakin</code> adresini aç. <span class="soz imran-soz" style="display:inline; border:0; padding:0">"Bağcılar'da bir noktadayız; sonuçlar 312, 554, 837 metre diye sıralı geliyor. Kadıköy'deki işletme ve onaysız işletme listede yok."</span></li>
-        <li><strong>Kod:</strong> <code>ilan.service.ts</code>'teki sorguyu göster; <code>ST_DWithin</code> ve iş kuralı satırlarını işaret et.</li>
-        <li><strong>Yarış testi:</strong> <code>rezervasyon.service.ts</code>'te <code>STOK_DUSUR_SQL</code>'i göster, ardından <code>node scripts/yaris-testi.mjs</code> çalıştır. <span class="soz imran-soz" style="display:inline; border:0; padding:0">"10 kişi aynı anda, stoğu 3 olan ürünü istiyor. Tam 3 kişi alıyor, 7 kişi 'ürün tükendi' cevabı alıyor ve stok sıfırda kalıyor; asla eksiye düşmüyor."</span></li>
-        <li><strong>60 dk mantığı:</strong> <code>rezervasyon-suresi.service.ts</code>'i göster. <span class="soz imran-soz" style="display:inline; border:0; padding:0">"Rezervasyon Redis'e 60 dakikalık ömürle yazılıyor; süre dolunca Redis bize haber veriyor, biz de stoğu geri ekliyoruz. Redis'in bildirimi kaybolursa diye dakikada bir veritabanını da tarıyoruz."</span></li>
-      </ol>
-      <p class="gecis"><b>Yedek plan:</b> Canlı gösterim aksarsa Bölüm 3.6'daki gerçek test çıktısı ekranda gösterilir. <b>Geçiş:</b> "Peki kullanıcı bunları nasıl görüyor? Elif, arayüzlere geçelim."</p>
+      <p class="soz imran-soz">"Stok kontrolü ve stoğu düşürme tek bir veritabanı komutunda. İkinci istek sırasını bekliyor ve güncel stoğu görüyor. 10 kişiyle aynı anda denedik: stok 3'tü, 3 kişi aldı, 7 kişi 'tükendi' cevabı aldı, stok eksiye düşmedi."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">12</span><span class="ad">Uygulama ekranları (taslak)</span><span class="etiket e-elif">Elif</span><span class="sure">1 dk</span></div>
+    <div class="slayt-bas"><span class="slayt-no">12</span><span class="ad">Algoritma: süre</span><span class="etiket e-imran">İmran</span></div>
     <div class="slayt-ic">
-      <p class="soz">"Dört temel ekranımız var. Harita ekranında kullanıcı yakınındaki ilanları hem haritada hem mesafeye göre sıralı listede görüyor. İlan detayında adet seçip 'Ayırt' diyor. Ardından teslim kodu ekranında QR kodunu ve kalan süreyi görüyor. İşletme tarafında ise yeni ilan ekranı var: kategori, adet, son tüketim tarihi, teslim aralığı ve 'tüketime uygundur' beyanı. Harita ve ilan detayı ekranlarını Flutter'da kodladık ve harita backend'deki konum sorgusuna bağlandı; QR ve işletme ekranları sıradaki geliştirme adımımız."</p>
+      <p class="soz imran-soz">"Her rezervasyon için Redis'e 60 dakikalık bir sayaç yazıyoruz. Süre dolunca Redis haber veriyor, rezervasyon düşüyor ve stok geri geliyor. Redis'in haberi kaybolursa diye sunucu dakikada bir veritabanını da kontrol ediyor; ikisi aynı anda çalışsa bile stok bir kez iade ediliyor. Redis yolunu Docker'da canlı denedik."</p>
+      <p class="gecis"><b>Geçiş:</b> "Kuralları Elif anlatacak."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">13</span><span class="ad">Benzer uygulamalar ve farkımız</span><span class="etiket e-elif">Elif</span><span class="sure">1 dk</span></div>
+    <div class="slayt-bas"><span class="slayt-no">13</span><span class="ad">Gıda güvenliği kuralları</span><span class="etiket e-elif">Elif</span></div>
     <div class="slayt-ic">
-      <p class="soz">"Too Good To Go fazla ürünü indirimli satıyor, yani ihtiyaç sahibi odaklı değil. Olio komşular arası paylaşım yapıyor. Gıda bankaları ihtiyaç sahibi odaklı ama merkezi depo üzerinden çalışıyor; birkaç saat içinde bozulabilecek gün sonu ürünleri için bu süreç yavaş kalıyor. Askıda ekmek ise güzel bir gelenek ama dijital değil. GünSonu ürünü raftan çıktığı noktada, aynı akşam, en yakındaki doğrulanmış ihtiyaç sahibine ücretsiz ulaştırıyor."</p>
-      <p class="gecis"><b>Geçiş:</b> "Bunun yasal tarafını ve proje planını İmran anlatacak."</p>
+      <p class="soz">"Sunucu kurala uymayan ilanı yayınlamıyor. Tarihi geçmiş ürün giremiyor; paketli ürünün son tüketimi bugün ya da yarın, süt ürününün bugün olmalı ve en geç 2 saatte teslim edilmeli. Teslim aralığı en az 15 dakika, en fazla 12 saat ve kapanış saatini geçemiyor. 'Tüketime uygundur' beyanı zorunlu. İşletme bütün hataları aynı anda görüyor."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">14</span><span class="ad">Mevzuat uyumu ve risk yönetimi</span><span class="etiket e-imran">İmran</span><span class="sure">1 dk</span></div>
+    <div class="slayt-bas"><span class="slayt-no">14</span><span class="ad">Adil dağıtım ve kişisel veri</span><span class="etiket e-elif">Elif</span></div>
     <div class="slayt-ic">
-      <p class="soz imran-soz">"Türkiye'de gıda bankacılığı yapan dernek ve vakıflara yapılan bağışlar vergi matrahından indirilebiliyor ve KDV'den istisna. Bu avantaj bağışın bir kurum aracılığıyla yapılmasına bağlı olduğu için platformu bir gıda bankası ya da belediyeyle ortak işletmeyi öneriyoruz. Risk tarafında; gıda güvenliği için tarih ve kategori kontrolleri, kötüye kullanım için kurum onayı ve limitler, KVKK için asgari veri ve açık rıza kullanıyoruz. Damgalanmayı önlemek için de teslimde alıcının adı işletmeye hiç gösterilmiyor; bu kodda da böyle."</p>
+      <p class="soz">"Kurum onayı olmadan ayırtma yok, günde en fazla 2 rezervasyon var, aynı ilana bir kez başvurulabiliyor, 3 kez gelmeyen 7 gün askıya alınıyor. KVKK için başvuruda belge istemiyoruz, aydınlatma onayı zorunlu, işletme alıcının adını görmüyor ve bildirim konumu yaklaşık 1 km'ye yuvarlanıyor."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">15</span><span class="ad">Çalışma takvimi</span><span class="etiket e-imran">İmran</span><span class="sure">45 sn</span></div>
+    <div class="slayt-bas"><span class="slayt-no">15</span><span class="ad">Ekranlar: ihtiyaç sahibi</span><span class="etiket e-elif">Elif</span></div>
     <div class="slayt-ic">
-      <p class="soz imran-soz">"Ekim'de analiz, Kasım'da tasarım; Aralık'tan itibaren sunucu ve mobil geliştirme paralel ilerliyor. Mart'ta test, Nisan'da bir mahallede 5 ila 10 işletmeyle pilot uygulama yapmayı planlıyoruz. Teknik riski en yüksek iki parçayı, yani konum sorgusunu ve rezervasyon mantığını, takvimin önüne çekip erkenden kodladık."</p>
+      <p class="soz">"İhtiyaç sahibi haritada yakındaki ürünleri mesafeye göre görüyor, ürün detayında adet seçip ayırtıyor, QR kodunu ve 60 dakikalık geri sayımı görüyor, teslimden sonra puan ya da şikâyet bırakıyor."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">16</span><span class="ad">Proje takibi: Notion ve GitHub</span><span class="etiket e-imran">İmran</span><span class="sure">45 sn</span></div>
+    <div class="slayt-bas"><span class="slayt-no">16</span><span class="ad">Ekranlar: işletme</span><span class="etiket e-elif">Elif</span></div>
     <div class="slayt-ic">
-      <p class="soz imran-soz">"Proje yönetimini ortak bir Notion sayfasında yürütüyoruz: roller, yol haritası, görev panosu, teknik kararlar ve toplantı notları burada. Kod tarafında ise ortak bir GitHub deposu kullanıyoruz; her özelliği ayrı ve açıklayıcı commit'lerle ekliyoruz, böylece kimin neyi ne zaman yaptığı izlenebiliyor."</p>
-      <p class="gecis"><b>Geçiş:</b> "Son olarak projenin etkisini Elif anlatacak."</p>
+      <p class="soz">"İşletme panelinde aylık rapor ve ilanlar var. Ürün eklerken kurala uymayan ilan nedenleriyle reddediliyor. Teslimde işletme QR kodu okutuyor ve teslim kaydediliyor."</p>
+      <p class="gecis"><b>Geçiş:</b> "Kurumun ekranını İmran gösterecek."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">17</span><span class="ad">Beklenen etki</span><span class="etiket e-elif">Elif</span><span class="sure">1 dk</span></div>
+    <div class="slayt-bas"><span class="slayt-no">17</span><span class="ad">Yönetim paneli</span><span class="etiket e-imran">İmran</span></div>
     <div class="slayt-ic">
-      <p class="soz">"Projenin çevresel, sosyal ve ekonomik üç katkısı var: gıda ve onu üretmek için harcanan kaynak boşa gitmiyor, ihtiyaç sahipleri mahallelerinde onurlu şekilde gıdaya ulaşıyor, işletmeler de imha maliyetinden kurtuluyor. Bir varsayım yapalım: bir ilçede 50 fırın her akşam ortalama 15 ekmek paylaşırsa günde 750, ayda yaklaşık 22.500 ekmek kurtarılır. Başarımızı kurtarılan ürün miktarı, rezervasyonların teslime dönüşme oranı, aktif kullanıcı sayısı ve ortalama teslim mesafesiyle ölçeceğiz."</p>
-      <ul><li>Vurgu: 750 ve 22.500 rakamları <strong>varsayım</strong>; ölçülmüş değer değil.</li></ul>
+      <p class="soz imran-soz">"Kurum localhost:3000/yonetim adresinden giriyor. Onay bekleyen başvuruları onaylıyor ya da reddediyor, kullanıcıyı askıya alabiliyor, işletmeleri onaylıyor. Kaldırılan ilan haritadan çıkıyor ve bekleyen rezervasyonlar cezasız iptal oluyor. Şikâyetler okunup 'incelendi' diye kapatılıyor."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">18</span><span class="ad">Sonuç</span><span class="etiket e-elif">Elif</span><span class="sure">30 sn</span></div>
+    <div class="slayt-bas"><span class="slayt-no">18</span><span class="ad">Testler</span><span class="etiket e-imran">İmran</span></div>
     <div class="slayt-ic">
-      <p class="soz">"Atılacak bir ekmek, bir ailenin akşam sofrasına dönüşebilir. GünSonu; konum tabanlı eşleştirme, katı gıda güvenliği kuralları ve kurum onaylı kullanıcı modeliyle israfı azaltmayı ve ihtiyaç sahiplerine hızlı destek sağlamayı amaçlıyor. Dinlediğiniz için teşekkür ederiz; sorularınızı alabiliriz."</p>
+      <p class="soz imran-soz">"Sunucuda 143 test var ve hepsi geçiyor; ayrı bir test veritabanında gerçek isteklerle çalışıyor. Mobilde 18 test var, hepsi geçiyor. 2 Aralık'ta hepsini tekrar çalıştırdık. Bir test, sunucunun cevaplarının API belgesiyle aynı olduğunu kontrol ediyor."</p>
     </div>
   </div>
 
   <div class="slayt">
-    <div class="slayt-bas"><span class="slayt-no">19</span><span class="ad">Kaynakça</span><span class="etiket e-ikisi">İkisi</span><span class="sure">yedek</span></div>
-    <div class="slayt-ic"><p>Sunumda anlatılmaz; istatistiklerin kaynağı sorulduğunda açılır.</p></div>
+    <div class="slayt-bas"><span class="slayt-no">19</span><span class="ad">Proje yönetimi</span><span class="etiket e-imran">İmran</span></div>
+    <div class="slayt-ic">
+      <p class="soz imran-soz">"Ana dal korumalı; her değişikliği ayrı dalda yapıp çekme isteğiyle birleştirdik, toplam 23 PR. Görevler Notion panosunda. Elif mobil uygulama, arayüz ve başvuru akışını; ben sunucu, veritabanı, konum ve yönetim panelini yaptım. Geliştirmede Claude Code kullandık; her değişikliği PR'da inceleyip testlerle doğruladık ve commit'lerde açıkça işaretli."</p>
+    </div>
   </div>
-</section>
 
-<section>
+  <div class="slayt">
+    <div class="slayt-bas"><span class="slayt-no">20</span><span class="ad">Eksikler ve gelecek</span><span class="etiket e-imran">İmran</span></div>
+    <div class="slayt-ic">
+      <p class="soz imran-soz">"Hesap bekleyenler gerçek SMS, Firebase bildirimi ve bulutta yayın. Sonraki adımlar Android telefonda deneme, mobilde işletme başvurusu ve bildirim ayarı ekranı, kuralların panelden değiştirilmesi ve bir mahallede gıda bankası ya da belediyeyle pilot."</p>
+      <p class="gecis"><b>Geçiş:</b> "Şimdi çalışırken gösterelim."</p>
+    </div>
+  </div>
+
+  <div class="slayt">
+    <div class="slayt-bas"><span class="slayt-no">21</span><span class="ad">Canlı demo</span><span class="etiket e-ikisi">Elif &amp; İmran</span></div>
+    <div class="slayt-ic">
+      <p class="soz">Harita → ürünü ayırt → QR ve 60 dk → aynı ilanı tekrar ayırtmayı dene (reddedilir) → fırın olarak giriş, panel ve rapor → kurala uymayan ürün ekle, hatalar listelenir → düzelt, yayınlanır → yönetim paneli. Deneme hesapları: ihtiyaç sahibi 0555 000 00 01, işletme 0555 000 00 00, yönetici 0555 000 00 99; kod 123456 (deneme SMS'i).</p>
+    </div>
+  </div>
+
+  <div class="slayt">
+    <div class="slayt-bas"><span class="slayt-no">22</span><span class="ad">Sonuç</span><span class="etiket e-elif">Elif</span></div>
+    <div class="slayt-ic">
+      <p class="soz">"Atılacak bir ekmek, bir ailenin akşam sofrasına dönüşebilir. Planladığımız temel akış çalışıyor: ilan, kural kontrolü, harita, rezervasyon, QR ile teslim ve denetim. Gerçek kullanıma geçmek için gerçek SMS, bildirim ve bulut adımları kaldı. Teşekkür ederiz, sorularınızı alabiliriz."</p>
+    </div>
+  </div>
+
+  <p class="not">Demo aksarsa sunumdaki gerçek ekran görüntüleriyle (<code>docs/gorseller/</code>) devam edilir; yarış testi çıktısı Bölüm 3.6'da.</p>
+
   <h3>Olası sorular ve cevap önerileri</h3>
   <p class="giris" style="margin-bottom:3mm">Konu kimin alanına giriyorsa o cevaplar; diğeri gerekirse tamamlar.</p>
 
@@ -765,7 +796,7 @@ Başarılı: 3, reddedilen: 7, kalan stok: 0
     <p>Transaction tek başına yetmez; PostgreSQL'in varsayılan yalıtım seviyesinde (READ COMMITTED) iki işlem aynı stoğu okuyup ikisi de düşürebilir. Koşulu UPDATE'in içine koyduğumuzda satır kilidi ikinci isteği bekletir ve koşul güncel değerle yeniden değerlendirilir. Biz yine de UPDATE'i bir transaction içinde çalıştırıyoruz; böylece rezervasyon kaydı oluşturulamazsa stok düşüşü de geri alınıyor.</p></div>
 
   <div class="soru"><b>"Redis çökerse rezervasyonlar sonsuza kadar mı bekler?" · İmran</b>
-    <p>Hayır. Redis yalnızca hızlı bildirim için var; asıl bilgi, yani son geçerlilik zamanı veritabanında. Dakikada bir çalışan tarama süresi geçmiş rezervasyonları kapatıyor. Redis yokken bu senaryoyu test ettik; süresi dolan rezervasyonlar kapandı ve stok geri döndü.</p></div>
+    <p>Hayır. Redis yalnızca hızlı bildirim için var; asıl bilgi, yani son geçerlilik zamanı veritabanında. Dakikada bir çalışan tarama süresi geçmiş rezervasyonları kapatıyor. Redis yokken bu senaryoyu test ettik; süresi dolan rezervasyonlar kapandı ve stok geri döndü. Redis'li yolu da 2 Aralık'ta Docker'da canlı denedik.</p></div>
 
   <div class="soru"><b>"Redis bildirimi ve tarama aynı anda çalışırsa stok iki kez iade olmaz mı?" · İmran</b>
     <p>Olmaz. Her kapanış yalnızca durumu 'bekliyor' olan kaydı güncelliyor. İlk gelen kaydı kapatıyor, ikincisi 0 satır güncelliyor ve hiçbir şey yapmıyor.</p></div>
@@ -774,13 +805,13 @@ Başarılı: 3, reddedilen: 7, kalan stok: 0
     <p>Hesaplar kurum onaylı; günlük 2 rezervasyon ve işletmenin belirlediği kişi başı adet sınırı var. Ayrıca ürünler zaten gün sonu ürünleri olduğu için yeniden satış değeri düşük. Şikâyet ve askı mekanizmasıyla yönetici müdahale edebiliyor.</p></div>
 
   <div class="soru"><b>"Bozuk bir ürün dağıtılırsa sorumluluk kimde?" · Elif</b>
-    <p>Tarihi geçmiş ürün sisteme giremiyor, riskli kategoriler tanımlı değil ve işletme her ilanda "ürün tüketime uygundur" beyanı veriyor. Teslim sonrası değerlendirmede şikâyet bildirilebiliyor; tekrarlayan şikâyette işletme askıya alınıyor. Platformu bir gıda bankası veya belediyeyle ortak işletme önerimizin bir amacı da sorumluluk çerçevesini mevcut gıda bankacılığı uygulamasıyla uyumlu hale getirmek; bunun hukuki ayrıntısı pilot öncesinde kurumla birlikte netleştirilecek.</p></div>
+    <p>Tarihi geçmiş ürün sisteme giremiyor, riskli kategoriler tanımlı değil ve işletme her ilanda "ürün tüketime uygundur" beyanı veriyor. Teslim sonrası değerlendirmede şikâyet bildirilebiliyor; şikâyetler yönetim panelinde inceleniyor; yönetici işletmenin onayını kaldırabiliyor ve ilanı yayından kaldırabiliyor. Platformu bir gıda bankası veya belediyeyle ortak işletme önerimizin bir amacı da sorumluluk çerçevesini mevcut gıda bankacılığı uygulamasıyla uyumlu hale getirmek; bunun hukuki ayrıntısı pilot öncesinde kurumla birlikte netleştirilecek.</p></div>
 
   <div class="soru"><b>"İhtiyaç sahiplerinin kişisel verileri nasıl korunuyor?" · Elif</b>
     <p>Yalnızca gerekli veriyi topluyoruz: telefon ve onay durumu. Konum sadece uygulama açıkken kullanılıyor ve sunucuda saklanmıyor, yalnızca sorgu için gönderiliyor. İşletme teslimde alıcının adını görmüyor, sadece QR kodu ve ürünü görüyor.</p></div>
 
   <div class="soru"><b>"Mobil uygulama şu an çalışıyor mu?" · Elif</b>
-    <p>Harita ve ilan detayı ekranları Flutter'da kodlandı ve harita backend'deki konum sorgusuna bağlandı. Flutter ortamını kurduktan sonra cihazda çalıştırıp test edeceğiz. QR, kayıt ve işletme ekranları takvimimizde Aralık–Şubat dönemindeki mobil geliştirme aşamasında.</p></div>
+    <p>Evet, tarayıcıda (Chrome) gerçek sunucuya bağlı çalışıyor: harita, SMS ile giriş, başvuru, ayırtma ve QR, işletme paneli, QR okutma, değerlendirme. 18 mobil testin hepsi geçiyor. Gerçek Android/iPhone cihazda henüz denemedik; bu bir sonraki adım.</p></div>
 
   <div class="ust-etiket" style="break-before: page">Ek</div>
   <h2>Kaynakça</h2>
