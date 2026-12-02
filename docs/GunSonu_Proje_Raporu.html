@@ -118,7 +118,7 @@
 <body>
 
 <section class="kapak">
-  <div class="ust-etiket">Bilgisayar Mühendisliği · 4. Sınıf · Proje 2</div>
+  <div class="ust-etiket">Bilgisayar Mühendisliği · 4. Sınıf · Final sunumu</div>
   <h1>Gün<span>Sonu</span></h1>
   <div class="alt-baslik">Proje Sunum Raporu</div>
   <p class="aciklama">Fırın ve marketlerde akşam kalan, yenebilir durumdaki ürünleri yakındaki ihtiyaç sahibine ücretsiz ulaştıran mobil uygulama.</p>
@@ -138,7 +138,7 @@
   </svg>
   <div class="alt">
     <div class="isimler">Elif Selay Yener · İmran Özev</div>
-    <div class="meta">Ekim 2026<br>github.com/imranozev/GunSonu</div>
+    <div class="meta">Aralık 2026 (son durum)<br>github.com/imranozev/GunSonu</div>
   </div>
 </section>
 
@@ -146,35 +146,39 @@
 
 <!-- ============ PLAN + PROJE ============ -->
 <section>
-  <div class="ust-etiket">Sunum planı · yaklaşık 7 dakika</div>
+  <div class="ust-etiket">Final sunumu planı · 22 slayt + canlı demo</div>
   <h2>Kim neyi anlatıyor?</h2>
   <p class="giris"><span class="anlatan elif">Elif</span> projenin <strong>ne olduğunu</strong>, <span class="anlatan imran">İmran</span> <strong>nasıl çalıştığını</strong> anlatır. Raporda her kısım, anlatan kişinin renginde.</p>
 
   <div class="zaman-cubugu">
-    <div class="zc-e" style="flex:2.5">Elif · Problem ve çözüm (2,5 dk)</div>
-    <div class="zc-i" style="flex:3">İmran · Nasıl çalışıyor (3 dk)</div>
-    <div class="zc-e" style="flex:1">Elif · Kapanış</div>
+    <div class="zc-e" style="flex:2">Elif · 1–2</div>
+    <div class="zc-i" style="flex:2">İmran · 3–4</div>
+    <div class="zc-e" style="flex:2">Elif · 5–6</div>
+    <div class="zc-i" style="flex:6">İmran · 7–12</div>
+    <div class="zc-e" style="flex:4">Elif · 13–16</div>
+    <div class="zc-i" style="flex:4">İmran · 17–20</div>
+    <div class="zc-e" style="flex:2.6">Demo · 21–22</div>
   </div>
 
   <div class="izgara iki">
     <div class="anlatan-kart elif">
       <h3>Elif Selay Yener</h3>
-      <div class="toplam">~3,5 dakika</div>
+      <div class="toplam">Slayt 1–2, 5–6, 13–16, 22</div>
       <ul>
-        <li>Problem: akşam çöpe giden yiyecek</li>
-        <li>Çözüm: uygulama nasıl kullanılıyor</li>
-        <li>Kurallar: hangi ürün kabul edilir, kim alabilir</li>
-        <li>Ekranlar ve kapanış</li>
+        <li>Kapak ve kısa özet</li>
+        <li>Kullanıcı rolleri ve uygulama akışı</li>
+        <li>Gıda güvenliği, adil dağıtım, kişisel veri</li>
+        <li>Ekranlar (ihtiyaç sahibi ve işletme), sonuç</li>
       </ul>
     </div>
     <div class="anlatan-kart imran">
       <h3>İmran Özev</h3>
-      <div class="toplam">~3 dakika</div>
+      <div class="toplam">Slayt 3–4, 7–12, 17–20</div>
       <ul>
-        <li>Uygulamanın iki parçası</li>
-        <li>3 önemli sorun ve nasıl çözdük</li>
-        <li>Test sonucu</li>
-        <li>Ne bitti, ne kaldı</li>
+        <li>İlk sunumdaki plan ve yaptıklarımız</li>
+        <li>Mimari, teknolojiler, veri modeli</li>
+        <li>3 algoritma: konum, aynı anda istek, 60 dk süre</li>
+        <li>Yönetim paneli, testler, proje yönetimi, eksikler</li>
       </ul>
     </div>
   </div>
@@ -231,9 +235,9 @@
 
   <h3>Test ettik mi?</h3>
   <div class="kutu yesil">
-    <p><strong>Yarış testi:</strong> 10 kişi aynı anda, stoğu 3 olan bir ürünü istedi. <strong>Sonuç: 3 kişi aldı, 7 kişiye "tükendi" dendi, stok 0'da kaldı.</strong> Yani sistem doğru çalışıyor.</p>
-    <p class="not">En yakın ürünlerin sıralanması, günlük 2 ürün sınırı, gelmeyene ceza ve iptal de denendi; hepsi doğru çalıştı.</p>
-    <p class="not"><strong>Hazır:</strong> sunucu, veritabanı, tüm kurallar, SMS ile giriş, mobil uygulama (harita, rezervasyon, QR, işletme paneli, QR okutma, ürün fotoğrafı, değerlendirme ve şikâyet) ve yönetim paneli. 143 sunucu ve 18 mobil testin hepsi geçiyor. <strong>Hesap bekleyen:</strong> gerçek SMS (Netgsm), anlık bildirim (Firebase) ve Redis'li 60 dakika sayacının canlı denemesi (şimdilik dakikalık kontrol çalışıyor).</p>
+    <p><strong>Yarış testi:</strong> 10 kişi aynı anda, stoğu 3 olan ürünü istedi: <strong>3 kişi aldı, 7 kişiye "tükendi" dendi, stok 0'da kaldı.</strong></p>
+    <p><strong>2 Aralık 2026:</strong> 143 sunucu ve 18 mobil testin hepsi geçti. Redis yolu Docker'da canlı denendi: süre dolunca rezervasyon düştü, stok 11'den 12'ye döndü, alıcıya 1 ihlal yazıldı.</p>
+    <p class="not"><strong>Kalanlar:</strong> gerçek SMS (Netgsm hesabı), anlık bildirim (Firebase projesi), bulutta yayın, Android/iPhone'da deneme ve bir mahallede pilot.</p>
   </div>
 
 </section>
@@ -245,32 +249,38 @@
   <p class="giris">Kendi cümlelerinizle söyleyin; bu metinler sadece yol gösterici.</p>
 
   <div class="konusma elif">
-    <div class="bas"><span class="anlatan elif">Elif</span><b>Açılış ve problem · slayt 1–3</b><span class="sure">1 dk</span></div>
-    <p>"Merhaba hocam, ben Elif, bu da İmran. Projemizin adı GünSonu. Türkiye'de her gün yaklaşık 4,9 milyon ekmek çöpe gidiyor. Bunların çoğu hâlâ yenebilir, sadece ertesi gün satılamıyor. Aynı mahallede bu yiyeceğe ihtiyacı olan aileler var, ama ikisini buluşturan bir yol yok."</p>
-  </div>
-
-  <div class="konusma elif">
-    <div class="bas"><span class="anlatan elif">Elif</span><b>Çözüm ve kurallar · slayt 4–8</b><span class="sure">1,5 dk</span></div>
-    <p>"Uygulamamızda fırın, akşam kalan ürünü ekliyor. İhtiyaç sahibi haritada yakınındaki ürünleri görüyor, ayırtıyor ve gidip ücretsiz alıyor. Teslimde QR kod kullanıyoruz, böylece kişinin adı fırına görünmüyor. Sadece tarihi geçmemiş ürünler kabul ediliyor; çiğ et ya da kremalı pasta yok. Ürünleri belediyenin onayladığı kişiler alabiliyor, günde en fazla 2 tane."</p>
-    <p class="gecis"><b>Geçiş:</b> "Peki bu arka planda nasıl çalışıyor? İmran anlatacak."</p>
+    <div class="bas"><span class="anlatan elif">Elif</span><b>Açılış ve özet · slayt 1–2</b></div>
+    <p>"Merhaba hocam, ben Elif, bu da İmran. Projemiz GünSonu. Fırın ve marketlerde akşam kalan ama hâlâ yenebilir ürünler çöpe gidiyor. GünSonu bu ürünleri yakındaki, kurum onaylı ihtiyaç sahiplerine ücretsiz ulaştırıyor. İlk sunumda planladığımız sistem artık çalışıyor."</p>
+    <p class="gecis"><b>Geçiş:</b> "Planladıklarımızdan neleri yaptığımızı İmran anlatacak."</p>
   </div>
 
   <div class="konusma imran">
-    <div class="bas"><span class="anlatan imran">İmran</span><b>Nasıl çalışıyor · slayt 9–11</b><span class="sure">2 dk</span></div>
-    <p>"Uygulamanın iki parçası var: telefondaki uygulama ve verileri tutan sunucu. Burada üç önemli sorunu çözdük. Birincisi, en yakın ürünleri bulmak: veritabanımız konum hesaplayabiliyor ve 3 km içindekileri yakından uzağa sıralıyor. İkincisi, son ekmeği iki kişi aynı anda isterse ne olacağı: tıpkı fırındaki tek kasa gibi, sistem istekleri sıraya koyuyor; ilk gelen alıyor, ikinciye 'tükendi' diyor. Üçüncüsü, ayırtan kişi 60 dakikada gelmezse ayırtma kendiliğinden iptal oluyor ve ürün listeye geri dönüyor."</p>
-  </div>
-
-  <div class="konusma imran">
-    <div class="bas"><span class="anlatan imran">İmran</span><b>Test ve plan · slayt 15–16</b><span class="sure">1 dk</span></div>
-    <p>"Bunu test ettik: 10 kişi aynı anda stoğu 3 olan bir ürünü istedi; 3 kişi aldı, 7 kişiye 'tükendi' dendi. Sunucu, mobil uygulama ve yönetim paneli hazır: fırın QR okutarak teslim ediyor, alıcı puan veriyor, kurum yönetim panelinden onaylıyor. Sırada gerçek SMS ve bildirim hesaplarını bağlamak ve bir mahallede denemek var."</p>
-    <p class="gecis"><b>Geçiş:</b> "Son sözü Elif'e bırakıyorum."</p>
+    <div class="bas"><span class="anlatan imran">İmran</span><b>Plan ve gerçekleşen · slayt 3–4</b></div>
+    <p>"İlk sunumdaki planın büyük kısmı yapıldı: harita, ilan ekleme, kurallar, rezervasyon, QR ile teslim, değerlendirme ve yönetim paneli. Redis'li 60 dakika sayacını da 2 Aralık'ta Docker'da canlı denedik. Gerçek SMS ve bildirimin kodu hazır, hesapları açılmadı."</p>
   </div>
 
   <div class="konusma elif">
-    <div class="bas"><span class="anlatan elif">Elif</span><b>Ekranlar ve kapanış · slayt 12, 17–18</b><span class="sure">1 dk</span></div>
-    <p>"Ekranlarımız basit: harita, ürün detayı, QR kod ve fırının ürün ekleme ekranı. Benzer uygulamalar ürünü satıyor; biz ücretsiz olarak en yakındaki ihtiyaç sahibine veriyoruz. Bir ilçede 50 fırın her akşam 15 ekmek verse ayda 22.500 ekmek kurtarılır. Atılacak bir ekmek, bir ailenin sofrasına dönüşebilir. Teşekkür ederiz."</p>
+    <div class="bas"><span class="anlatan elif">Elif</span><b>Roller ve akış · slayt 5–6</b></div>
+    <p>"Üç rol var: ihtiyaç sahibi, işletme ve kurum. Akış beş adım: işletme ürünü ekler, sunucu kuralları denetler, ürün haritada yayınlanır, ihtiyaç sahibi ayırtır ve 60 dakika içinde QR koduyla teslim alır."</p>
   </div>
-  <p class="not">Slayt 13 (benzer uygulamalar), 14 (yasal çerçeve) ve 19 (kaynakça) kısaca geçilebilir; sorulursa sonraki sayfadaki cevaplar kullanılabilir.</p>
+
+  <div class="konusma imran">
+    <div class="bas"><span class="anlatan imran">İmran</span><b>Mimari ve 3 algoritma · slayt 7–12</b></div>
+    <p>"Mobil uygulama ve yönetim paneli NestJS sunucusuna bağlanıyor; veriler PostgreSQL'de. Üç önemli sorunu çözdük. Birincisi, en yakın ürünleri bulmak: PostGIS 3 km içindekileri yakından uzağa sıralıyor. İkincisi, son ekmeği iki kişi aynı anda isterse: kontrol ve stok düşürme tek komutta, stok asla eksiye düşmüyor. Üçüncüsü, ayırtan kişi gelmezse: Redis süre dolunca haber veriyor, rezervasyon düşüyor ve stok geri geliyor; Redis yoksa sunucu dakikada bir kendisi kontrol ediyor."</p>
+    <p class="gecis"><b>Geçiş:</b> "Bu kuralların kullanıcıya nasıl yansıdığını Elif anlatacak."</p>
+  </div>
+
+  <div class="konusma elif">
+    <div class="bas"><span class="anlatan elif">Elif</span><b>Kurallar ve ekranlar · slayt 13–16</b></div>
+    <p>"Sunucu kurala uymayan ilanı nedenleriyle reddediyor: tarihi geçmiş ürün, çiğ et ve teslimine 15 dakikadan az kalan ilan kabul edilmiyor. Kurum onayı olmadan ayırtma yok, günde en fazla 2 rezervasyon var. Ekranlarda ihtiyaç sahibi tarafını ve işletme tarafını gösteriyoruz."</p>
+  </div>
+
+  <div class="konusma imran">
+    <div class="bas"><span class="anlatan imran">İmran</span><b>Panel, testler, süreç, eksikler · slayt 17–20</b></div>
+    <p>"Kurum, yönetim panelinden başvuruları ve işletmeleri onaylıyor, ilanları denetliyor, şikâyetleri inceliyor. 143 sunucu ve 18 mobil testin hepsi geçiyor; 10 kişilik yarış testinde stoğu 3 olan üründen tam 3 kişi aldı. Sırada gerçek SMS ve bildirim hesapları, bulutta yayın, telefonda deneme ve bir mahallede pilot var."</p>
+  </div>
+
+  <p class="not"><strong>Slayt 21–22 · Canlı demo ve sonuç (ikisi):</strong> harita → ayırt → QR ve 60 dk → aynı ilanı tekrar ayırtmayı dene → işletme olarak giriş → kurala uymayan ürün → yönetim paneli. Elif kapatır: "Atılacak bir ekmek, bir ailenin akşam sofrasına dönüşebilir. Teşekkür ederiz." Demo aksarsa sunumdaki ekran görüntüleriyle devam edilir.</p>
 </section>
 
 <!-- ============ HOCA SORARSA ============ -->
@@ -295,11 +305,11 @@
   </table>
 
   <h3>Olası sorular</h3>
-  <div class="soru imran"><b>"Redis bozulursa ne olur?" · İmran</b><p>Sorun olmaz. Asıl bilgi veritabanında duruyor; sunucu dakikada bir kendisi kontrol edip süresi dolan ayırtmaları iptal ediyor. Bunu Redis olmadan denedik.</p></div>
+  <div class="soru imran"><b>"Redis bozulursa ne olur?" · İmran</b><p>Sorun olmaz. Asıl bilgi veritabanında duruyor; sunucu dakikada bir kendisi kontrol edip süresi dolan ayırtmaları iptal ediyor. Bunu Redis olmadan denedik; Redis'li yolu da 2 Aralık'ta Docker'da canlı denedik.</p></div>
   <div class="soru imran"><b>"Neden iki ayrı adım değil de tek komut?" · İmran</b><p>İki adım olsaydı iki kişi aynı anda "stok var" görüp ikisi de alabilirdi. Tek komutta araya kimse giremiyor.</p></div>
   <div class="soru elif"><b>"Biri ürünleri toplayıp satarsa?" · Elif</b><p>Sadece belediyenin onayladığı kişiler alabiliyor ve günde en fazla 2 ürün. Kurala uymayanın hesabı askıya alınıyor.</p></div>
-  <div class="soru elif"><b>"Bozuk ürün verilirse?" · Elif</b><p>Tarihi geçmiş ürün sisteme giremiyor, et ve kremalı pasta gibi riskli ürünler kabul edilmiyor ve fırın her üründe "yenebilir" diye onay veriyor. Şikâyet gelirse fırın askıya alınabiliyor.</p></div>
-  <div class="soru elif"><b>"Uygulama telefonda çalışıyor mu?" · Elif</b><p>Harita ve ürün ekranlarının kodu yazıldı ve sunucuya bağlandı; telefonda denemek bir sonraki adımımız.</p></div>
+  <div class="soru elif"><b>"Bozuk ürün verilirse?" · Elif</b><p>Tarihi geçmiş ürün sisteme giremiyor, et ve kremalı pasta gibi riskli ürünler kabul edilmiyor ve fırın her üründe "yenebilir" diye onay veriyor. Şikâyetleri kurum yönetim panelinde inceliyor; gerekirse işletmenin onayını ve ilanı kaldırabiliyor.</p></div>
+  <div class="soru elif"><b>"Uygulama telefonda çalışıyor mu?" · Elif</b><p>Uygulama Flutter ile yazıldı ve tarayıcıda (Chrome) sunucuya bağlı çalışıyor; 18 mobil testin hepsi geçiyor. Gerçek Android/iPhone cihazda henüz denemedik; bu bir sonraki adımımız.</p></div>
 </section>
 
 </div>
