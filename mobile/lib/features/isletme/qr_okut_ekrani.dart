@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import '../../core/tema.dart';
+import '../../core/bilesenler.dart';
 import '../../data/ilan_api.dart';
 import '../../data/isletme_api.dart';
 
@@ -61,9 +61,9 @@ class _QrOkutEkraniState extends State<QrOkutEkrani> {
         children: [
           if (widget.kameraKullan)
             ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(24),
               child: SizedBox(
-                height: 280,
+                height: 300,
                 child: MobileScanner(
                   onDetect: (yakalanan) {
                     final deger = yakalanan.barcodes.firstOrNull?.rawValue;
@@ -78,21 +78,9 @@ class _QrOkutEkraniState extends State<QrOkutEkrani> {
             ),
           const SizedBox(height: 16),
           if (_sonuc != null)
-            Container(
-              padding: const EdgeInsets.all(14),
-              margin: const EdgeInsets.only(bottom: 16),
-              decoration: BoxDecoration(
-                color: _basarili ? Renkler.yesilAcik : const Color(0xFFF8E1DD),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(children: [
-                Icon(_basarili ? Icons.check_circle : Icons.error_outline,
-                    color: _basarili ? Renkler.yesil : const Color(0xFFB5483A)),
-                const SizedBox(width: 10),
-                Expanded(
-                    child: Text(_sonuc!,
-                        style: const TextStyle(fontWeight: FontWeight.w600))),
-              ]),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: BilgiBandi(_sonuc!, basarili: _basarili),
             ),
           TextField(
             controller: _kod,
@@ -102,9 +90,10 @@ class _QrOkutEkraniState extends State<QrOkutEkrani> {
             onSubmitted: _teslimAl,
           ),
           const SizedBox(height: 12),
-          FilledButton(
+          FilledButton.icon(
             onPressed: _isleniyor ? null : () => _teslimAl(_kod.text),
-            child: const Text('Teslim et'),
+            icon: const Icon(Icons.check_circle_outline),
+            label: const Text('Teslim et'),
           ),
         ],
       ),

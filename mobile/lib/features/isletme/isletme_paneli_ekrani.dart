@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/bilesenler.dart';
 import '../../core/tema.dart';
 import '../../data/ilan_api.dart';
 import '../../data/isletme_api.dart';
@@ -61,56 +62,131 @@ class _IsletmePaneliEkraniState extends State<IsletmePaneliEkrani> {
       body: RefreshIndicator(
         onRefresh: _yukle,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
           children: [
             Row(children: [
               Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: Renkler.turuncu),
-                  onPressed: () => _git(IlanEkleEkrani(api: widget.api)),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Ürün ekle'),
+                child: _EylemKutusu(
+                  ikon: Icons.add_circle_outline,
+                  metin: 'Ürün ekle',
+                  renk: Renkler.turuncu,
+                  onTap: () => _git(IlanEkleEkrani(api: widget.api)),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => _git(QrOkutEkrani(api: widget.api)),
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: const Text('QR okut'),
+                child: _EylemKutusu(
+                  ikon: Icons.qr_code_scanner,
+                  metin: 'QR okut',
+                  renk: Renkler.yesil,
+                  onTap: () => _git(QrOkutEkrani(api: widget.api)),
                 ),
               ),
             ]),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
             if (_yukleniyor && _rapor == null)
-              const Center(child: CircularProgressIndicator())
+              const Padding(
+                padding: EdgeInsets.all(32),
+                child: Center(child: CircularProgressIndicator()),
+              )
             else if (_hata != null)
-              Text(_hata!, style: const TextStyle(color: Color(0xFFB5483A)))
+              BilgiBandi(_hata!)
             else ...[
               if (_rapor != null) _RaporKarti(rapor: _rapor!),
-              const SizedBox(height: 20),
-              const Text('İlanlarım',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
+              BolumBasligi('İlanlarım',
+                  sag: Rozet('${_ilanlar.length} ilan',
+                      arkaPlan: Renkler.turuncuAcik, renk: Renkler.turuncu)),
               if (_ilanlar.isEmpty)
-                const Text('Henüz ilan yok.',
-                    style: TextStyle(color: Renkler.metinSoluk)),
-              for (final i in _ilanlar)
-                Card(
-                  child: ListTile(
-                    title: Text(i.urunAdi,
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text(
-                        '${i.durumMetni} · ${i.kalanAdet}/${i.toplamAdet} kaldı · '
-                        '${i.bekleyenAdet} bekliyor · ${i.teslimEdilenAdet} teslim'),
-                    trailing: Icon(Icons.circle,
-                        size: 12,
-                        color: i.durum == 'yayinda'
-                            ? Renkler.yesil
-                            : Renkler.metinSoluk),
-                  ),
+                const BosDurum(
+                  ikon: Icons.inventory_2_outlined,
+                  baslik: 'Henüz ilan yok.',
+                  aciklama: 'Gün sonunda kalan ürünlerini “Ürün ekle” ile paylaş.',
                 ),
+              for (final i in _ilanlar) _IlanSatiri(ilan: i),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EylemKutusu extends StatelessWidget {
+  final IconData ikon;
+  final String metin;
+  final Color renk;
+  final VoidCallback onTap;
+
+  const _EylemKutusu(
+      {required this.ikon,
+      required this.metin,
+      required this.renk,
+      required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: renk,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          child: Column(children: [
+            Icon(ikon, color: Colors.white, size: 30),
+            const SizedBox(height: 6),
+            Text(metin,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _IlanSatiri extends StatelessWidget {
+  final IsletmeIlani ilan;
+
+  const _IlanSatiri({required this.ilan});
+
+  @override
+  Widget build(BuildContext context) {
+    final yayinda = ilan.durum == 'yayinda';
+    final oran = ilan.toplamAdet == 0
+        ? 0.0
+        : (ilan.toplamAdet - ilan.kalanAdet) / ilan.toplamAdet;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Kutu(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Expanded(
+                child: Text(ilan.urunAdi,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 16)),
+              ),
+              Rozet(ilan.durumMetni,
+                  arkaPlan: yayinda ? Renkler.yesilAcik : const Color(0xFFEDEAE3),
+                  renk: yayinda ? Renkler.yesil : Renkler.metinSoluk),
+            ]),
+            const SizedBox(height: 10),
+            LinearProgressIndicator(
+              value: oran.clamp(0, 1).toDouble(),
+              minHeight: 8,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            const SizedBox(height: 8),
+            Text(
+                '${ilan.kalanAdet}/${ilan.toplamAdet} kaldı · '
+                '${ilan.bekleyenAdet} bekliyor · ${ilan.teslimEdilenAdet} teslim',
+                style: const TextStyle(color: Renkler.metinSoluk, fontSize: 13)),
           ],
         ),
       ),
@@ -126,38 +202,61 @@ class _RaporKarti extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget kutu(String deger, String ad) => Expanded(
-          child: Column(children: [
-            Text(deger,
-                style: const TextStyle(
-                    fontSize: 22, fontWeight: FontWeight.w800, color: Renkler.yesil)),
-            Text(ad,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: Renkler.metinSoluk)),
-          ]),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: BoxDecoration(
+              color: const Color(0x1FFFFFFF),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(children: [
+              Text(deger,
+                  style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white)),
+              const SizedBox(height: 2),
+              Text(ad,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12, color: Colors.white70)),
+            ]),
+          ),
         );
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Renkler.yesilAcik,
-        borderRadius: BorderRadius.circular(16),
+        gradient: const LinearGradient(
+          colors: [Renkler.yesil, Renkler.yesilKoyu],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Bu ay (${rapor.ay})',
-              style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 12),
+          Row(children: [
+            const Icon(Icons.insights, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            Text('Bu ay (${rapor.ay})',
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16)),
+          ]),
+          const SizedBox(height: 14),
           Row(children: [
             kutu('${rapor.teslimEdilenUrun}', 'bağışlanan\nürün'),
+            const SizedBox(width: 8),
             kutu('%${rapor.kurtarmaOrani.toStringAsFixed(0)}', 'kurtarma\noranı'),
+            const SizedBox(width: 8),
             kutu(rapor.ortalamaPuan?.toStringAsFixed(1) ?? '–', 'ortalama\npuan'),
           ]),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Text(
             '${rapor.ilanSayisi} ilan · ${rapor.paylasilanUrun} ürün paylaşıldı · '
             '${rapor.gelinmeyenUrun} gelinmedi · ${rapor.kalanUrun} kimse almadı'
             '${rapor.sikayetSayisi > 0 ? ' · ${rapor.sikayetSayisi} şikâyet' : ''}',
-            style: const TextStyle(fontSize: 13, color: Renkler.metinSoluk),
+            style: const TextStyle(fontSize: 13, color: Colors.white70),
           ),
         ],
       ),

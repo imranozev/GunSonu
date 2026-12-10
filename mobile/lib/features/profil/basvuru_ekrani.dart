@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/bilesenler.dart';
 import '../../core/tema.dart';
 import '../../data/ilan_api.dart';
 import '../../data/kimlik_api.dart';
@@ -99,14 +100,23 @@ class _BasvuruEkraniState extends State<BasvuruEkrani> {
           padding: const EdgeInsets.all(20),
           children: [
             Container(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Renkler.yesilAcik,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(18),
               ),
-              child: const Text(
-                'Başvurunu, seni yönlendiren kurum kendi kayıtlarından kontrol edip onaylar. '
-                'Kimlik ya da gelir belgesi istemiyoruz.',
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.shield_outlined, color: Renkler.yesil),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Başvurunu, seni yönlendiren kurum kendi kayıtlarından kontrol edip onaylar. '
+                      'Kimlik ya da gelir belgesi istemiyoruz.',
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 20),
@@ -116,7 +126,7 @@ class _BasvuruEkraniState extends State<BasvuruEkrani> {
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
                 labelText: 'Ad soyad',
-                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.badge_outlined),
               ),
               validator: (d) => _bosOlmasin(d, 'Ad soyad'),
             ),
@@ -127,7 +137,7 @@ class _BasvuruEkraniState extends State<BasvuruEkrani> {
               isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Seni yönlendiren kurum',
-                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.account_balance_outlined),
               ),
               items: [
                 for (final k in kurumlar.entries)
@@ -143,8 +153,8 @@ class _BasvuruEkraniState extends State<BasvuruEkrani> {
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
                 labelText: 'İlçe',
+                prefixIcon: Icon(Icons.place_outlined),
                 hintText: 'Ör. Bağcılar',
-                border: OutlineInputBorder(),
               ),
               validator: (d) => _bosOlmasin(d, 'İlçe'),
             ),
@@ -154,8 +164,9 @@ class _BasvuruEkraniState extends State<BasvuruEkrani> {
               controller: _referans,
               decoration: const InputDecoration(
                 labelText: 'Kurum referans numarası (varsa)',
+                prefixIcon: Icon(Icons.tag),
                 helperText: 'Kurumun sana verdiği dosya/kayıt numarası onayı hızlandırır.',
-                border: OutlineInputBorder(),
+                helperMaxLines: 2,
               ),
             ),
             const SizedBox(height: 12),
@@ -163,7 +174,12 @@ class _BasvuruEkraniState extends State<BasvuruEkrani> {
               key: const Key('kvkk'),
               value: _kvkk,
               onChanged: (v) => setState(() => _kvkk = v ?? false),
-              contentPadding: EdgeInsets.zero,
+              tileColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: Renkler.kenar),
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
               controlAffinity: ListTileControlAffinity.leading,
               title: const Text(
                 'Bilgilerimin yalnızca başvurumun değerlendirilmesi için seçtiğim kurumla '
@@ -173,7 +189,7 @@ class _BasvuruEkraniState extends State<BasvuruEkrani> {
             ),
             if (_hata != null) ...[
               const SizedBox(height: 8),
-              Text(_hata!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              BilgiBandi(_hata!),
             ],
             const SizedBox(height: 20),
             FilledButton(
