@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/bilesenler.dart';
 import '../../core/tema.dart';
 import '../../data/ilan_api.dart';
 import '../../data/kimlik_api.dart';
@@ -124,11 +125,17 @@ class _GirisEkraniState extends State<GirisEkrani> {
     return Scaffold(
       appBar: AppBar(title: const Text('Giriş yap')),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
+          IkonBalonu(kodAdimi ? Icons.lock_outline : Icons.phone_iphone,
+              boyut: 64),
+          const SizedBox(height: 18),
           Text(
             kodAdimi ? 'Doğrulama kodu' : 'Telefon numaran',
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                color: Renkler.yesilKoyu),
           ),
           const SizedBox(height: 8),
           Text(
@@ -139,15 +146,9 @@ class _GirisEkraniState extends State<GirisEkrani> {
           ),
           if (kodAdimi && _gelistirmeModu) ...[
             const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Renkler.turuncuAcik,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Text(
-                'Sunucuya ulaşılamadı. Geliştirme girişi için kod: $gelistirmeKodu',
-              ),
+            const BilgiBandi(
+              'Sunucuya ulaşılamadı. Geliştirme girişi için kod: $gelistirmeKodu',
+              uyari: true,
             ),
           ],
           const SizedBox(height: 24),
@@ -164,7 +165,7 @@ class _GirisEkraniState extends State<GirisEkrani> {
               decoration: const InputDecoration(
                 prefixText: '+90 ',
                 hintText: '5XX XXX XX XX',
-                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.phone_outlined),
               ),
               onSubmitted: (_) => _bekliyor ? null : _kodGonder(),
             )
@@ -179,16 +180,14 @@ class _GirisEkraniState extends State<GirisEkrani> {
                 LengthLimitingTextInputFormatter(6),
               ],
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 24, letterSpacing: 8),
-              decoration: const InputDecoration(
-                hintText: '••••••',
-                border: OutlineInputBorder(),
-              ),
+              style: const TextStyle(
+                  fontSize: 28, letterSpacing: 12, fontWeight: FontWeight.w800),
+              decoration: const InputDecoration(hintText: '••••••'),
               onSubmitted: (_) => _bekliyor ? null : _dogrula(),
             ),
           if (_hata != null) ...[
             const SizedBox(height: 12),
-            Text(_hata!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            BilgiBandi(_hata!),
           ],
           const SizedBox(height: 24),
           FilledButton(

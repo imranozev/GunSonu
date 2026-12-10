@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/bilesenler.dart';
 import '../../core/tema.dart';
 import '../../data/ilan_api.dart';
 import '../../data/rezervasyon_api.dart';
@@ -60,33 +61,71 @@ class _DegerlendirmeEkraniState extends State<DegerlendirmeEkrani> {
     return Scaffold(
       appBar: AppBar(title: Text(_sikayet ? 'Şikâyet' : 'Değerlendir')),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [
-          Text('${r.adet} × ${r.urunAdi}',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-          Text('${r.isletmeAdi} · ${r.durumMetni}',
-              style: const TextStyle(color: Renkler.metinSoluk)),
-          const SizedBox(height: 20),
+          Kutu(
+            child: Row(children: [
+              IkonBalonu(
+                  _sikayet ? Icons.report_gmailerrorred : Icons.shopping_bag_outlined,
+                  arkaPlan: _sikayet ? Renkler.kirmiziAcik : Renkler.turuncuAcik,
+                  renk: _sikayet ? Renkler.kirmizi : Renkler.turuncu,
+                  boyut: 52),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${r.adet} × ${r.urunAdi}',
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.w800)),
+                    Text('${r.isletmeAdi} · ${r.durumMetni}',
+                        style: const TextStyle(color: Renkler.metinSoluk)),
+                  ],
+                ),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 16),
           if (!_yalnizSikayet)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _sikayet,
-              onChanged: (v) => setState(() => _sikayet = v),
-              title: const Text('Bir sorun yaşadım (şikâyet)'),
+            Kutu(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: SwitchListTile(
+                value: _sikayet,
+                onChanged: (v) => setState(() => _sikayet = v),
+                title: const Text('Bir sorun yaşadım (şikâyet)',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
+              ),
             ),
           if (!_sikayet) ...[
-            const Text('Puanınız'),
-            Row(children: [
-              for (var i = 1; i <= 5; i++)
-                IconButton(
-                  tooltip: '$i yıldız',
-                  onPressed: () => setState(() => _puan = i),
-                  icon: Icon(i <= _puan ? Icons.star : Icons.star_border,
-                      color: Renkler.turuncu, size: 34),
+            const SizedBox(height: 16),
+            Kutu(
+              child: Column(children: [
+                const Text('Puanınız',
+                    style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                        color: Renkler.yesilKoyu)),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 1; i <= 5; i++)
+                      IconButton(
+                        tooltip: '$i yıldız',
+                        onPressed: () => setState(() => _puan = i),
+                        icon: Icon(i <= _puan ? Icons.star : Icons.star_border,
+                            color: Renkler.turuncu, size: 38),
+                      ),
+                  ],
                 ),
-            ]),
+                Text(
+                    const ['', 'Kötü', 'İdare eder', 'İyi', 'Çok iyi', 'Harika!'][_puan],
+                    style: const TextStyle(
+                        color: Renkler.turuncu, fontWeight: FontWeight.w700)),
+              ]),
+            ),
           ],
-          const SizedBox(height: 8),
+          const SizedBox(height: 16),
           TextField(
             controller: _yorum,
             maxLines: 4,
@@ -99,16 +138,27 @@ class _DegerlendirmeEkraniState extends State<DegerlendirmeEkrani> {
           if (_hata != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Text(_hata!, style: const TextStyle(color: Color(0xFFB5483A))),
+              child: BilgiBandi(_hata!),
             ),
-          FilledButton(
+          FilledButton.icon(
+            style: _sikayet
+                ? FilledButton.styleFrom(backgroundColor: Renkler.kirmizi)
+                : null,
             onPressed: _gonderiliyor ? null : _gonder,
-            child: Text(_sikayet ? 'Şikâyeti gönder' : 'Gönder'),
+            icon: Icon(_sikayet ? Icons.flag_outlined : Icons.send_outlined),
+            label: Text(_sikayet ? 'Şikâyeti gönder' : 'Gönder'),
           ),
-          const SizedBox(height: 8),
-          const Text('İşletmeye adınız gösterilmez.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Renkler.metinSoluk)),
+          const SizedBox(height: 10),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.visibility_off_outlined,
+                  size: 14, color: Renkler.metinSoluk),
+              SizedBox(width: 6),
+              Text('İşletmeye adınız gösterilmez.',
+                  style: TextStyle(fontSize: 12, color: Renkler.metinSoluk)),
+            ],
+          ),
         ],
       ),
     );

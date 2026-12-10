@@ -40,15 +40,28 @@ class _AnaKabukState extends State<AnaKabuk> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _secili, children: _ekranlar),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _secili,
-        onDestinationSelected: (i) => setState(() => _secili = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.map_outlined), label: 'Harita'),
-          NavigationDestination(
-              icon: Icon(Icons.qr_code_2), label: 'Rezervasyonlarım'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profil'),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: Renkler.kenar)),
+        ),
+        child: NavigationBar(
+          selectedIndex: _secili,
+          onDestinationSelected: (i) => setState(() => _secili = i),
+          destinations: const [
+            NavigationDestination(
+                icon: Icon(Icons.map_outlined),
+                selectedIcon: Icon(Icons.map),
+                label: 'Harita'),
+            NavigationDestination(
+                icon: Icon(Icons.confirmation_number_outlined),
+                selectedIcon: Icon(Icons.confirmation_number),
+                label: 'Rezervasyonlarım'),
+            NavigationDestination(
+                icon: Icon(Icons.person_outline),
+                selectedIcon: Icon(Icons.person),
+                label: 'Profil'),
+          ],
+        ),
       ),
     );
   }
