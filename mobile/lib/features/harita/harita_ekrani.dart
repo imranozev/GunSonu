@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/bilesenler.dart';
+import '../../core/kategori.dart';
 import '../../core/tema.dart';
 import '../../data/ilan_api.dart';
 import '../../data/konum_servisi.dart';
@@ -33,6 +34,11 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
   LatLng _aramaMerkezi = varsayilanKonum;
   LatLng _haritaMerkezi = varsayilanKonum;
   List<Ilan> _ilanlar = const [];
+  String? _kategori; // null: tümü
+
+  List<Ilan> get _gorunen => _kategori == null
+      ? _ilanlar
+      : _ilanlar.where((i) => i.kategori == _kategori).toList();
   bool _yukleniyor = true;
   bool _bolgeDegisti = false;
   String? _konumUyarisi;
@@ -151,7 +157,7 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
             ),
           ),
           DraggableScrollableSheet(
-            initialChildSize: 0.42,
+            initialChildSize: 0.5,
             minChildSize: 0.16,
             maxChildSize: 0.88,
             snap: true,
@@ -220,7 +226,7 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
                 ),
               ),
             ),
-            for (final ilan in _ilanlar)
+            for (final ilan in _gorunen)
               Marker(
                 point: ilan.konum,
                 width: 54,
@@ -265,28 +271,166 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
-            BolumBasligi(
-              'Gün sonu ürünleri',
-              sag: _yukleniyor
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2.5))
-                  : Rozet('${_ilanlar.length} ilan',
-                      arkaPlan: Renkler.turuncuAcik, renk: Renkler.turuncu),
+            const SizedBox(height: 12),
+            const Text('Bugün kurtarmaya hazır',
+                style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: Renkler.yesilKoyu,
+                    letterSpacing: -0.4)),
+            const SizedBox(height: 2),
+            Text(
+              _yukleniyor
+                  ? 'İlanlar yükleniyor…'
+                  : '${_ilanlar.length} ilan · israf olmadan sofraya',
+              style: const TextStyle(color: Renkler.metinSoluk),
             ),
-            if (!_yukleniyor && _ilanlar.isEmpty)
-              const BosDurum(
+            const SizedBox(height: 14),
+            _KategoriSeridi(
+              secili: _kategori,
+              sayilar: {
+                for (final k in kategoriler)
+                  k.kod: _ilanlar.where((i) => i.kategori == k.kod).length,
+              },
+              toplam: _ilanlar.length,
+              onSec: (k) => setState(() => _kategori = k),
+            ),
+            if (_yukleniyor && _ilanlar.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(32),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_gorunen.isEmpty)
+              BosDurum(
                 ikon: Icons.bakery_dining_outlined,
-                baslik: 'Şu an 3 km içinde paylaşılan ürün yok',
+                baslik: _kategori == null
+                    ? 'Şu an 3 km içinde paylaşılan ürün yok'
+                    : 'Bu kategoride şu an ilan yok',
                 aciklama: 'Yeni ilanlar bildirimle duyurulacak.',
               )
-            else
-              for (final ilan in _ilanlar)
-                IlanKarti(ilan: ilan, onTap: () => _detayaGit(ilan)),
+            else ...[
+              if (_gorunen.length > 1) ...[
+                const SizedBox(height: 18),
+                const BolumBasligi('Yakında bitiyor',
+                    sag: Icon(Icons.local_fire_department,
+                        color: Renkler.turuncu)),
+                SizedBox(
+                  height: 150,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
+                    itemCount: _gorunen.length.clamp(0, 4),
+                    separatorBuilder: (_, __) => const SizedBox(width: 12),
+                    itemBuilder: (_, i) {
+                      final sirali = [..._gorunen]
+                        ..sort((a, b) => a.teslimBitis.compareTo(b.teslimBitis));
+                      return Belirme(
+                        sira: i,
+                        child: OneCikanKart(
+                          ilan: sirali[i],
+                          onTap: () => _detayaGit(sirali[i]),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+              const SizedBox(height: 18),
+              BolumBasligi('Yakınındaki ürünler',
+                  sag: Rozet('${_gorunen.length} ilan',
+                      arkaPlan: Renkler.turuncuAcik, renk: Renkler.turuncu)),
+              for (final (i, ilan) in _gorunen.indexed)
+                Belirme(
+                  key: ValueKey('${_kategori}_${ilan.id}'),
+                  sira: i,
+                  child: IlanKarti(ilan: ilan, onTap: () => _detayaGit(ilan)),
+                ),
+            ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _KategoriSeridi extends StatelessWidget {
+  final String? secili;
+  final Map<String, int> sayilar;
+  final int toplam;
+  final ValueChanged<String?> onSec;
+
+  const _KategoriSeridi(
+      {required this.secili,
+      required this.sayilar,
+      required this.toplam,
+      required this.onSec});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget cip(String? kod, String ad, IconData ikon, Color renk, Color acik,
+        int adet) {
+      final aktif = secili == kod;
+      return GestureDetector(
+        onTap: () => onSec(kod),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+          width: 84,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: aktif ? renk : Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: aktif ? renk : Renkler.kenar),
+            boxShadow: aktif
+                ? [
+                    BoxShadow(
+                        color: renk.withValues(alpha: 0.35),
+                        blurRadius: 12,
+                        offset: const Offset(0, 5))
+                  ]
+                : null,
+          ),
+          child: Column(children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: aktif ? Colors.white.withValues(alpha: 0.25) : acik,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(ikon, size: 22, color: aktif ? Colors.white : renk),
+            ),
+            const SizedBox(height: 6),
+            Text(ad,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    color: aktif ? Colors.white : Renkler.metin)),
+            Text('$adet ilan',
+                style: TextStyle(
+                    fontSize: 10.5,
+                    color: aktif ? Colors.white70 : Renkler.metinSoluk)),
+          ]),
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: 104,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        children: [
+          cip(null, 'Tümü', Icons.apps, Renkler.yesil, Renkler.yesilAcik,
+              toplam),
+          for (final k in kategoriler) ...[
+            const SizedBox(width: 10),
+            cip(k.kod, k.ad.split(' ').first, k.ikon, k.renk, k.acik,
+                sayilar[k.kod] ?? 0),
+          ],
+        ],
       ),
     );
   }
@@ -392,6 +536,7 @@ class _IlanIgnesi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final renk = kategoriStili(ilan.kategori).renk;
     return Stack(
       clipBehavior: Clip.none,
       alignment: Alignment.topCenter,
@@ -400,7 +545,7 @@ class _IlanIgnesi extends StatelessWidget {
           bottom: 2,
           child: Transform.rotate(
             angle: 0.785398,
-            child: Container(width: 14, height: 14, color: Renkler.turuncu),
+            child: Container(width: 14, height: 14, color: renk),
           ),
         ),
         Container(
@@ -409,15 +554,14 @@ class _IlanIgnesi extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             shape: BoxShape.circle,
-            border: Border.all(color: Renkler.turuncu, width: 3),
+            border: Border.all(color: renk, width: 3),
             boxShadow: const [
               BoxShadow(
                   color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3)),
             ],
           ),
           alignment: Alignment.center,
-          child: Icon(kategoriIkonu(ilan.kategori),
-              color: Renkler.turuncu, size: 24),
+          child: Icon(kategoriIkonu(ilan.kategori), color: renk, size: 24),
         ),
         Positioned(
           top: -4,

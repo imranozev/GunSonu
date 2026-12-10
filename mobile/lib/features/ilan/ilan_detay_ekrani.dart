@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/ayarlar.dart';
 import '../../core/bilesenler.dart';
+import '../../core/kategori.dart';
 import '../../core/tema.dart';
 import '../../data/ilan_api.dart';
 import '../../data/rezervasyon_api.dart';
@@ -67,31 +67,7 @@ class _IlanDetayEkraniState extends State<IlanDetayEkrani> {
         children: [
           SizedBox(
             height: 260,
-            child: Stack(fit: StackFit.expand, children: [
-              Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Renkler.turuncuAcik, Color(0xFFF6D3AE)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: ilan.fotoUrl == null
-                    ? Icon(kategoriIkonu(ilan.kategori),
-                        size: 110, color: Renkler.turuncu)
-                    : Image.network(
-                        sunucuAdresi(ilan.fotoUrl!),
-                        height: 260,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Icon(
-                            kategoriIkonu(ilan.kategori),
-                            size: 110,
-                            color: Renkler.turuncu),
-                      ),
-              ),
-            ]),
+            child: UrunGorseli(ilan: ilan, yaricap: 0, ikonBoyutu: 110),
           ),
           Transform.translate(
             offset: const Offset(0, -24),
@@ -104,10 +80,16 @@ class _IlanDetayEkraniState extends State<IlanDetayEkrani> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Rozet('${ilan.kalanAdet} adet kaldı',
-                      arkaPlan: Renkler.turuncuAcik,
-                      renk: Renkler.turuncu,
-                      ikon: Icons.local_fire_department_outlined),
+                  Wrap(spacing: 8, children: [
+                    Rozet(kategoriStili(ilan.kategori).ad,
+                        arkaPlan: kategoriStili(ilan.kategori).acik,
+                        renk: kategoriStili(ilan.kategori).koyu,
+                        ikon: kategoriStili(ilan.kategori).ikon),
+                    Rozet('${ilan.kalanAdet} adet kaldı',
+                        arkaPlan: Renkler.turuncuAcik,
+                        renk: Renkler.turuncu,
+                        ikon: Icons.local_fire_department_outlined),
+                  ]),
                   const SizedBox(height: 10),
                   Text(ilan.urunAdi,
                       style: const TextStyle(
