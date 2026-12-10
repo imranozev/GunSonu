@@ -139,6 +139,7 @@ class _IlanEkleEkraniState extends State<IlanEkleEkrani> {
             child: Column(children: [
               DropdownButtonFormField<String>(
                 initialValue: _kategori,
+                isExpanded: true,
                 decoration: const InputDecoration(
                     labelText: 'Kategori',
                     prefixIcon: Icon(Icons.category_outlined)),
